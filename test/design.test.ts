@@ -140,3 +140,69 @@ test("AT-QA-03 bounded fanout never claims a complete or infeasible search", () 
 	for (const maxNodes of [-1, 0, 1.5, "2", Number.MAX_SAFE_INTEGER])
 		assert.throws(() => designInput.parse({ ...input, maxNodes }));
 });
+
+test("AT-DES-01 an unproven SQL connection cannot produce a capacity claim", () => {
+	const request = designInput.parse({
+		...input,
+		edges: [{ from: "alpha", to: "beta", protocol: "sql" }],
+	});
+	const result = design(source, request);
+	assert.equal(result.status, "UNKNOWN");
+	assert.ok(result.candidates.length);
+	for (const c of result.candidates) {
+		assert.deepEqual(c.missingEdges, ["alpha:sql:beta"]);
+		assert.equal(c.proof.capacity, null);
+		assert.equal(c.score.headroom, null);
+		assert.ok(c.proof.unknown.includes("integration-unverified"));
+	}
+});
+
+test("AT-DES-04 peak and growth variants can independently rule out a plan", () => {
+	const request = designInput.parse({
+		roles: [role("api", 50)],
+		users: "0",
+		variants: [
+			{ name: "peak", users: "50" },
+			{ name: "growth", users: "51" },
+		],
+	});
+	const result = design(source, request);
+	assert.equal(result.candidates.length, 1);
+	const c = result.candidates[0];
+	assert.equal(c.assignments[0].planId, "api-1");
+	assert.ok(c.proof.assumptions.length);
+	assert.deepEqual(c.variants.map((v) => v.name).sort(), ["growth", "peak"]);
+	assert.ok(
+		result.rejected.some(
+			(r) => r.includes("growth") && r.includes("EXCEEDS_LIMIT"),
+		),
+	);
+});
+
+test("AT-QA-03 provider fanout truncation differs from limiting ranked results", () => {
+	const query = designInput.parse({
+		roles: [role("single", 20)],
+		users: "0",
+		maxNodes: 100,
+		limit: 1,
+	});
+	const limited = design(source, query);
+	assert.equal(limited.complete, true);
+	assert.equal(limited.matched, 2);
+	assert.equal(limited.candidates.length, 1);
+	const broad = design(catalog(Array(11).fill(100)), query);
+	assert.equal(broad.status, "TRUNCATED");
+	assert.equal(broad.complete, false);
+	assert.equal(broad.truncated, true);
+});
+test("Validate labels and integer quantities before pruning", () => {
+	for (const extra of [
+		{ users: "1.5" },
+		{ variants: [{ name: "baseline", users: "1" }] },
+		{ portability: Array(2).fill({ planId: "a", value: 1 }) },
+	]) {
+		assert.throws(() =>
+			design(source, designInput.parse({ ...input, ...extra })),
+		);
+	}
+});

@@ -91,6 +91,14 @@ export function design(
 		variants: scenarios = [],
 		portability = [],
 	} = input;
+	if (input.snapshot && input.snapshot !== catalog.digest)
+		throw new RangeError("SNAPSHOT_NOT_FOUND");
+	if (
+		!/^\d+$/.test(input.users) ||
+		scenarios.some((v) => v.name === "baseline" || !/^\d+$/.test(v.users)) ||
+		new Set(portability.map((x) => x.planId)).size !== portability.length
+	)
+		throw new RangeError("INVALID_INPUT");
 	const roles = [...input.roles].sort((a, b) => a.id.localeCompare(b.id));
 	if (
 		new Set(roles.map((r) => r.id)).size !== roles.length ||
