@@ -48,3 +48,7 @@ class Discovery(unittest.TestCase):
                                   ["billing", "sdk", "api", "documentation", "repository"])
         self.assertEqual(len(candidates(PLAN, {URL: ''.join(
             f'<a href="/docs/{i}">' for i in range(500))}, DAY)), 8)
+
+    def test_prior_term_link(self):
+        rule = dict(PLAN["rules"][0], termEvidence={"urls":["https://example.invalid/billing/#monthly"]})
+        self.assertEqual(candidates(dict(PLAN, rules=[rule]), {URL: BILLING}, DAY), [])

@@ -85,7 +85,9 @@ def candidates(plan, pages, today, known=()):
             if rule["window"] in {"day", "week", "month", "year"} and (
                     rule.get("resetZone") in (None, "unknown") or not rule.get("resetBasis")):
                 gaps.append("reset")
-            if not gaps or url in rule.get("termEvidence", {}).get("urls", []):
+            sources = [plan["source"]["url"], *rule.get("termEvidence", {}).get("urls", [])]
+            sources.extend(c["url"] for c in rule.get("fieldEvidence", {}).get("citations", []))
+            if not gaps or url in {v.split("#")[0].rstrip("/") for v in sources}:
                 continue
             identity = "\n".join((plan["id"], rule["id"], url))
             key = hashlib.sha256(identity.encode()).hexdigest()
