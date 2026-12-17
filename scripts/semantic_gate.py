@@ -25,7 +25,7 @@ def projectable(p, r, day):
             and (not calendar or bool(r.get("resetZone")))
             and ("termEvidence" not in r or fresh(r["termEvidence"], day))
             and r.get("effectiveFrom", "") <= day < r.get("effectiveTo", "~")
-            and not any(r.get(k) for k in ("disputed", "conflicts", "conflict")))
+            and not any(r.get(k) for k in ("disputed", "conflicts", "conflict", "disputes")))
 
 
 def measure(model, amounts):
@@ -62,9 +62,9 @@ def impact(before, after, today):
             fields = [f for f in FIELDS if old.get(f) != new.get(f) and
                       (f != "limit" or not old or not new or
                        Decimal(old[f]) != Decimal(new[f]))]
-            fields += [f for f in ("provider", "commercial", "trial", "card")
+            fields += [f for f in ("provider", "commercial", "trial", "card", "overage")
                        if old_plan.get(f) != new_plan.get(f)]
-            if not fields and left == right and all(old.get(f) == new.get(f) for f in ("conflict", "conflicts", "disputed", "fieldEvidence")):
+            if not fields and left == right and all(old.get(f) == new.get(f) for f in ("conflict", "conflicts", "disputed", "disputes", "fieldEvidence")):
                 continue
             reasons = []
             models = sorted({r.get("aggregation") or "unknown" for r in (old, new) if r})
@@ -75,7 +75,7 @@ def impact(before, after, today):
                 reasons.append("unresolved-or-stale")
             if new.get("fieldEvidence") is not None or old.get("fieldEvidence") is not None:
                 reasons.append("field-review-required")
-            if any(old.get(k) != new.get(k) for k in ("conflict","conflicts","disputed")):
+            if any(old.get(k) != new.get(k) for k in ("conflict","conflicts","disputed","disputes")):
                 reasons.append("conflict-review")
             if not left and right:
                 reasons.append("promotion-review")

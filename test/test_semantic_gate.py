@@ -47,7 +47,7 @@ class Semantic(unittest.TestCase):
         self.assertTrue(impact(initial, snapshot(limit=amount+"1"), DAY)["affected"])
 
     def test_invalid_history(self):
-        for change in [dict(unit="GB"), dict(conflict=True), dict(effectiveTo=str(DAY)),
+        for change in [dict(unit="GB"), dict(conflict=True), dict(disputes=[{"field":"limit"}]), dict(effectiveTo=str(DAY)),
                        dict(termEvidence=dict(**{**DATES, "reviewDue":str(DAY)}))]:
             report = impact(snapshot(), snapshot(**change), DAY)
             self.assertFalse(report["eligible"])
