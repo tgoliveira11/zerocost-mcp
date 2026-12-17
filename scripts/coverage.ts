@@ -76,7 +76,8 @@ export function coverage(
 			gaps.includes("eligibility");
 		const eligibilityConflict = disputes.some((d) => d.field === "eligibility");
 		const dashboard = !inactive && !disputes.length && !gaps.length;
-		const projection = dashboard && !missingAggregation && !missingReset;
+		const historical = dashboard && !missingAggregation && !missingReset;
+		const projection = historical && r.resetBasis !== "billing-cycle";
 		const customer =
 			dashboard &&
 			!projection &&
@@ -92,6 +93,7 @@ export function coverage(
 					: "reference-only";
 		return {
 			id,
+			historical,
 			accountAnchorRequired: r.resetBasis === "billing-cycle",
 			category,
 			dashboard,
@@ -109,7 +111,7 @@ export function coverage(
 	const providers = (s: Snapshot) => new Set(s.plans.map((p) => p.provider));
 	const known = providers(previous);
 	const total = rows.length,
-		projectable = count("catalog");
+		projectable = rows.filter((r) => r.historical).length;
 	const ids = [...current.keys()].sort();
 	const prior = (id: string) => old.get(id);
 	const health = run
@@ -130,6 +132,8 @@ export function coverage(
 		projectable,
 		unresolved: total - projectable,
 		ratio: total ? projectable / total : null,
+		catalogOnly: count("catalog"),
+		currentUnresolved: total - count("catalog"),
 		customerPeriod: count("customer-period"),
 		dashboardOnly: count("dashboard-only"),
 		referenceOnly: count("reference-only"),

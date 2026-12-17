@@ -35,7 +35,7 @@ test("ZC-147 baseline and previous digest reconcile without double counting", ()
 		);
 	}
 	assert.equal(
-		r.projectable + r.customerPeriod + r.dashboardOnly + r.referenceOnly,
+		r.catalogOnly + r.customerPeriod + r.dashboardOnly + r.referenceOnly,
 		r.total,
 	);
 	assert.equal(r.previous, b.digest);
@@ -102,4 +102,26 @@ test("ZC-147 account requirements and eligibility-only edits remain visible", ()
 			.flatMap((x) => x.rules)
 			.filter((x) => x.resetBasis === "billing-cycle").length,
 	);
+});
+test("ZC-147 historical estimates and account-aware results reconcile separately", () => {
+	const r = coverage(a, b, day);
+	const accounts = r.rows
+		.filter((row) => row.accountAnchorRequired)
+		.map((row) => row.id);
+	const withInputs = coverage(a, b, day, { ...run, temporalInputs: accounts });
+	assert.equal(withInputs.catalogOnly, r.catalogOnly);
+	if (
+		a.digest ===
+		"c2e038e70c369cdcd2334ebeb69ac8769dbb047c01bf1b3055847898506e9672"
+	) {
+		assert.deepEqual(
+			[
+				r.projectable,
+				r.catalogOnly,
+				r.currentUnresolved,
+				withInputs.customerPeriod,
+			],
+			[20, 19, 39, 6],
+		);
+	}
 });
