@@ -92,6 +92,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:260px;
 <select id="metric" required disabled></select>
 <label for="mode">Usage source</label>
 <select id="mode"><option value="projection">Projected workload</option><option value="meter">Provider dashboard · current period</option></select>
+<fieldset id="cycleFields" hidden>
+<legend>Optional monthly billing cycle</legend>
+<p class="note">Only enter timing for this account. Confirm usage belongs to one period. Never enter an account ID.</p>
+<label for="anchor">Anniversary date</label><input type="date" id="anchor">
+<label for="zone">Time zone</label><input id="zone" maxlength="80" placeholder="America/New_York">
+<label for="reset">Local reset time</label><input type="time" id="reset">
+</fieldset>
 <div id="meterFields" hidden>
 <p class="note">Enter today’s total and allowance from the provider for this exact plan, metric, scope and active period. Use only an already aggregated meter. Never enter credentials.</p>
 <label for="meterLimit">Allowance shown in dashboard</label>
@@ -169,6 +176,10 @@ function preview(){
   proof.hidden = true;
   const plan = selected(), r = rule();
   const meter=meterMode();
+  const cycle=!meter && r.resetBasis==='billing-cycle';
+  byId('cycleFields').hidden=!cycle;
+  const partial=cycle && timing.some(field=>field.value);
+  timing.forEach(field=>{field.disabled=!cycle;field.required=partial});
   byId('meterFields').hidden=!meter;
   byId('projectionFields').hidden=meter;
   inputs[0].disabled=inputs[1].disabled=meter;
@@ -193,7 +204,7 @@ function preview(){
   const stale=[plan.source,r.termEvidence].some(e=>e && (e.reviewDue<=now||e.checkedAt>now));
   const origin=plan.id.startsWith('index-')&&!direct?'Index estimate':'First-party reference';
   text('date',' · '+origin+' '+plan.source.checkedAt+(r.termEvidence?' · Terms due '+r.termEvidence.reviewDue:'')+(stale?' · Refresh due':''));
-  run.disabled = !inputs.every(field=>field.validity.valid)||!meterLimit.validity.valid;
+  run.disabled = !inputs.every(field=>field.validity.valid)||!meterLimit.validity.valid || timing.some(field=>!field.validity.valid);
   text('formula',run.disabled?(meter?'Confirm the dashboard limit matches this rule and check the total.':'Check the input format.'):meter?'Dashboard total · '+display(usage())+' '+unit:inputs[0].value+' × '+inputs[1].value+' + '+inputs[2].value+' = '+display(usage())+' '+unit);
   message.textContent = 'Check quota to compare your total usage with this limit.';
 }
@@ -234,7 +245,10 @@ async function load(){
     message.textContent='Could not load the provider list. Reload this page to try again.';
   }
 }
+const timing=['anchor','zone','reset'].map(byId);
+timing.forEach(field=>field.addEventListener('input',preview));
 function clearMeter(){
+  timing.forEach(field=>{field.value=''});
   meterLimit.value='';
   if(meterMode())inputs[2].value='';
 }
@@ -256,6 +270,7 @@ form.addEventListener('submit',async event=>{
   message.textContent = 'Checking quota…';
   const plan=selected(),r=rule();
   const scenario={provider:plan.provider,plan_id:plan.id,rule_id:r.id,metric:r.metric,unit:r.unit,window:r.window,scope:r.scope,usage:usage()};
+  if(!meterMode() && r.resetBasis==='billing-cycle' && timing[0].value)scenario.cycle={anchor:timing[0].value,zone:timing[1].value,reset:timing[2].value,duration:'month'};
   if(meterMode())scenario.meter={limit:meterLimit.value,as_of:new Date().toISOString().slice(0,10),current_period_total:true};
   try{
     const response=await fetch('/v1/quota',{method:'POST',credentials:'omit',redirect:'error',

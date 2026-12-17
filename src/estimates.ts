@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
+import { billingCycle, cyclePeriod, periodFor } from "./billing-cycle.ts";
 import {
 	activeDisputes,
 	disputes,
@@ -47,6 +48,7 @@ const dimensions = {
 	scope: slug,
 };
 const scenario = z.strictObject({
+	cycle: billingCycle.optional(),
 	provider: text,
 	...dimensions,
 	usage: amount,
@@ -78,6 +80,7 @@ export const estimatesInput = z
 			scenarios.every(
 				(s) =>
 					Boolean(s.rule_id) === Boolean(s.plan_id) &&
+					(!s.cycle || (!s.meter && Boolean(s.rule_id))) &&
 					(!s.meter || Boolean(s.rule_id)) &&
 					!(s.limit !== undefined && s.rule_id),
 			)
@@ -95,6 +98,7 @@ export const estimatesOutput = z.strictObject({
 			limit_origin: z.enum(["caller", "catalog", "none"]),
 			mode: acquisitionMode.nullable(),
 			scenario: scenario.nullable(),
+			period: cyclePeriod.optional(),
 			limit: amount.nullable(),
 			remaining: z.string().nullable(),
 			balance_source: z
@@ -106,6 +110,7 @@ export const estimatesOutput = z.strictObject({
 					"reset_zone",
 					"expired_evidence",
 					"matched_rule",
+					"billing_cycle",
 				]),
 			),
 
@@ -235,7 +240,11 @@ export function estimates(
 				r.scope === s.scope,
 		);
 		const rule = candidates?.length === 1 ? candidates[0] : undefined;
-		const now = new Date().toISOString().slice(0, 10);
+		const instant = Date.now();
+		const now = new Date(instant).toISOString().slice(0, 10);
+		if (s?.cycle && !rule) throw new RangeError("INVALID_INPUT");
+		const period = rule ? periodFor(rule, s?.cycle, instant) : undefined;
+		const needsCycle = rule?.resetBasis === "billing-cycle" && !period;
 		const stale =
 			local &&
 			plan &&
@@ -250,6 +259,7 @@ export function estimates(
 		const formulaPending =
 			rule && (!rule.aggregation || rule.aggregation === "pending");
 		const resetUnknown =
+			!period &&
 			rule &&
 			(rule.resetZone === "unknown" ||
 				(calendarWindow(rule.window) && !rule.resetZone));
@@ -263,6 +273,7 @@ export function estimates(
 		)
 			throw new RangeError("METER_MISMATCH");
 		const missing = [
+			...(needsCycle ? ["billing_cycle" as const] : []),
 			...(formulaPending ? ["aggregation" as const] : []),
 			...(resetUnknown ? ["reset_zone" as const] : []),
 			...(stale ? ["expired_evidence" as const] : []),
@@ -274,7 +285,7 @@ export function estimates(
 			conflicts.length > 0 ||
 			absent.length > 0 ||
 			stale ||
-			(!meter && (formulaPending || resetUnknown));
+			(!meter && (needsCycle || formulaPending || resetUnknown));
 		const limit = s?.limit ?? rule?.limit ?? null;
 		const basis =
 			s?.limit !== undefined || (local && rule)
@@ -304,6 +315,7 @@ export function estimates(
 				s?.limit !== undefined ? "caller" : rule ? "catalog" : "none",
 			mode: q.mode,
 			scenario: s ?? null,
+			...(period ? { period } : {}),
 			limit,
 			...(local && rule && s
 				? { reference_difference: difference(rule.limit, s.usage) }
@@ -322,6 +334,15 @@ export function estimates(
 			basis,
 			validation_required: true,
 			notice:
+				(period
+					? "Conditional on caller-supplied billing cycle " +
+						period.start +
+						" to " +
+						period.end +
+						" exclusive. Confirm reset and same-period usage. "
+					: needsCycle && !meter
+						? "Billing cycle missing or ambiguous. Confirm the account anniversary, reset time and timezone. "
+						: "") +
 				(local
 					? "Provider terms apply. Verify the source license before reuse. "
 					: "") +

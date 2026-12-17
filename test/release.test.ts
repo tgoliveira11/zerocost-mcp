@@ -148,6 +148,7 @@ test("AT-CAT-07 isolated CLI and stdio enforce independent admissions on every c
 		"release",
 		"catalog",
 		"field-evidence",
+		"billing-cycle",
 		"discovery",
 		"estimates",
 		"tools",

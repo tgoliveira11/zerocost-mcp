@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { billingCycle, cyclePeriod, periodFor } from "./billing-cycle.ts";
 import { calendarWindow, slug } from "./catalog.ts";
 import { eligibility, requirements } from "./eligibility.ts";
 import { activeDisputes, unsupported } from "./field-evidence.ts";
@@ -34,6 +35,18 @@ export const snapshot = z
 	.regex(/^[a-f0-9]{64}$/)
 	.optional();
 export const workload = z.strictObject({
+	cycles: z
+		.array(
+			z.strictObject({
+				planId: slug,
+				ruleId: slug,
+				pool: slug,
+				cycle: billingCycle,
+			}),
+		)
+		.min(1)
+		.max(20)
+		.optional(),
 	snapshot,
 	roles: z.array(role).min(1).max(20),
 	needs: requirements.optional(),
@@ -54,6 +67,7 @@ export const verdict = z.enum([
 ]);
 const nullable = z.string().nullable();
 const proof = z.strictObject({
+	period: cyclePeriod.optional(),
 	key: z.string(),
 	roles: z.array(slug),
 	source: z.string(),
@@ -206,9 +220,12 @@ export function evaluate(
 			b.ids.push(id);
 			if (
 				r.aggregation === "pending" ||
-				r.resetZone === "unknown" ||
+				(r.resetBasis !== "billing-cycle" && r.resetZone === "unknown") ||
 				(!catalog.synthetic &&
-					(!r.aggregation || (calendarWindow(r.window) && !r.resetZone)))
+					(!r.aggregation ||
+						(calendarWindow(r.window) &&
+							!r.resetZone &&
+							r.resetBasis !== "billing-cycle")))
 			) {
 				unknown.push(`${label}:unresolved-rule`);
 				b.incomplete = true;
@@ -248,8 +265,32 @@ export function evaluate(
 			unknown.push(`${id}:unmatched-input`);
 	}
 	const proofs: z.infer<typeof proof>[] = [];
+	const cycles = new Map<string, z.infer<typeof billingCycle>>();
+	for (const c of w.cycles ?? []) {
+		const k = [c.planId, c.ruleId, c.pool].join("/");
+		if (cycles.has(k)) throw new RangeError("INVALID_INPUT");
+		cycles.set(k, c.cycle);
+	}
 	for (const [key, b] of [...pools].sort(([a], [b]) => a.localeCompare(b))) {
 		const { p, r } = b;
+		const cycleKey = [p.id, r.id, b.pool].join("/");
+		const cycle = cycles.get(cycleKey);
+		cycles.delete(cycleKey);
+		const period = periodFor(
+			r,
+			cycle,
+			Date.parse(asOf),
+			Date.parse(horizon) + 86400000 - 1,
+		);
+		if (r.resetBasis === "billing-cycle") {
+			if (!period) {
+				b.incomplete = true;
+				unknown.push(key + ":billing-cycle-required-or-crossed");
+			} else {
+				conditional.push(key + ":caller-billing-cycle");
+				assumptions.push(key + "|caller|" + JSON.stringify(cycle));
+			}
+		}
 		if (b.existing === undefined) unknown.push(`${key}:missing-existing`);
 		const fixed = add(b.fixed, b.existing ?? "0");
 		const minimum = add(fixed, multiply(w.users, b.slope));
@@ -264,6 +305,7 @@ export function evaluate(
 					: floorRatio(room, b.slope)
 				: null;
 		proofs.push({
+			...(period ? { period } : {}),
 			key,
 			roles: b.ids,
 			metric: r.metric,
@@ -286,9 +328,11 @@ export function evaluate(
 						: add(capacity, "1"),
 			status: exceed
 				? "EXCEEDS_LIMIT"
-				: known && !("reference" in catalog)
-					? "VERIFIED_WITHIN_LIMITS"
-					: "UNKNOWN",
+				: period && known
+					? "CONDITIONAL"
+					: known && !("reference" in catalog)
+						? "VERIFIED_WITHIN_LIMITS"
+						: "UNKNOWN",
 			consequence:
 				p.overage === "yes"
 					? "POSSIBLE_CHARGE"
@@ -298,6 +342,7 @@ export function evaluate(
 			price: null,
 		});
 	}
+	if (cycles.size) unknown.push("unmatched-billing-cycle");
 	const ranked = proofs
 		.filter((p) => p.capacity !== null)
 		.sort(
