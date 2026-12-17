@@ -9,6 +9,7 @@ import ipaddress
 import re
 import socket
 import ssl
+import subprocess
 import time
 from urllib.parse import urljoin, urlsplit
 
@@ -78,7 +79,8 @@ def _html(response, deadline):
     headers = response.headers
     _check(len(headers.get_all("Content-Type", [])) == 1
            and headers.get_content_type() in {"text/html", "application/xhtml+xml"})
-    _check(response.getheader("Content-Encoding", "identity").lower() == "identity")
+    encoding = response.getheader("Content-Encoding", "identity").lower()
+    _check(encoding in ("identity", "br", "gzip"))
     length = response.getheader("Content-Length")
     transfer = response.getheader("Transfer-Encoding")
     _check(transfer is None or (transfer.lower() == "chunked" and length is None))
@@ -94,6 +96,24 @@ def _html(response, deadline):
         _check(len(data) <= MAX_BYTES)
     _check(data and (length is None or len(data) == int(length)))
     _check(headers.get_content_charset("utf-8") in {"utf-8", "utf8", "us-ascii"})
+    if encoding != "identity":
+        # Use the pinned Node runtime with a separate output cap. Provider bytes
+        # enter only via stdin. Never interpolate document text in executable code.
+        decoder = """
+        const z = require('node:zlib');
+        const input = require('node:fs').readFileSync(0);
+        const decode = process.argv[1] === 'br' ? z.brotliDecompressSync : z.gunzipSync;
+        const result = decode(input, {maxOutputLength: Number(process.argv[2]), info: true});
+        if (result.engine.bytesWritten !== input.length) process.exit(1);
+        process.stdout.write(result.buffer);
+        """
+        try:
+            data = subprocess.run(["node", "-e", decoder, encoding, str(MAX_BYTES)],
+                input=bytes(data), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                check=True, timeout=_timeout(deadline)).stdout
+        except subprocess.SubprocessError as exc:
+            raise ValueError("Invalid or oversized compressed provider response") from exc
+        _check(0 < len(data) <= MAX_BYTES)
     return data.decode("utf-8-sig")
 
 

@@ -51,7 +51,7 @@ Owner amendment to G1-D05. Every provider in the source queue participates in `e
 
 - REFERENCE_ONLY identifies a caller-supplied limit. The linked site is a validation destination, not evidence that it supplied the number. Never promote the input or turn it into a verified feasibility claim.
 - REVIEWED_LIMIT requires a matched rule in a pinned, admitted snapshot. Usage still needs validation. No conversion, pooling or automatic pricing inference is performed.
-- Pending aggregation or explicit unknown reset time returns a reviewed limit with null remaining and a warning. Otherwise remaining equals limit minus usage in identical units. Negative means over the assumed limit. Every row flags validation_required. Keep results separate by provider. Never total unrelated units, assume a missing price is zero or turn unused capacity into an invoice prediction.
+- For projected usage, pending aggregation or explicit unknown reset time returns a reviewed limit with null remaining and a warning. Otherwise remaining equals limit minus usage in identical units. Negative means over the assumed limit. Every row flags validation_required. Keep results separate by provider. Never total unrelated units, assume a missing price is zero or turn unused capacity into an invoice prediction.
 
 Reference calculations do not grant extraction rights or change the twenty-provider release gate. The CLI and MCP do not read private research files. Inputs are processed in memory. Do not place secrets in arguments. Future architecture comparisons must carry reference warnings through dependent results.
 
@@ -67,3 +67,7 @@ For the exact inputs and output fields use the typed [registry](../../src/tools.
 | generate_deployment_plan | [Workload](../../examples/workload.json) | Manual instructions only, no changes applied |
 
 Connections in design and comparison run from the calling client to its server. For a deployment dependency graph, reverse the connection so the dependency appears before its consumer. Confirm integration support and credentials outside the tool. Never submit credentials in workload JSON.
+
+### Current meter readings
+
+The optional scenario.meter object requires both identifiers, a matching decimal limit, today’s UTC date in as_of and current_period_total=true. The caller supplies usage from an already aggregated active-period meter. This permits subtraction without forecasting the reset. A mismatched input fails validation. Expired evidence still blocks a balance. The output distinguishes provider_meter_input, catalog_estimate, caller_limit and null through balance_source. The missing array explains gaps in projection evidence. See the [meter example](../USAGE.md).

@@ -149,6 +149,43 @@ try {
 		console.log(name, "OK", seen.length || "");
 	}
 	assert.deepEqual(checked.sort(), names);
+	// Public fixture, never account data. Exercise the optional meter contract.
+	const rule = catalog.plans
+		.find((p) => p.id === id)
+		.rules.find((r) => r.metric === "requests");
+	const args = {
+		page_size: 1,
+		scenarios: [
+			{
+				...requests.estimate_quota.scenarios[0],
+				plan_id: id,
+				rule_id: rule.id,
+				meter: {
+					as_of: new Date().toISOString().slice(0, 10),
+					limit: rule.limit,
+					current_period_total: true,
+				},
+			},
+		],
+	};
+	const response = await fetch(root + "/v1/quota", {
+		method: "POST",
+		headers: { "content-type": "application/json" },
+		body: JSON.stringify(args),
+		signal: AbortSignal.timeout(20000),
+	});
+	assert.equal(response.status, 200);
+	const data = await response.json();
+	const rpc = await client.callTool({
+		name: "estimate_quota",
+		arguments: args,
+	});
+	assert.deepEqual(rpc.structuredContent, data);
+	assert.deepEqual(
+		data,
+		JSON.parse(JSON.stringify(callTool(catalog, "estimate_quota", args))),
+	);
+	console.log("Meter input parity OK");
 } finally {
 	await client.close();
 }

@@ -116,6 +116,7 @@ export function diffPlans(before: Plan[], after: Plan[]): Change[] {
 				"metric",
 				"aggregation",
 				"resetZone",
+				"resetBasis",
 				"condition",
 				"effectiveFrom",
 				"effectiveTo",
@@ -129,6 +130,7 @@ export function diffPlans(before: Plan[], after: Plan[]): Change[] {
 					"scope",
 					"aggregation",
 					"resetZone",
+					"resetBasis",
 				].includes(f),
 			);
 			if (delta || attrs.length)
@@ -225,7 +227,13 @@ function pair(catalog: DiscoveryCatalog, input: z.infer<typeof historyInput>) {
 						.map((x) => x.name)
 						.sort(),
 			overdue: b.plans
-				.filter((x) => x.source.reviewDue <= date)
+				.filter(
+					(x) =>
+						x.source.reviewDue <= date ||
+						x.rules.some(
+							(r) => r.termEvidence && r.termEvidence.reviewDue <= date,
+						),
+				)
 				.map((x) => x.id),
 			pendingReviews: !catalog.synthetic
 				? []

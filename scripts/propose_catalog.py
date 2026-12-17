@@ -79,6 +79,7 @@ def summary(original, candidate):
     providers = set()
     added = len(new) - len(old)
     refreshed = 0
+    terms = 0
     for key, plan in sorted(new.items()):
         if key not in old:
             changes.append(["new", plan])
@@ -96,6 +97,29 @@ def summary(original, candidate):
             previous["source"].pop(k, None)
             plan["source"].pop(k, None)
         for left, right in zip(previous["rules"], plan["rules"], strict=True):
+            prior_terms = left.pop("termEvidence", None)
+            next_terms = right.pop("termEvidence", None)
+            if next_terms:
+                fields = next_terms["fields"]
+                check(set(fields) <= {"aggregation", "resetZone", "resetBasis", "limit"}
+                      and fields and all(k in right for k in fields)
+                      and set((prior_terms or {}).get("fields", [])) <= set(fields)
+                      and next_terms["urls"] and all(url.startswith("https://") for url in next_terms["urls"]))
+                delta = {}
+                for field in fields:
+                    if field == "limit":
+                        continue
+                    pair = [left.pop(field, None), right.pop(field)]
+                    if pair[0] != pair[1]:
+                        delta[field] = pair
+                if delta or prior_terms != next_terms:
+                    # Stable across retry dates, including periodic evidence renewal.
+                    changes.append(["terms", key, right["id"], delta, fields, next_terms["urls"],
+                                    (prior_terms or {}).get("reviewDue")])
+                    providers.add(plan["provider"])
+                    terms += 1
+            else:
+                check(prior_terms is None)
             a, b = left.pop("limit"), right.pop("limit")
             if Decimal(a) != Decimal(b):
                 changes.append([key, right["id"], amount(a), amount(b)])
@@ -113,7 +137,7 @@ def summary(original, candidate):
     if len(names) > 45000:
         names = ", ".join(f"`{name}`" for name in sorted(providers)[:100]) + " (first 100, see full diff)"
     body = (f"{MARK}{digest} -->\n"
-            f"Proposed changes for {len(providers)} providers · {len(changes)-added-refreshed} changed limits, "
+            f"Proposed changes for {len(providers)} providers · {len(changes)-added-refreshed-terms} changed limits, {terms} quota evidence updates, "
             f"{refreshed} due refreshes and {added} new plans.\n\n{names}\n\n"
             "@tgoliveira11 please review this catalog proposal. Check first-party evidence, units, scopes, reset periods, eligibility, billing risks "
             "and redistribution rights. Run required checks on this head before owner review. "

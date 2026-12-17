@@ -95,6 +95,16 @@ class PublicSource(unittest.TestCase):
         self.conn.getresponse.return_value = Reply(body=b"x" * m.MAX_BYTES)
         self.assertEqual(len(m.read_page(URL)), m.MAX_BYTES)
 
+    def test_bounded_compressed_html(self):
+        import gzip
+        br = bytes.fromhex("8b09803c68746d6c3e6578616d706c653c2f68746d6c3e03")
+        self.conn.getresponse.return_value = Reply(body=br, **{"Content-Encoding":"br"})
+        self.assertEqual(m.read_page(URL), "<html>example</html>")
+        for encoding, raw in [("br",br[:-1]),("gzip",gzip.compress(b"x"*(m.MAX_BYTES+1)))]:
+            self.conn.getresponse.return_value = Reply(body=raw, **{"Content-Encoding":encoding})
+            with self.assertRaises(ValueError):
+                m.read_page(URL)
+
     def test_timeout_no_retry(self):
         self.conn.getresponse.side_effect = TimeoutError()
         with self.assertRaises(TimeoutError):

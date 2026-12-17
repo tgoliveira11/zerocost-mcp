@@ -62,3 +62,94 @@ test("automatic references paginate all rows and match new providers without an 
 	} while (cursor);
 	assert.equal(seen.size, plans.length);
 });
+
+test("a current dashboard meter supports each fresh rule without inventing a reset or forecast", () => {
+	const today = new Date().toISOString().slice(0, 10);
+	for (const plan of catalog.plans)
+		for (const r of plan.rules) {
+			const scenario = {
+				provider: plan.provider,
+				plan_id: plan.id,
+				rule_id: r.id,
+				metric: r.metric,
+				unit: r.unit,
+				window: r.window,
+				scope: r.scope,
+				usage: "0",
+			};
+			const meter = {
+				as_of: today,
+				limit: r.limit,
+				current_period_total: true as const,
+			};
+			const run = (input: unknown) => {
+				const report = callTool(catalog, "estimate_quota", {
+					scenarios: [input],
+					page_size: 1,
+				});
+				assert.ok("providers" in report.result);
+				return report.result.providers[0];
+			};
+			const projection = run(scenario);
+			const reading = run({ ...scenario, meter });
+			if (projection.missing.includes("expired_evidence")) {
+				assert.equal(reading.remaining, null);
+				continue;
+			}
+			if (projection.missing.length) assert.equal(projection.remaining, null);
+			assert.equal(reading.remaining, reading.reference_difference);
+			assert.equal(reading.balance_source, "provider_meter_input");
+			assert.equal(reading.validation_required, true);
+			assert.deepEqual(reading.missing, projection.missing);
+			for (const change of [
+				{ limit: r.limit === "0" ? "1" : "0" },
+				{ as_of: "2000-01-01" },
+				{ current_period_total: false },
+			]) {
+				assert.throws(() =>
+					run({ ...scenario, meter: { ...meter, ...change } }),
+				);
+			}
+			assert.throws(() =>
+				run({ ...scenario, rule_id: "not-this-rule", meter }),
+			);
+			assert.throws(() =>
+				run({ ...scenario, plan_id: undefined, rule_id: undefined, meter }),
+			);
+		}
+});
+test("expired term evidence blocks a projected or metered balance independently of the price", () => {
+	const p = structuredClone(catalog.plans[0]);
+	const r = p.rules[0];
+	r.termEvidence = {
+		fields: ["aggregation"],
+		urls: [p.source.url],
+		checkedAt: "2000-01-01",
+		reviewDue: "2000-01-08",
+	};
+	const scenario = {
+		provider: p.provider,
+		plan_id: p.id,
+		rule_id: r.id,
+		metric: r.metric,
+		unit: r.unit,
+		window: r.window,
+		scope: r.scope,
+		usage: "0",
+	};
+	for (const meter of [
+		undefined,
+		{
+			limit: r.limit,
+			as_of: new Date().toISOString().slice(0, 10),
+			current_period_total: true as const,
+		},
+	]) {
+		const row = estimates(
+			{ ...catalog, plans: [p] },
+			{ scenarios: [{ ...scenario, meter }] },
+		).providers[0];
+		assert.equal(row.remaining, null);
+		assert.ok(row.missing.includes("expired_evidence"));
+	}
+});

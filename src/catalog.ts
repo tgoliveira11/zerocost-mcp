@@ -105,6 +105,24 @@ const Rule = z
 			"tenant",
 		]),
 		condition: text,
+		resetBasis: z
+			.enum(["calendar-day", "calendar-month", "billing-cycle"])
+			.optional(),
+		termEvidence: z
+			.strictObject({
+				urls: z
+					.array(z.url({ protocol: /^https$/ }).max(1024))
+					.min(1)
+					.max(8),
+				fields: z
+					.array(z.enum(["aggregation", "resetZone", "resetBasis", "limit"]))
+					.min(1)
+					.max(4),
+				checkedAt: date,
+				reviewDue: date,
+			})
+			.refine((e) => e.checkedAt < e.reviewDue)
+			.optional(),
 		resetZone: z
 			.string()
 			.max(80)

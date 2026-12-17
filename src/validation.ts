@@ -152,6 +152,9 @@ export function evaluate(
 			if (
 				p.source.checkedAt > asOf ||
 				p.source.reviewDue <= horizon ||
+				(r.termEvidence &&
+					(r.termEvidence.checkedAt > asOf ||
+						r.termEvidence.reviewDue <= horizon)) ||
 				(r.effectiveFrom && r.effectiveFrom > asOf) ||
 				(r.effectiveTo && r.effectiveTo <= horizon) ||
 				("review" in p && p.review.decision.conflict !== false)

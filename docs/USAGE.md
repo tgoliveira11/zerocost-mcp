@@ -31,7 +31,7 @@ curl -fsS "$BASE/v1/quota" -H 'Content-Type: application/json' -d '{
 curl -fsS "$BASE/v1/plans/cloudflare-workers-free/changes?from=previous&to=current"
 ```
 
-Read reference_difference as arithmetic only. A null remaining value indicates missing or stale evidence, such as a pending aggregation method or reset timezone. A negative difference indicates assumed usage above the listed limit. Unknown eligibility is never a promise of free service. The history aliases resolve to the prior merged catalog and the active snapshot. The first comparison spans 31 to 56 providers.
+Read reference_difference as arithmetic only. For projections, a null remaining value indicates missing or stale evidence, such as a pending aggregation method or reset timezone. A negative difference indicates assumed usage above the listed limit. Unknown eligibility is never a promise of free service. The history aliases resolve to the prior merged catalog and the active snapshot. The first comparison spans 31 to 56 providers.
 
 ## Connect an MCP client
 
@@ -147,3 +147,23 @@ node --input-type=module -e 'import {loadCatalog} from "./src/catalog.ts"; impor
 - 413 indicates an oversized request or result. Keep JSON below 64 KiB and reduce the page size. Use JSON content type to avoid 415. Check required fields and units on 422.
 - 429 indicates a local instance limit of 60 requests per minute. Respect Retry-After. If the public service is paused or unavailable, use the offline CLI. A local counter cannot cap aggregate cloud usage.
 - [The monitor](data/CARD-MONITOR.md) checks source metrics and discovers new offers daily. Proposed changes require owner approval. Use page_size (1 to 50) and cursor with identical scenarios for additional quota pages. License notices are informational.
+
+## Estimate a balance from a provider dashboard
+
+Choose **Provider dashboard · current period** in the calculator when the provider has already aggregated usage for the active period. Use the allowance and consumed amount for the same metric, unit, plan, pool and period. Confirm the selected scope and plan eligibility. Never submit an API token, account identifier, screenshot or other sensitive data. Use local mode for confidential readings.
+
+The following illustrative REST request uses the Render workspace meter. Use a current catalog plan and substitute the allowance and usage from your dashboard. Pass the same object to estimate_quota over MCP. The date uses UTC.
+
+```sh
+curl -fsS https://zerocost-mcp.vercel.app/v1/quota -H 'Content-Type: application/json' -d "{
+  \"page_size\": 1, \"scenarios\": [{
+    \"provider\":\"Render\", \"plan_id\":\"render-free-web\",
+    \"rule_id\":\"render-free-web-running-instance-hours\",
+    \"metric\":\"running-instance-hours\", \"unit\":\"hours\",
+    \"scope\":\"workspace\", \"window\":\"month\", \"usage\":\"120\",
+    \"meter\":{\"limit\":\"750\", \"as_of\":\"$(date -u +%F)\", \"current_period_total\":true}
+  }]
+}"
+```
+
+With these illustrative inputs the difference is 630 hours. A matching current reading returns balance_source=provider_meter_input. This is a caller-reported reading. No login or automatic usage sync occurs. A stale date, mismatched allowance or unmatched meter is rejected. Expired catalog evidence keeps remaining null. The missing list describes limitations of a projection even when the dashboard supplies a total. Never use an event count as a substitute for distinct users, byte-hours, pooled traffic or a percentile.
