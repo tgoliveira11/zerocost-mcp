@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- feat: ZC-151 Bound HTTP client request rates by peer and operation.
+- feat: ZC-153 Define bounded execution policies for registered tools.
+- docs: ZC-156 Define telemetry privacy and rejection policy.
 ## 1.1.0-rc.1 · 2026-12-17
 
 - ci: ZC-62 Restrict production delivery to verified owner-published GitHub Releases, including release candidates.

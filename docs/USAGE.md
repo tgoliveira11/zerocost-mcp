@@ -145,7 +145,7 @@ node --input-type=module -e 'import {loadCatalog} from "./src/catalog.ts"; impor
 - 403 may mean cookies, authorization headers or a mismatched origin. Use a clean client without credentials. Browser scripts should run on the same origin.
 - 404 can mean an unknown plan or stale snapshot pin. Fetch status and repeat discovery. Use IDs from the active plans endpoint.
 - 413 indicates an oversized request or result. Keep JSON below 64 KiB and reduce the page size. Use JSON content type to avoid 415. Check required fields and units on 422.
-- 429 indicates a local instance limit of 60 requests per minute. Respect Retry-After. If the public service is paused or unavailable, use the offline CLI. A local counter cannot cap aggregate cloud usage.
+- 429 indicates a local instance limit of 60 requests per minute or a stricter peer limit. The socket peer shares per-minute allowances across REST and MCP (read 60, quota 30, validation 20, design 10). The startHttp second argument can lower class limits (integers 1–60). Requests cannot disable protection. A per-instance HMAC keys up to 60 entries cleared on window rotation. Unknown peers share a bucket. Behind a proxy, clients may share the same socket identity. Forwarded headers are ignored and hosted client attribution remains unverified. Stdio is independent. Respect Retry-After. If the public service is paused or unavailable, use the offline CLI. A local counter cannot cap aggregate cloud usage.
 - [The monitor](data/CARD-MONITOR.md) checks source metrics and discovers new offers daily. Proposed changes require owner approval. Use page_size (1 to 50) and cursor with identical scenarios for additional quota pages. License notices are informational.
 
 ## Estimate a balance from a provider dashboard
