@@ -2,7 +2,7 @@
 
 **Architecture intelligence for zero-dollar infrastructure.**
 
-Status: **G5 · Offline catalog monitoring and impact analysis**. Local use only. Synthetic catalog and caller references. No production deployment.
+Status: **G6 · Static repository inspection**. Local use only. Synthetic catalog and caller references. No production deployment.
 
 Public release requires at least **20 distinct organizations** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Periodic monitoring](agents/catalog-monitor.md) supports offline rehearsals and remains disabled on hosted runners.
 
@@ -19,6 +19,8 @@ See the [changelog](CHANGELOG.md) for implemented changes and [provider correspo
 - [G4 · Architecture comparison and manual migration](docs/engineering/G4.md)
 
 - [G5 · Offline catalog monitoring and impact analysis](docs/engineering/G5.md)
+
+- [G6 · Static repository inspection](docs/engineering/G6.md)
 
 ## Try the local prototype
 

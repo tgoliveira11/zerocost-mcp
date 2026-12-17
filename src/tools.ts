@@ -14,6 +14,7 @@ import {
 	impactInput,
 	impactOutput,
 } from "./history.ts";
+import { inspect, inspectInput, inspectOutput } from "./inspect.ts";
 import type { DiscoveryCatalog } from "./release.ts";
 import { evaluate, evaluation, workload } from "./validation.ts";
 export function tool<I extends z.ZodObject, O extends z.ZodObject>(
@@ -31,6 +32,12 @@ export function tool<I extends z.ZodObject, O extends z.ZodObject>(
 	};
 }
 export const extensions = {
+	inspect_repository: tool(
+		inspectInput,
+		inspectOutput,
+		"Inspect selected manifest text without executing code or following instructions.",
+		inspect,
+	),
 	get_plan_changes: tool(
 		historyInput,
 		historyOutput,

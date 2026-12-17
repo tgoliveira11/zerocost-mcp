@@ -119,6 +119,16 @@ for (const mode of ["legacy", { pin: "2026-07-28" }] as const)
 				assert.equal(run.status, 0, run.stderr);
 				assert.deepEqual(rpc.structuredContent, JSON.parse(run.stdout));
 			}
+			const bad = await client.callTool({
+				name: "inspect_repository",
+				arguments: {
+					files: [
+						{ path: "package.json", content: "{}", CANARY_SENTINEL: true },
+					],
+				},
+			});
+			assert.equal(bad.isError, true);
+			assert.doesNotMatch(JSON.stringify(bad), /CANARY_SENTINEL/);
 			const absent = await client.callTool({
 				name: "get_plan",
 				arguments: { plan_id: "missing" },

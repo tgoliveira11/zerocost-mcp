@@ -320,7 +320,7 @@ Requirement: Test parser drift, rights, injection, SSRF, freshness and candidate
 
 ### REP-01 — Repository input contract
 
-**Owner:** architecture · **Dependencies:** DES-01 · **Status:** PROPOSED
+**Owner:** architecture · **Dependencies:** DES-01 · **Status:** LOCAL_TESTED
 
 Requirement: Support local manifest/selected files and allowlisted public GitHub repository pinned to commit.
 
@@ -328,7 +328,7 @@ Requirement: Support local manifest/selected files and allowlisted public GitHub
 
 ### REP-02 — Safe repository inspection
 
-**Owner:** security · **Dependencies:** REP-01 · **Status:** PROPOSED
+**Owner:** security · **Dependencies:** REP-01 · **Status:** LOCAL_TESTED
 
 Requirement: Static read-only paths; forbid hooks, shell, package installation, symlink escape, archive expansion and IaC execution.
 
@@ -336,7 +336,7 @@ Requirement: Static read-only paths; forbid hooks, shell, package installation, 
 
 ### REP-03 — Static parsers
 
-**Owner:** backend · **Dependencies:** REP-02 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** REP-02 · **Status:** LOCAL_TESTED
 
 Requirement: Identify supported package/config files, Vercel/Cloudflare, Docker/compose and declarative IaC hints; evidence path/line and confidence.
 
@@ -344,7 +344,7 @@ Requirement: Identify supported package/config files, Vercel/Cloudflare, Docker/
 
 ### REP-04 — Repository-to-scenario mapping
 
-**Owner:** backend · **Dependencies:** REP-03,VAL-06 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** REP-03,VAL-06 · **Status:** LOCAL_TESTED
 
 Requirement: Return normalized component candidates and missing usage, request user assumptions before validation.
 
@@ -352,7 +352,7 @@ Requirement: Return normalized component candidates and missing usage, request u
 
 ### REP-05 — Inspect tool and local CLI
 
-**Owner:** backend · **Dependencies:** REP-04 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** REP-04 · **Status:** LOCAL_TESTED
 
 Requirement: Expose inspect_repository with bounded manifest hosted; optional public GitHub fetch local only.
 
@@ -360,7 +360,7 @@ Requirement: Expose inspect_repository with bounded manifest hosted; optional pu
 
 ### QA-06 — Malicious repository tests
 
-**Owner:** qa · **Dependencies:** REP-05 · **Status:** PROPOSED
+**Owner:** qa · **Dependencies:** REP-05 · **Status:** LOCAL_TESTED
 
 Requirement: Test hostile configs, prompt injection, size/depth caps, invalid refs and unsupported files.
 
