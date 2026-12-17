@@ -12,8 +12,9 @@ import { parseReferenceCatalog } from "../src/release.ts";
 
 const production = "https://zerocost-mcp.vercel.app";
 const root = process.argv[2] ?? production;
+const hosted = root === production || root === "https://zerocost.tgoliveira11.tech";
 assert(
-	root === production || /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(root),
+	hosted || /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(root),
 	"Expected production or http://127.0.0.1:PORT",
 );
 const catalog = parseReferenceCatalog(
@@ -89,7 +90,7 @@ const checked = [];
 try {
 	await client.connect(
 		new StreamableHTTPClientTransport(new URL("/mcp", root), {
-			requestInit: { redirect: "error" },
+			requestInit: { redirect: "error", ...(hosted ? { headers: { origin: root } } : {}) },
 		}),
 	);
 	const { tools } = await client.listTools();
@@ -113,7 +114,7 @@ try {
 							method: "POST",
 							headers: {
 								"content-type": "application/json",
-								...(root === production ? { origin: root } : {}),
+								...(hosted ? { origin: root } : {}),
 							},
 							body: JSON.stringify(args),
 						}
@@ -180,7 +181,8 @@ try {
 	};
 	const response = await fetch(root + "/v1/quota", {
 		method: "POST",
-		headers: { "content-type": "application/json" },
+		redirect: "error",
+		headers: { "content-type": "application/json", ...(hosted ? { origin: root } : {}) },
 		body: JSON.stringify(args),
 		signal: AbortSignal.timeout(20000),
 	});

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: ZC-230 ZC-232 ZC-234 ZC-236 Support parallel ZeroCost production hosts with strict origin checks and direct REST and MCP verification.
+
 ## 1.3.0-rc.1 · 2026-12-17
 
 - feat: ZC-254 ZC-244 Add a default-off, release-bound 24-hour Vercel sampled call counter.
