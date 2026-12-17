@@ -1,4 +1,10 @@
 import type { z } from "zod";
+import {
+	compareDesigns,
+	comparisonInput,
+	comparisonOutput,
+} from "./comparison.ts";
+import { deployment, deploymentInput, deploymentOutput } from "./deployment.ts";
 import { design, designInput, designOutput } from "./design.ts";
 import type { DiscoveryCatalog } from "./release.ts";
 import { evaluate, evaluation, workload } from "./validation.ts";
@@ -17,6 +23,18 @@ export function tool<I extends z.ZodObject, O extends z.ZodObject>(
 	};
 }
 export const extensions = {
+	compare_architectures: tool(
+		comparisonInput,
+		comparisonOutput,
+		"Compare assignments against common usage and sensitivity cases.",
+		compareDesigns,
+	),
+	generate_deployment_plan: tool(
+		deploymentInput,
+		deploymentOutput,
+		"Build ordered manual steps without provisioning.",
+		deployment,
+	),
 	design_zero_cost_stack: tool(
 		designInput,
 		designOutput,

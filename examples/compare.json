@@ -1,0 +1,52 @@
+{
+  "roles": [
+    {
+      "id": "backend",
+      "capabilities": [
+        "api"
+      ],
+      "usage": [
+        {
+          "metric": "requests",
+          "unit": "count",
+          "window": "day",
+          "pool": "account-a",
+          "base": "0",
+          "existing": "0",
+          "perUser": "2"
+        }
+      ]
+    }
+  ],
+  "users": "30",
+  "designs": [
+    {
+      "id": "api",
+      "assignments": [
+        {
+          "role": "backend",
+          "planId": "synthetic-api"
+        }
+      ]
+    },
+    {
+      "id": "unsupported",
+      "assignments": [
+        {
+          "role": "backend",
+          "planId": "synthetic-storage"
+        }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "name": "peak",
+      "users": "51"
+    },
+    {
+      "name": "growth",
+      "users": "40"
+    }
+  ]
+}

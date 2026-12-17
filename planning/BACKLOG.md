@@ -204,7 +204,7 @@ Requirement: Test safe pruning, deterministic ranking, adversarial fanout and CP
 
 ### CMP-01 — Consistent comparison
 
-**Owner:** backend · **Dependencies:** DES-04 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** DES-04 · **Status:** LOCAL_TESTED
 
 Requirement: Compare 2–10 designs with same scenario/snapshot and user-stated criteria.
 
@@ -212,7 +212,7 @@ Requirement: Compare 2–10 designs with same scenario/snapshot and user-stated 
 
 ### CMP-02 — Scenario sensitivity
 
-**Owner:** backend · **Dependencies:** CMP-01 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** CMP-01 · **Status:** LOCAL_TESTED
 
 Requirement: Evaluate baseline, peak, growth and user-defined bounded variants.
 
@@ -220,7 +220,7 @@ Requirement: Evaluate baseline, peak, growth and user-defined bounded variants.
 
 ### CMP-03 — Deployment plan
 
-**Owner:** backend · **Dependencies:** CMP-01 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** CMP-01 · **Status:** LOCAL_TESTED
 
 Requirement: Generate dependency-ordered manual steps, prerequisites, verification, rollback, official links.
 
@@ -228,7 +228,7 @@ Requirement: Generate dependency-ordered manual steps, prerequisites, verificati
 
 ### CMP-04 — Explainable examples
 
-**Owner:** documentation · **Dependencies:** CMP-02,CMP-03 · **Status:** PROPOSED
+**Owner:** documentation · **Dependencies:** CMP-02,CMP-03 · **Status:** LOCAL_TESTED
 
 Requirement: Document comparison and deployment plan examples with explicit synthetic status.
 
@@ -236,7 +236,7 @@ Requirement: Document comparison and deployment plan examples with explicit synt
 
 ### QA-04 — Comparison and planning tests
 
-**Owner:** qa · **Dependencies:** CMP-03 · **Status:** PROPOSED
+**Owner:** qa · **Dependencies:** CMP-03 · **Status:** LOCAL_TESTED
 
 Requirement: Validate ranking, sensitivity, dependency DAG, cycle rejection and unsupported integrations.
 
