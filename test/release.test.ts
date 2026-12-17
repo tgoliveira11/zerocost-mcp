@@ -359,3 +359,38 @@ test("AT-ENG-01 local-only gate keeps workflows and publication disabled", () =>
 		assert.ok(!("hasInstallScript" in entry && entry.hasInstallScript));
 	}
 });
+
+test("G1-D09 matching rules cannot bypass source holds", () => {
+	const { digest, payload } = prepareRelease(fixtures(), today);
+	const catalog = verifyRelease(payload, digest, today);
+	assert.equal(catalog.synthetic, false);
+	const p = catalog.plans[0],
+		r = p.rules[0];
+	for (const provider of ["Netlify", "Supabase", "Neon", "Cloudflare"]) {
+		const { result } = callTool(
+			{ ...catalog, plans: [{ ...p, provider }] },
+			"estimate_quota",
+			{
+				scenarios: [
+					{
+						provider,
+						usage: "1",
+						metric: r.metric,
+						unit: r.unit,
+						scope: r.scope,
+						window: r.window,
+						plan_id: p.id,
+						rule_id: r.id,
+					},
+				],
+			},
+		);
+		assert.ok("providers" in result);
+		const row = result.providers.find((x) => x.provider === provider);
+		assert.equal(
+			row?.basis,
+			provider === "Cloudflare" ? "REVIEWED_LIMIT" : "UNKNOWN",
+		);
+		assert.equal(row?.remaining, provider === "Cloudflare" ? "122" : null);
+	}
+});

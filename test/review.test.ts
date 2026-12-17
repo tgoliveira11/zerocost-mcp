@@ -144,16 +144,61 @@ test("AT-CAT-05 research pointers retain blocked providers outside the plan sche
 			.filter((q) => q.mode === "reference_only")
 			.map((q) => q.name)
 			.sort(),
-		["Netlify", "Oracle Cloud", "Render", "Upstash"],
+		[
+			"AWS",
+			"Backblaze",
+			"Deno",
+			"Fastly",
+			"IBM Cloud",
+			"MongoDB",
+			"Netlify",
+			"Oracle Cloud",
+			"Render",
+			"Upstash",
+		],
 	);
 	assert.deepEqual(
 		queue
 			.filter((q) => q.mode === "independent_factual_record")
 			.map((q) => q.name)
 			.sort(),
-		["Neon", "Vercel"],
+		[
+			"Clerk",
+			"Convex",
+			"DigitalOcean",
+			"Grafana Labs",
+			"Honeycomb",
+			"Koyeb",
+			"Neon",
+			"PostHog",
+			"Resend",
+			"Sentry",
+			"Vercel",
+		],
+	);
+	assert.deepEqual(
+		queue
+			.filter((q) => q.status === "conditional")
+			.map((q) => q.name)
+			.sort(),
+		[
+			"Aiven",
+			"Cockroach Labs",
+			"Fly.io",
+			"GitLab",
+			"Microsoft Azure",
+			"Supabase",
+		],
+	);
+	assert.deepEqual(
+		queue
+			.filter((q) => q.status === "source_approved")
+			.map((q) => q.name)
+			.sort(),
+		["Cloudflare", "Firebase", "GitHub"],
 	);
 	for (const entry of queue) {
+		assert.equal(entry.mode === "licensed_source", entry.status !== "hold");
 		assert.equal(new URL(entry.url).protocol, "https:");
 		assert.deepEqual(Object.keys(entry).sort(), [
 			"mode",

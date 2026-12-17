@@ -17,3 +17,9 @@ Only after authorization, review the exact source queue and independent admissio
 After verifying both the admissions and release in a separate review, use a versioned data/release-VERSION.json file and a reviewed version and SHA-256 pin in src/release.ts. No CLI, MCP, network or environment input may supply a pin. Restart clients after a code change. Admissions and queue status are reloaded on every active request. Withdrawn authorization blocks the snapshot immediately. Restore a previous reviewed file and pin only if its evidence and permissions remain current. Never roll freshness back to the earlier date.
 
 No hosted deployment, automatic publication, credentials, privileged CI or live collector is part of this process.
+
+## G1-D16 owner review in chat
+
+For agent-authored records the owner is the independent human reviewer. No second GitHub account is required. Present the precise version, digest, source links, material conditions, changes and unresolved issues in chat. A batch decision must identify an immutable manifest that maps each plan to its digest. Capture the explicit outcome, date and public alias in an English decision record without publishing private chat content. A changed digest needs a new review. An owner-authored record still requires a different reviewer.
+
+Keep source policy, plan decisions and final publication distinct. Never infer any of these from silence or from designation of a reviewer. The owner may authorize the exact release digest separately after independent checks pass.

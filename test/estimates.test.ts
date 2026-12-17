@@ -28,8 +28,9 @@ test("AT-CAT-07 all providers including link-only entries participate with expli
 		assert.equal(r.basis, "REFERENCE_ONLY");
 		assert.equal(r.validation_required, true);
 		assert.match(r.notice, /Validate/);
+		assert.match(r.notice, /overage charges/);
 	}
-	assert.equal(rows.filter((r) => r.mode === "reference_only").length, 4);
+	assert.equal(rows.filter((r) => r.mode === "reference_only").length, 10);
 });
 test("AT-CAT-07 absence is unknown, zero and negative headroom stay exact", () => {
 	const rows = estimate([
@@ -78,4 +79,21 @@ test("a reference provider never inherits reviewed status from a similarly named
 	const row = result.providers.find((r) => r.provider === "Netlify");
 	assert.equal(row?.basis, "UNKNOWN");
 	assert.equal(row?.remaining, null);
+});
+
+test("G1-D13 positive balances keep financial and lifecycle warnings", () => {
+	const rows = estimate(queue.map((q) => ({ ...sample, provider: q.name })));
+	for (const name of ["AWS", "Fastly", "Microsoft Azure", "Cockroach Labs"])
+		assert.match(
+			rows.find((r) => r.provider === name)?.notice ?? "",
+			/automatic billing/,
+		);
+	assert.match(
+		rows.find((r) => r.provider === "Fly.io")?.notice ?? "",
+		/entire billing period/,
+	);
+	assert.match(
+		rows.find((r) => r.provider === "Deno")?.notice ?? "",
+		/retirement/,
+	);
 });

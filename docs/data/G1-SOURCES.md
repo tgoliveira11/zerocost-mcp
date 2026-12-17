@@ -87,3 +87,20 @@ Twenty additional leads identified on 2026-12-16. See the [follow-up review](G1-
 The [monitor profile](../../agents/catalog-monitor.md) describes the proposed G5 process for expanding and maintaining these queues. No recurring execution has been activated.
 
 The [source queue](../../data/source-queue.json) contains only identities, links, acquisition routes and review states. A null route means unassessed. The queue is neither a fetch allowlist nor an approval ledger. Reviewers must verify the canonical organization ID for each decision. Multiple brands under the same reviewed organization count once.
+
+## Owner approval of G1-D09 through G1-D16
+
+The owner approved these decisions against e11de5f and designated the owner as the human reviewer through project chat. G1 stays open. This section supersedes earlier research counts and routes. No real plan, release, deployment, external service purchase or scheduled collection is approved.
+
+| Decision | Approved scope |
+|---|---|
+| G1-D09 | Keep all 30 providers in scenario arithmetic. The [queue](../../data/source-queue.json) records the current routes. Three source approvals remain in force. |
+| G1-D10 | Prepare conditional licensed records for Supabase, GitLab, Aiven, Microsoft Azure, Cockroach Labs and Fly.io. Verify file scope, dependencies, notices and attribution before admission. |
+| G1-D11 | Research original factual records for Vercel, Neon, Grafana Labs, Sentry, PostHog, DigitalOcean, Koyeb, Resend, Convex, Honeycomb and Clerk. All remain on hold pending individual rights checks. |
+| G1-D12 | Retain Netlify, Render, Upstash, Oracle Cloud, MongoDB, IBM Cloud and Backblaze as references. Apply extra cautions to AWS, Fastly and Deno. All ten require caller-supplied limits and validation. |
+| G1-D13 | Warn about cards, excess charges, automatic billing and lifecycle risks as applicable. Positive arithmetic never proves cost eligibility. |
+| G1-D14 | Research up to 50 providers. Keep the [additional leads](G1-LEADS.md) separate from the 30 scenario providers pending evaluation. Count only independently approved recurring plans from at least 20 distinct organizations. |
+| G1-D15 | Individual permission inquiries are authorized without financial or contractual commitments. Track replies privately. Silence conveys no permission. |
+| G1-D16 | The owner may review agent-authored records in chat and decide final publication separately. Preserve independent agent review and the [human decision procedure](../engineering/RELEASE-REVIEW.md). |
+
+The private working set now contains 20 candidates and 120 field checks. Earlier research sheets are archival. Verify canonical ownership before counting GitHub and Azure. No candidate has completed human review.

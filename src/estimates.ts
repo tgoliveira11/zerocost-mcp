@@ -99,6 +99,37 @@ function difference(limit: string, usage: string) {
 		(fraction ? `.${fraction}` : "")
 	);
 }
+function warning(provider: string) {
+	const general =
+		" Check payment card requirements and overage charges. A positive balance cannot guarantee zero cost.";
+	switch (provider) {
+		case "Fly.io":
+			return (
+				general +
+				" Verify automatic upgrades and potential charges for the entire billing period."
+			);
+		case "AWS":
+		case "Fastly":
+		case "Microsoft Azure":
+		case "Cockroach Labs":
+			return `${general} Check separately metered services and automatic billing.`;
+		case "Deno":
+			return `${general} Check service retirement before planning a new dependency.`;
+		case "Supabase":
+			return (
+				general +
+				" Check organization-wide fair use separately from project capacity."
+			);
+		case "Neon":
+		case "Resend":
+			return (
+				general +
+				" Check all overlapping limits before relying on this balance."
+			);
+		default:
+			return general;
+	}
+}
 export function estimates(
 	catalog: DiscoveryCatalog,
 	input: z.infer<typeof estimatesInput>,
@@ -108,7 +139,11 @@ export function estimates(
 	const providers = queue.map((q) => {
 		const s = byProvider.get(q.name);
 		const plan =
-			s?.rule_id && !catalog.synthetic && q.mode !== "reference_only"
+			s?.rule_id &&
+			!catalog.synthetic &&
+			q.status === "source_approved" &&
+			q.mode !== null &&
+			q.mode !== "reference_only"
 				? catalog.plans.find((p) => p.provider === q.name && p.id === s.plan_id)
 				: undefined;
 		const rule = plan?.rules.find(
@@ -138,11 +173,12 @@ export function estimates(
 			basis,
 			validation_required: true,
 			notice:
-				basis === "REFERENCE_ONLY"
+				(basis === "REFERENCE_ONLY"
 					? "Reference only. Validate the supplied limit, scope and usage with the provider."
 					: basis === "UNKNOWN"
 						? "Missing or unmatched input. No quota or cost conclusion."
-						: "Reviewed limit. Validate the supplied usage and applicable conditions.",
+						: "Reviewed limit. Validate the supplied usage and applicable conditions.") +
+				warning(q.name),
 		};
 	});
 	return estimatesOutput.parse({
