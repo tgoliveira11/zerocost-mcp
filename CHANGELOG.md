@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+## 1.5.0-rc.1 · 2026-12-17
+
 - feat: ZC-233 ZC-235 ZC-237 Use the verified custom MCP address in client setup and add on-demand domain checks.
+
+[Compare source changes](https://github.com/tgoliveira11/zerocost-mcp/compare/a2b168eab58306bdcb3ec40c5589cada4e2f1657...6fe46bb4ecb5cf7c7d66a5cd47c1ec4e60673330)
 
 ## 1.4.0-rc.1 · 2026-12-17
 
