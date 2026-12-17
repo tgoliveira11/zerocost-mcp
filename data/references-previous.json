@@ -1,0 +1,1168 @@
+{
+  "version": "2026.12.17",
+  "plans": [
+    {
+      "id": "aiven-sample",
+      "provider": "Aiven",
+      "name": "Aiven for PostgreSQL free tier",
+      "capabilities": [
+        "postgresql"
+      ],
+      "regions": [
+        "automatic"
+      ],
+      "commercial": "unknown",
+      "card": "no",
+      "overage": "unknown",
+      "trial": "no",
+      "source": {
+        "url": "https://aiven.io/docs/products/postgresql/concepts/pg-free-tier",
+        "locator": "Plan metrics for Aiven for PostgreSQL free tier",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "aiven-quota",
+          "metric": "disk-storage",
+          "limit": "1",
+          "unit": "GB",
+          "window": "instant",
+          "scope": "resource",
+          "condition": "Storage per database service. Confirm regional availability.",
+          "aggregation": "current"
+        }
+      ]
+    },
+    {
+      "id": "aws-sample",
+      "provider": "AWS",
+      "name": "Lambda Event Functions Free Tier",
+      "capabilities": [
+        "functions"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "yes",
+      "trial": "no",
+      "source": {
+        "url": "https://aws.amazon.com/lambda/pricing/",
+        "locator": "Plan metrics for Lambda Event Functions Free Tier",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "aws-quota",
+          "metric": "requests",
+          "limit": "1000000",
+          "unit": "count",
+          "window": "month",
+          "scope": "account",
+          "condition": "Request allowance only. Compute and transfer can be charged separately.",
+          "resetZone": "unknown",
+          "aggregation": "sum"
+        }
+      ]
+    },
+    {
+      "id": "backblaze-sample",
+      "provider": "Backblaze",
+      "name": "B2 Cloud Storage Pay-As-You-Go",
+      "capabilities": [
+        "object-storage"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "yes",
+      "trial": "no",
+      "source": {
+        "url": "https://www.backblaze.com/cloud-storage/pricing",
+        "locator": "Plan metrics for B2 Cloud Storage Pay-As-You-Go",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "backblaze-quota",
+          "metric": "storage",
+          "limit": "10",
+          "unit": "GB",
+          "window": "month",
+          "scope": "account",
+          "condition": "Storage billing depends on time and byte convention. Check egress separately.",
+          "resetZone": "unknown",
+          "aggregation": "pending"
+        }
+      ]
+    },
+    {
+      "id": "clerk-sample",
+      "provider": "Clerk",
+      "name": "Hobby",
+      "capabilities": [
+        "authentication"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "no",
+      "overage": "unknown",
+      "trial": "no",
+      "source": {
+        "url": "https://clerk.com/pricing",
+        "locator": "Plan metrics for Hobby",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "clerk-quota",
+          "metric": "monthly-retained-users",
+          "limit": "50000",
+          "unit": "count",
+          "window": "month",
+          "scope": "application",
+          "condition": "Retained users are a distinct metric from sign-ins.",
+          "resetZone": "unknown",
+          "aggregation": "pending"
+        }
+      ]
+    },
+    {
+      "id": "cloudflare-workers-free",
+      "provider": "Cloudflare",
+      "name": "Workers Free",
+      "capabilities": [
+        "serverless"
+      ],
+      "regions": [
+        "automatic"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "no",
+      "source": {
+        "url": "https://developers.cloudflare.com/workers/platform/limits/",
+        "locator": "Plan metrics for Workers Free",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "cloudflare-workers-free-requests",
+          "metric": "requests",
+          "limit": "100000",
+          "unit": "count",
+          "window": "day",
+          "scope": "account",
+          "condition": "Shared across Workers. Origin traffic may be billable.",
+          "resetZone": "UTC",
+          "aggregation": "sum"
+        }
+      ]
+    },
+    {
+      "id": "cockroach-labs-sample",
+      "provider": "Cockroach Labs",
+      "name": "CockroachDB Basic",
+      "capabilities": [
+        "distributed-sql"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "yes",
+      "trial": "no",
+      "source": {
+        "url": "https://docs.cockroachlabs.com/docs/cockroachcloud/plan-your-cluster-basic",
+        "locator": "Plan metrics for CockroachDB Basic",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "cockroach-labs-quota",
+          "metric": "monthly-resource-benefit",
+          "limit": "15",
+          "unit": "USD",
+          "window": "month",
+          "scope": "organization",
+          "condition": "Check applicable credit and resource pricing.",
+          "resetZone": "unknown",
+          "aggregation": "sum"
+        }
+      ]
+    },
+    {
+      "id": "convex-sample",
+      "provider": "Convex",
+      "name": "Free",
+      "capabilities": [
+        "application-backend"
+      ],
+      "regions": [
+        "aws-ap-southeast-2",
+        "aws-ca-central-1",
+        "aws-eu-west-1",
+        "aws-us-east-1"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "no",
+      "trial": "no",
+      "source": {
+        "url": "https://docs.convex.dev/production/state/limits",
+        "locator": "Plan metrics for Free",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "convex-quota",
+          "metric": "function-calls",
+          "limit": "1000000",
+          "unit": "count",
+          "window": "month",
+          "scope": "team",
+          "condition": "Calls share a team pool. Check other metered resources.",
+          "resetZone": "unknown",
+          "aggregation": "sum"
+        }
+      ]
+    },
+    {
+      "id": "deno-sample",
+      "provider": "Deno",
+      "name": "Deno Deploy Free",
+      "capabilities": [
+        "edge-compute"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "url": "https://deno.com/deploy/pricing",
+        "locator": "Plan metrics for Deno Deploy Free",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "deno-quota",
+          "metric": "inbound-http-requests",
+          "limit": "1000000",
+          "unit": "count",
+          "window": "month",
+          "scope": "organization",
+          "condition": "Check retirement and enrollment before use.",
+          "resetZone": "unknown",
+          "aggregation": "sum"
+        }
+      ]
+    },
+    {
+      "id": "digitalocean-sample",
+      "provider": "DigitalOcean",
+      "name": "App Platform Free Tier",
+      "capabilities": [
+        "static-hosting"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "yes",
+      "trial": "no",
+      "source": {
+        "url": "https://www.digitalocean.com/pricing/app-platform",
+        "locator": "Plan metrics for App Platform Free Tier",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "digitalocean-quota",
+          "metric": "outbound-transfer-contribution",
+          "limit": "1",
+          "unit": "GiB",
+          "window": "month",
+          "scope": "application",
+          "condition": "Per-app contribution. Actual transfer is pooled across the team.",
+          "resetZone": "unknown",
+          "aggregation": "pending"
+        }
+      ]
+    },
+    {
+      "id": "fastly-sample",
+      "provider": "Fastly",
+      "name": "Compute monthly free tier",
+      "capabilities": [
+        "edge-compute"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "yes",
+      "trial": "no",
+      "source": {
+        "url": "https://www.fastly.com/pricing",
+        "locator": "Plan metrics for Compute monthly free tier",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "fastly-quota",
+          "metric": "compute-requests",
+          "limit": "10000000",
+          "unit": "count",
+          "window": "month",
+          "scope": "account",
+          "condition": "Compute meter only. Account terms can override the published rate.",
+          "resetZone": "unknown",
+          "aggregation": "sum"
+        }
+      ]
+    },
+    {
+      "id": "firebase-spark",
+      "provider": "Firebase",
+      "name": "Spark",
+      "capabilities": [
+        "document-database"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "no",
+      "overage": "unknown",
+      "trial": "no",
+      "source": {
+        "url": "https://firebase.google.com/docs/firestore/quotas",
+        "locator": "Plan metrics for Spark",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "firebase-spark-firestore-document-reads",
+          "metric": "firestore-document-reads",
+          "limit": "50000",
+          "unit": "count",
+          "window": "day",
+          "scope": "project",
+          "condition": "Confirm the eligible Firestore database and concurrent write limits.",
+          "resetZone": "America/Los_Angeles",
+          "aggregation": "sum"
+        }
+      ]
+    },
+    {
+      "id": "fly-io-sample",
+      "provider": "Fly.io",
+      "name": "Free",
+      "capabilities": [
+        "compute"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "yes",
+      "overage": "yes",
+      "trial": "no",
+      "source": {
+        "url": "https://docs.fly.io/about/free-plan",
+        "locator": "Plan metrics for Free",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "fly-io-quota",
+          "metric": "included-usage",
+          "limit": "5",
+          "unit": "USD",
+          "window": "month",
+          "scope": "organization",
+          "condition": "Verify eligibility and automatic paid conversion.",
+          "resetZone": "unknown",
+          "aggregation": "sum"
+        }
+      ]
+    },
+    {
+      "id": "github-free",
+      "provider": "GitHub",
+      "name": "GitHub Free",
+      "capabilities": [
+        "ci"
+      ],
+      "regions": [
+        "not-applicable"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "no",
+      "source": {
+        "url": "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
+        "locator": "Plan metrics for GitHub Free",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "github-free-actions-cache-storage",
+          "metric": "actions-cache-storage",
+          "limit": "10",
+          "unit": "GiB",
+          "window": "hour",
+          "scope": "repository",
+          "condition": "Cache storage uses hourly peaks. Check account overrides.",
+          "aggregation": "peak"
+        }
+      ]
+    },
+    {
+      "id": "gitlab-sample",
+      "provider": "GitLab",
+      "name": "Free",
+      "capabilities": [
+        "continuous-integration"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "no",
+      "source": {
+        "url": "https://docs.gitlab.com/ci/pipelines/compute_minutes/",
+        "locator": "Plan metrics for Free",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "gitlab-quota",
+          "metric": "compute-minutes",
+          "limit": "400",
+          "unit": "minutes",
+          "window": "month",
+          "scope": "namespace",
+          "condition": "Apply runner weights before summing namespace usage.",
+          "resetZone": "unknown",
+          "aggregation": "sum"
+        }
+      ]
+    },
+    {
+      "id": "grafana-labs-sample",
+      "provider": "Grafana Labs",
+      "name": "Grafana Cloud Free",
+      "capabilities": [
+        "observability"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "no",
+      "overage": "no",
+      "trial": "no",
+      "source": {
+        "url": "https://grafana.com/pricing/",
+        "locator": "Plan metrics for Grafana Cloud Free",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "grafana-labs-quota",
+          "metric": "active-series",
+          "limit": "10000",
+          "unit": "count",
+          "window": "month",
+          "scope": "account",
+          "condition": "Confirm sampling and percentile aggregation.",
+          "resetZone": "unknown",
+          "aggregation": "pending"
+        }
+      ]
+    },
+    {
+      "id": "honeycomb-sample",
+      "provider": "Honeycomb",
+      "name": "Free",
+      "capabilities": [
+        "observability"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "no",
+      "source": {
+        "url": "https://www.honeycomb.io/pricing",
+        "locator": "Plan metrics for Free",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "honeycomb-quota",
+          "metric": "events",
+          "limit": "20000000",
+          "unit": "count",
+          "window": "month",
+          "scope": "account",
+          "condition": "Confirm event scope and any burst restrictions.",
+          "resetZone": "unknown",
+          "aggregation": "sum"
+        }
+      ]
+    },
+    {
+      "id": "ibm-cloud-sample",
+      "provider": "IBM Cloud",
+      "name": "IBM Cloudant Lite",
+      "capabilities": [
+        "document-database"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "url": "https://cloud.ibm.com/docs/Cloudant?topic=Cloudant-faq-pricing",
+        "locator": "Plan metrics for IBM Cloudant Lite",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "ibm-cloud-quota",
+          "metric": "data-storage",
+          "limit": "1",
+          "unit": "GB",
+          "window": "instant",
+          "scope": "account",
+          "condition": "Check blocked writes and enrollment terms.",
+          "aggregation": "current"
+        }
+      ]
+    },
+    {
+      "id": "koyeb-sample",
+      "provider": "Koyeb",
+      "name": "Free Instance",
+      "capabilities": [
+        "web-hosting"
+      ],
+      "regions": [
+        "fra",
+        "was"
+      ],
+      "commercial": "unknown",
+      "card": "yes",
+      "overage": "unknown",
+      "trial": "no",
+      "source": {
+        "url": "https://www.koyeb.com/docs/reference/instances",
+        "locator": "Plan metrics for Free Instance",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "koyeb-quota",
+          "metric": "free-instances",
+          "limit": "1",
+          "unit": "count",
+          "window": "instant",
+          "scope": "organization",
+          "condition": "Check eligible instance types and regions.",
+          "aggregation": "current"
+        }
+      ]
+    },
+    {
+      "id": "microsoft-azure-sample",
+      "provider": "Microsoft Azure",
+      "name": "Azure Cosmos DB lifetime free tier",
+      "capabilities": [
+        "document-database"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "yes",
+      "trial": "no",
+      "source": {
+        "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/free-tier",
+        "locator": "Plan metrics for Azure Cosmos DB lifetime free tier",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "microsoft-azure-quota",
+          "metric": "data-storage",
+          "limit": "25",
+          "unit": "GB",
+          "window": "instant",
+          "scope": "account",
+          "condition": "Check free tier activation and eligible subscriptions.",
+          "aggregation": "current"
+        }
+      ]
+    },
+    {
+      "id": "mongodb-sample",
+      "provider": "MongoDB",
+      "name": "Atlas Free",
+      "capabilities": [
+        "document-database"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "no",
+      "source": {
+        "url": "https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/",
+        "locator": "Plan metrics for Atlas Free",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "mongodb-quota",
+          "metric": "data-storage",
+          "limit": "0.5",
+          "unit": "GB",
+          "window": "instant",
+          "scope": "resource",
+          "condition": "Count indexes and uncompressed documents per cluster.",
+          "aggregation": "current"
+        }
+      ]
+    },
+    {
+      "id": "neon-free",
+      "provider": "Neon",
+      "name": "Free",
+      "capabilities": [
+        "postgres"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "no",
+      "overage": "unknown",
+      "trial": "no",
+      "source": {
+        "url": "https://neon.com/docs/introduction/plans",
+        "locator": "Plan metrics for Free",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "neon-free-account-storage",
+          "metric": "storage",
+          "limit": "20",
+          "unit": "GB",
+          "window": "instant",
+          "scope": "account",
+          "condition": "Check both account and per-project storage separately.",
+          "aggregation": "current"
+        },
+        {
+          "id": "neon-free-postgres-storage",
+          "metric": "postgres-storage",
+          "limit": "1",
+          "unit": "GB",
+          "window": "instant",
+          "scope": "project",
+          "condition": "Check both account and per-project storage separately.",
+          "aggregation": "current"
+        }
+      ]
+    },
+    {
+      "id": "netlify-free",
+      "provider": "Netlify",
+      "name": "Free",
+      "capabilities": [
+        "web-hosting"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "url": "https://www.netlify.com/pricing/",
+        "locator": "Plan metrics for Free",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "netlify-free-usage-credits",
+          "metric": "usage-credits",
+          "limit": "300",
+          "unit": "credits",
+          "window": "month",
+          "scope": "account",
+          "condition": "Credit-based accounts only. Include usage across projects.",
+          "resetZone": "unknown",
+          "aggregation": "sum"
+        }
+      ]
+    },
+    {
+      "id": "oracle-always-free",
+      "provider": "Oracle Cloud",
+      "name": "Always Free",
+      "capabilities": [
+        "block-storage"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "url": "https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm",
+        "locator": "Plan metrics for Always Free",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "oracle-always-free-combined-volume-storage",
+          "metric": "combined-volume-storage",
+          "limit": "200",
+          "unit": "GB",
+          "window": "instant",
+          "scope": "tenant",
+          "condition": "Combine boot and block volumes in the home region.",
+          "aggregation": "current"
+        }
+      ]
+    },
+    {
+      "id": "posthog-sample",
+      "provider": "PostHog",
+      "name": "Free",
+      "capabilities": [
+        "analytics"
+      ],
+      "regions": [
+        "eu-central-1",
+        "us-east-1"
+      ],
+      "commercial": "unknown",
+      "card": "no",
+      "overage": "no",
+      "trial": "no",
+      "source": {
+        "url": "https://posthog.com/pricing",
+        "locator": "Plan metrics for Free",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "posthog-quota",
+          "metric": "analytics-events",
+          "limit": "1000000",
+          "unit": "count",
+          "window": "month",
+          "scope": "account",
+          "condition": "Product analytics only. Other products are metered separately.",
+          "resetZone": "unknown",
+          "aggregation": "sum"
+        }
+      ]
+    },
+    {
+      "id": "render-free-web",
+      "provider": "Render",
+      "name": "Free web service",
+      "capabilities": [
+        "web-hosting"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "url": "https://render.com/docs/free",
+        "locator": "Plan metrics for Free web service",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "render-free-web-running-instance-hours",
+          "metric": "running-instance-hours",
+          "limit": "750",
+          "unit": "hours",
+          "window": "month",
+          "scope": "workspace",
+          "condition": "Sum running hours across eligible web services in a workspace.",
+          "resetZone": "unknown",
+          "aggregation": "sum"
+        }
+      ]
+    },
+    {
+      "id": "resend-sample",
+      "provider": "Resend",
+      "name": "Transactional Free",
+      "capabilities": [
+        "transactional-email"
+      ],
+      "regions": [
+        "ap-northeast-1",
+        "eu-west-1",
+        "sa-east-1",
+        "us-east-1"
+      ],
+      "commercial": "unknown",
+      "card": "no",
+      "overage": "no",
+      "trial": "no",
+      "source": {
+        "url": "https://resend.com/docs/knowledge-base/account-quotas-and-limits",
+        "locator": "Plan metrics for Transactional Free",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "resend-monthly-emails",
+          "metric": "emails",
+          "limit": "3000",
+          "unit": "count",
+          "window": "month",
+          "scope": "account",
+          "condition": "Both daily and monthly sending limits apply.",
+          "resetZone": "unknown",
+          "aggregation": "sum"
+        },
+        {
+          "id": "resend-quota",
+          "metric": "emails",
+          "limit": "100",
+          "unit": "count",
+          "window": "day",
+          "scope": "account",
+          "condition": "Both daily and monthly sending limits apply.",
+          "resetZone": "UTC",
+          "aggregation": "sum"
+        }
+      ]
+    },
+    {
+      "id": "sentry-sample",
+      "provider": "Sentry",
+      "name": "Developer",
+      "capabilities": [
+        "error-monitoring"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "no",
+      "trial": "no",
+      "source": {
+        "url": "https://sentry.io/pricing/",
+        "locator": "Plan metrics for Developer",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "sentry-quota",
+          "metric": "users",
+          "limit": "1",
+          "unit": "count",
+          "window": "instant",
+          "scope": "organization",
+          "condition": "Check product and event limits separately from seats.",
+          "aggregation": "current"
+        }
+      ]
+    },
+    {
+      "id": "supabase-free",
+      "provider": "Supabase",
+      "name": "Free",
+      "capabilities": [
+        "postgres"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "no",
+      "source": {
+        "url": "https://supabase.com/docs/guides/platform/billing-on-supabase",
+        "locator": "Plan metrics for Free",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "supabase-free-database-size",
+          "metric": "database-size",
+          "limit": "500",
+          "unit": "MB",
+          "window": "instant",
+          "scope": "project",
+          "condition": "Database storage per project. Check organization limits separately.",
+          "aggregation": "current"
+        }
+      ]
+    },
+    {
+      "id": "turso-free",
+      "provider": "Turso",
+      "name": "Free",
+      "capabilities": [
+        "database"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "no",
+      "overage": "unknown",
+      "trial": "no",
+      "source": {
+        "url": "https://turso.tech/pricing",
+        "locator": "Plan metrics for Free",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "turso-database-count",
+          "metric": "databases",
+          "limit": "100",
+          "unit": "count",
+          "window": "instant",
+          "scope": "organization",
+          "condition": "Database count only. Verify current creation and usage terms.",
+          "aggregation": "current"
+        }
+      ]
+    },
+    {
+      "id": "upstash-redis-free",
+      "provider": "Upstash",
+      "name": "Redis Free",
+      "capabilities": [
+        "redis"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "url": "https://upstash.com/pricing/redis",
+        "locator": "Plan metrics for Redis Free",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "upstash-redis-free-redis-databases",
+          "metric": "redis-databases",
+          "limit": "1",
+          "unit": "count",
+          "window": "instant",
+          "scope": "account",
+          "condition": "Database count only. Requests and storage are separate.",
+          "aggregation": "current"
+        }
+      ]
+    },
+    {
+      "id": "vercel-hobby",
+      "provider": "Vercel",
+      "name": "Hobby",
+      "capabilities": [
+        "web-hosting"
+      ],
+      "regions": [
+        "unknown"
+      ],
+      "commercial": "no",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "no",
+      "source": {
+        "url": "https://vercel.com/docs/plans/hobby",
+        "locator": "Plan metrics for Hobby",
+        "checkedAt": "2026-12-16",
+        "reviewDue": "2026-12-23",
+        "method": "manual",
+        "rights": "pending",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "vercel-hobby-domains",
+          "metric": "domains",
+          "limit": "50",
+          "unit": "count",
+          "window": "instant",
+          "scope": "project",
+          "condition": "Check current Hobby usage restrictions and commercial eligibility.",
+          "aggregation": "current"
+        }
+      ]
+    }
+  ]
+}

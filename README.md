@@ -2,9 +2,9 @@
 
 **Architecture intelligence for zero-dollar infrastructure.**
 
-[Open the interactive demo](https://zerocost-mcp.vercel.app/) · [Usage and all 14 examples](docs/USAGE.md) · [REST contract](https://zerocost-mcp.vercel.app/openapi.json)
+[Open the provider calculator](https://zerocost-mcp.vercel.app/) · [Usage and all 14 examples](docs/USAGE.md) · [REST contract](https://zerocost-mcp.vercel.app/openapi.json)
 
-**G7 public demo · main**. Connect a Streamable HTTP MCP client to `https://zerocost-mcp.vercel.app/mcp`. The public deployment uses three synthetic plans and caller assumptions. Keep sensitive data local. Private research stays local. The repository includes separate normalized reference values for checkout use. [Deployment evidence and stable release holds](docs/engineering/DEMO.md).
+**Production MCP** · Connect a Streamable HTTP client to `https://zerocost-mcp.vercel.app/mcp`. The browser, REST and MCP read the merged public reference catalog. Check [live coverage](https://zerocost-mcp.vercel.app/v1/catalog/status) and the snapshot digest before comparing results. The initial rollout covers 56 providers and 58 counters. Provider limits are estimates. Confirm terms and pricing before relying on them. Private evidence stays local. [Deployment procedure](docs/engineering/DEMO.md).
 
 Stable release requires at least **20 distinct organizations** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Daily automated discovery](docs/data/CARD-MONITOR.md) and source checks propose reference updates by PR. Only the owner decides on integration. See [scaling thresholds](docs/architecture/CATALOG-SCALE.md). See [contribution rules](CONTRIBUTING.md) and the [Apache-2.0 code license](LICENSE).
 

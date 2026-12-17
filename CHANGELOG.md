@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- feat: Serve all merged reference plans and quota rules in the browser, REST and MCP with visible uncertainty and licensing notices.
+- feat: Compare previous and current public catalogs and replay workloads across them. Keep private overrides isolated.
+
 - ci: Deploy the synthetic demo from main through Vercel Git integration.
 - feat: Prepare and publish GitHub Releases on explicit owner dispatch with a reviewed changelog and version.
 - feat: Mention the owner when the catalog monitor opens a proposal.

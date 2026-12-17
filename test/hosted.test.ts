@@ -11,9 +11,9 @@ import queue from "../data/source-queue.json" with { type: "json" };
 import { loadCatalog } from "../src/catalog.ts";
 import { callTool } from "../src/discovery.ts";
 import { hosted } from "../src/http.ts";
-import { useLocalCatalog } from "../src/release.ts";
+import { publicCatalog, useLocalCatalog } from "../src/release.ts";
 
-const catalog = loadCatalog();
+const catalog = publicCatalog();
 const expected = callTool(catalog, "get_catalog_status", {});
 async function fixture(t: TestContext) {
 	const saved = process.env.VERCEL_URL;
@@ -92,7 +92,7 @@ test("AT-REL-04 hosted REST accepts only the configured authority and HTTPS orig
 	assert.ok(missing.status === 403 || missing.status === 503);
 });
 
-test("AT-REL-03 hosted Streamable HTTP returns only the bundled synthetic status", {
+test("AT-REL-03 hosted Streamable HTTP returns only the public reference status", {
 	timeout: 10000,
 }, async (t) => {
 	const { root } = await fixture(t);
@@ -122,7 +122,7 @@ test("AT-REL-03 hosted Streamable HTTP returns only the bundled synthetic status
 // Last test in the isolated test process. Never read the private working copy.
 test("AT-REL-06 hosted operations cannot return an injected local reference packet", async (t) => {
 	const { root, get } = await fixture(t);
-	const seed = catalog.plans[0];
+	const seed = loadCatalog().plans[0];
 	const plans = queue.map(({ name }, i) => ({
 		...seed,
 		id: `mock-${i}`,
@@ -135,7 +135,8 @@ test("AT-REL-06 hosted operations cannot return an injected local reference pack
 	useLocalCatalog(data, digest);
 	const rest = await get();
 	assert.ok(!rest.body.includes(digest));
-	assert.equal(rest.status, 503);
+	assert.equal(rest.status, 200);
+	assert.deepEqual(JSON.parse(rest.body), expected);
 	const rpc = await fetch(`${root}/mcp`, {
 		method: "POST",
 		headers: {
@@ -153,5 +154,11 @@ test("AT-REL-06 hosted operations cannot return an injected local reference pack
 	});
 	const body = await rpc.text();
 	assert.ok(!body.includes(digest));
-	assert.equal(rpc.status, 503);
+	assert.equal(rpc.status, 200);
+	assert.deepEqual(
+		JSON.parse(
+			body.startsWith("event:") ? body.split("data: ")[1].split("\n")[0] : body,
+		).result.structuredContent,
+		expected,
+	);
 });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>ZeroCost MCP · Capacity calculator</title>
+<title>ZeroCost MCP · Provider quota calculator</title>
 <style>
 *{box-sizing:border-box}
 :root{font:16px/1.5 system-ui,sans-serif;color:#172a26;background:#f5f6f0;--ink:#112e29;--green:#bdfa8b;--muted:#50625b}
@@ -18,7 +18,12 @@ header{padding:22px 0;border-bottom:1px solid #d3dbd2}
 .logo{width:33px;height:33px;background:var(--ink);border-radius:10px}
 nav{gap:24px}
 a{color:inherit;text-underline-offset:4px;font-size:14px;font-weight:600}
-a:hover{color:#246644}
+nav a:hover{color:#246644}
+.result a{color:var(--green)}
+.result{overflow-wrap:anywhere}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pair div{min-width:0}
+#plan{font-size:14px;margin-top:8px;color:var(--muted)}
 h1{font-size:clamp(38px,6vw,68px);line-height:1.06;letter-spacing:-.06em;margin:14px 0}
 .intro{padding:clamp(28px,5vw,56px) 0 32px}
 .intro p{font-size:17px;color:var(--muted)}
@@ -30,8 +35,8 @@ form,.result{padding:clamp(20px,3.25vw,36px);border-radius:22px;min-width:0}
 form{background:white;border:1px solid #dde2d9}
 h2{font-size:21px;letter-spacing:-.6px}
 label{display:block;margin:18px 0 6px;font-weight:600;font-size:14px}
-input,button{font:inherit;border-radius:9px}
-input{width:100%;min-width:0;border:1px solid #cdd6cc;background:#fbfcf9;color:var(--ink);padding:10px 14px;font-variant-numeric:tabular-nums}
+input,button,select{font:inherit;border-radius:9px}
+input,select{width:100%;min-width:0;border:1px solid #cdd6cc;background:#fbfcf9;color:var(--ink);padding:10px 14px;font-variant-numeric:tabular-nums}
 button{border:none;background:var(--ink);color:white;cursor:pointer;font-weight:650;padding:12px 18px}
 button:hover{background:#254c41}
 button:disabled{opacity:.65;cursor:wait}
@@ -72,43 +77,51 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:260px;
 </header>
 <main>
 <section class="intro">
-<span class="tag">Synthetic demo</span>
-<h1>How many users fit?</h1>
-<p>Test a daily API request limit with a sample workload. No provider account is connected.</p>
+<span class="tag" id="count">Loading provider limits…</span>
+<h1>Will your usage fit?</h1>
+<p>Compare your workload with a provider’s free tier. No account connection required.</p>
 </section>
 <div class="grid">
 <form id="scenario">
-<div class="row"><h2>Daily workload</h2><button type="reset">Reset</button></div>
-<label for="users">Daily active users</label>
-<input id="users" value="50" inputmode="numeric" required maxlength="9" pattern="0|[1-9][0-9]{0,8}" title="Enter a whole number from 0 to 999999999.">
-<label for="rate">Requests per user per day</label>
-<input id="rate" value="2" inputmode="numeric" required maxlength="9" pattern="[1-9][0-9]{0,8}" title="Enter a whole number from 1 to 999999999.">
-<label for="existing">Other requests on this account per day</label>
-<input id="existing" value="0" inputmode="numeric" required maxlength="9" pattern="0|[1-9][0-9]{0,8}" title="Enter a whole number from 0 to 999999999.">
-<button id="run" type="submit">Check capacity <span aria-hidden="true">→</span></button>
+<div class="row"><h2>Workload</h2><button type="reset">Reset</button></div>
+<label for="provider">Provider</label>
+<select id="provider" disabled required></select>
+<p id="plan"></p>
+<label for="metric">Quota and time window</label>
+<select id="metric" required disabled></select>
+<div class="pair">
+<div><label for="users">Users</label>
+<input id="users" value="100" inputmode="numeric" required maxlength="9" pattern="0|[1-9][0-9]{0,8}" title="Enter a whole number from 0 to 999999999."></div>
+<div><label for="rate">Usage per user</label>
+<input id="rate" value="1" inputmode="decimal" required maxlength="22" pattern="(0|[1-9][0-9]{0,14})(\.[0-9]{1,6})?" title="Enter a nonnegative number with up to six decimal places."></div>
+</div>
+<label for="existing" id="existingLabel">Existing usage</label>
+<input id="existing" value="0" inputmode="decimal" required maxlength="22" pattern="(0|[1-9][0-9]{0,14})(\.[0-9]{1,6})?" title="Enter a nonnegative number with up to six decimal places.">
+<button id="run" type="submit" disabled>Check quota <span aria-hidden="true">→</span></button>
 </form>
 <section class="result" aria-labelledby="heading">
 <svg class="art" aria-hidden="true" viewBox="0 0 200 170" fill="none" stroke="currentColor"><circle cx="192" cy="4" r="150"/><circle cx="192" cy="4" r="130"/><circle cx="192" cy="4" r="110"/><circle cx="192" cy="4" r="90"/><circle cx="192" cy="4" r="70"/><circle cx="192" cy="4" r="50"/></svg>
-<span class="tag" id="stage">Input preview</span>
-<h2 id="heading">Requests per day</h2>
-<output id="total" for="users rate existing">100</output>
-<p id="formula" class="mono">50 × 2 + 0</p>
-<p role="status" id="message">Check capacity to compare this workload with the sample limit.</p>
+<span class="tag" id="stage">Reference limit</span>
+<h2 id="heading">Provider quota</h2>
+<output id="total" for="provider metric">—</output>
+<p id="formula" class="mono"></p>
+<p role="status" id="message">Loading the latest catalog…</p>
 <div id="proof" hidden>
 <dl>
-<div><dt>Daily request limit</dt><dd id="limit"></dd></div>
-<div><dt id="margin">Requests remaining</dt><dd id="slack"></dd></div>
-<div><dt>Users supported by this rule</dt><dd id="capacity"></dd></div>
-<div><dt>Overall capacity</dt><dd id="overall"></dd></div>
+<div><dt id="margin">Reference difference</dt><dd id="slack"></dd></div>
+<div><dt>Estimated balance</dt><dd id="balance"></dd></div>
 </dl>
 <p id="unknown" class="note"></p>
 <details><summary>View calculation evidence</summary><pre id="evidence" tabindex="0"></pre></details>
 </div>
-<p class="note">Synthetic data only. A positive balance does not verify eligibility or guarantee zero cost. Provider terms and source licenses apply separately.</p>
+<p class="note" id="condition"></p>
+<p class="note" id="terms"></p>
+<p class="note"><a id="source" target="_blank" rel="noopener noreferrer" hidden>Check provider terms ↗</a> <span id="date"></span></p>
+<p class="note">All limits are references. Confirm eligibility, usage and charges with the provider. A positive balance cannot guarantee zero cost. Separate source licenses apply.</p>
 </section>
 </div>
 <section class="connect">
-<div><h2>Connect an MCP client</h2><p>Use Streamable HTTP for the synthetic catalog.</p></div>
+<div><h2>Connect an MCP client</h2><p>Use Streamable HTTP to query the provider catalog.</p></div>
 <div class="endpoint"><input id="url" aria-label="MCP endpoint URL" readonly><button id="copy" type="button" aria-live="polite">Copy URL</button></div>
 </section>
 <noscript>Enable JavaScript to run a calculation or copy the endpoint URL.</noscript>
@@ -121,61 +134,121 @@ const run = byId('run');
 const proof = byId('proof');
 const message = byId('message');
 const text = (id,value) => { byId(id).textContent = value; };
-let active;
+const provider = byId('provider');
+const metric = byId('metric');
+const plans = [];
+let snapshot,active;
+const selected = () => plans[provider.selectedIndex];
+const rule = () => selected().rules[metric.selectedIndex];
+const pretty = n => n.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const display = n => n.split('.').map((v,i)=>i?v:pretty(v)).join('.');
+function usage(){
+  const [users,rate,existing] = inputs.map(field=>field.value);
+  const scaled = v => {
+    const [whole,part=''] = v.split('.');
+    return BigInt(whole+part.padEnd(6,'0'));
+  };
+  const value = (BigInt(users)*scaled(rate)+scaled(existing)).toString().padStart(7,'0');
+  return (value.slice(0,-6)+'.'+value.slice(-6)).replace(/\.?0+$/,'');
+}
 function preview(){
+  if(!selected())return;
   active?.abort();
   active = undefined;
-  run.disabled = false;
   proof.hidden = true;
-  text('stage','Input preview');
-  const valid = inputs.every(field => field.validity.valid);
-  const [users,rate,existing] = inputs.map(field=>field.value);
-  text('total', valid ? (BigInt(users)*BigInt(rate)+BigInt(existing)).toLocaleString('en-US') : '—');
-  text('formula',valid ? users+' × '+rate+' + '+existing : 'Enter valid whole numbers.');
-  message.textContent = 'Check capacity to compare this workload with the sample limit.';
+  const plan = selected(), r = rule();
+  const unit = r.unit==='count' ? r.metric.replaceAll('-',' ') : r.unit;
+  const period = r.window==='instant' ? 'at any time' : 'per '+r.window;
+  text('heading',plan.provider+' · '+unit+' '+period+' per '+r.scope);
+  text('total',display(r.limit));
+  text('stage','Reference limit');
+  text('existingLabel','Existing usage in '+unit+' ('+r.scope+')');
+  text('condition',r.condition || '');
+  text('terms','Commercial use · '+plan.commercial+' / Card required · '+plan.card+' / Overage · '+plan.overage+' / Trial · '+plan.trial);
+  const source = byId('source');
+  source.hidden = !plan.source.url.startsWith('https://');
+  if(!source.hidden)source.href=plan.source.url;
+  const stale = plan.source.reviewDue<=new Date().toISOString().slice(0,10);
+  text('date',' · '+(plan.id.startsWith('index-')?'Index estimate':'Observed')+' '+plan.source.checkedAt+(stale?' · Refresh due':''));
+  run.disabled = !inputs.every(field=>field.validity.valid);
+  text('formula',run.disabled?'Check the input format.':inputs[0].value+' × '+inputs[1].value+' + '+inputs[2].value+' = '+display(usage())+' '+unit);
+  message.textContent = 'Check quota to compare your total usage with this limit.';
 }
-form.addEventListener('input',preview);
-form.addEventListener('reset',()=>queueMicrotask(preview));
+function choose(){
+  if(!selected())return;
+  text('plan',selected().name);
+  metric.replaceChildren(...selected().rules.map(r=>new Option(r.metric.replaceAll('-',' ')+' · '+r.unit+' / '+r.window,r.id)));
+  metric.disabled=false;
+  preview();
+}
+async function load(){
+  const params = new URLSearchParams({limit:'25'});
+  try{
+    let next;
+    do{
+      const response=await fetch('/v1/plans?'+params,{credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
+      if(!response.ok)throw new Error();
+      const page=await response.json();
+      snapshot ??= page.catalog_sha256;
+      if(page.synthetic!==false || !snapshot || page.catalog_sha256!==snapshot)throw new Error();
+      plans.push(...page.result.plans);
+      next=page.result.next_cursor;
+      if(next){
+        params.set('snapshot',snapshot);
+        params.set('cursor',next);
+      }
+    }while(next);
+    if(!plans.length)throw new Error();
+    plans.sort((a,b)=>a.provider.localeCompare(b.provider,'en'));
+    provider.replaceChildren(...plans.map(p=>new Option(p.provider,p.id)));
+    const first=[...provider.options].find(o=>o.value==='cloudflare-workers-free') || provider.options[0];
+    first.defaultSelected=first.selected=true;
+    provider.disabled=false;
+    text('count',new Set(plans.map(p=>p.provider)).size+' providers · '+plans.reduce((sum,p)=>sum+p.rules.length,0)+' limits');
+    choose();
+  }catch{
+    text('count','Catalog unavailable');
+    message.textContent='Could not load the provider list. Reload this page to try again.';
+  }
+}
+provider.addEventListener('change',choose);
+metric.addEventListener('change',preview);
+inputs.forEach(field=>field.addEventListener('input',preview));
+form.addEventListener('reset',()=>queueMicrotask(choose));
 form.addEventListener('submit',async event=>{
   event.preventDefault();
+  if(!selected())return;
   preview();
   const controller = new AbortController();
   active = controller;
   const timeout = setTimeout(()=>controller.abort(),15000);
   run.disabled = true;
-  message.textContent = 'Checking the sample limit…';
-  const [users,perUser,existing] = inputs.map(field=>field.value);
-  const payload = {users,roles:[{id:'backend',planId:'synthetic-api',capabilities:['api'],usage:[
-    {metric:'requests',unit:'count',window:'day',pool:'account-a',base:'0',existing,perUser}
-  ]}]};
+  message.textContent = 'Checking quota…';
+  const plan=selected(),r=rule();
+  const scenario={provider:plan.provider,plan_id:plan.id,rule_id:r.id,metric:r.metric,unit:r.unit,window:r.window,scope:r.scope,usage:usage()};
   try{
-    const response = await fetch('/v1/capacity',{method:'POST',credentials:'omit',redirect:'error',
-      signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const response=await fetch('/v1/quota',{method:'POST',credentials:'omit',redirect:'error',
+      signal:controller.signal,headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({snapshot,page_size:1,scenarios:[scenario]})});
     if(active!==controller)return;
     if(response.status===429){message.textContent='Request limit reached. Wait a minute and try again.';return;}
-    if(!response.ok) throw new Error();
-    const report = await response.json();
+    if(!response.ok)throw new Error();
+    const report=await response.json();
     if(active!==controller)return;
-    if(report.synthetic!==true)throw new Error();
-    const result=report.result;
-    const rule=result.proofs.find(item=>item.metric==='requests' && item.window==='day');
-    const value=n=>n==null?'Unknown':n;
-    text('limit',value(rule.limit));
-    const over=rule.status==='EXCEEDS_LIMIT';
-    text('margin',over?'Requests over limit':'Requests remaining');
-    text('slack',value(rule.slack)?.replace(/^-/,''));
-    text('capacity',value(rule.capacity));
-    text('overall',value(result.capacity));
-    const labels={card:'card requirement',commercial:'commercial use',overage:'overage charges',trial:'trial terms'};
-    const gaps=result.unknown.map(reason=>labels[reason.split(':')[1]]||reason);
-    text('unknown',gaps.length?'Unverified: '+gaps.join(', ')+'.':'');
+    const row=report.result.providers[0];
+    if(report.synthetic!==false || report.catalog_sha256!==snapshot || row.provider!==plan.provider ||
+        row.scenario.rule_id!==r.id || row.limit!==r.limit || typeof row.reference_difference!=='string')throw new Error();
+    const over=row.reference_difference.startsWith('-');
+    text('margin',over?'Above reference limit':'Reference headroom');
+    text('slack',display(row.reference_difference.replace(/^-/,'')));
+    text('balance',row.remaining===null?'Unknown':display(row.remaining));
+    text('unknown',row.license_notice);
     text('evidence',JSON.stringify(report,null,2));
-    text('stage','Synthetic result');
+    text('stage','Reference result');
     proof.hidden=false;
-    const outcome=over?'Daily request limit exceeded.':rule.status==='VERIFIED_WITHIN_LIMITS'?'Within the sample request limit.':'Daily request limit could not be verified.';
-    message.textContent=outcome+' Overall status: '+report.status.replaceAll('_',' ').toLowerCase()+'.';
+    message.textContent=over?'Usage exceeds the reference limit.':row.remaining===null?'Only the arithmetic difference is known. Confirm how usage is measured and reset.':'Usage fits this reference limit. Check any other applicable limits.';
   }catch{
-    if(active===controller)message.textContent='Calculation unavailable. Check the connection and try again.';
+    if(active===controller)message.textContent='Calculation unavailable. Reload the catalog and try again.';
   }finally{
     clearTimeout(timeout);
     if(active===controller){active=undefined;run.disabled=false;}
@@ -189,7 +262,7 @@ byId('copy').addEventListener('click',async()=>{
   catch{url.select();text('copy','Copy manually');}
   setTimeout(()=>text('copy','Copy URL'),2500);
 });
-preview();
+load();
 </script>
 </body>
 </html>

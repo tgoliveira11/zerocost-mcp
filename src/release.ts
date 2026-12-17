@@ -271,6 +271,14 @@ export function parseReferenceCatalog(bytes: Buffer): ReferenceCatalog {
 		plans,
 	};
 }
+// The remote process can only select the public snapshot from this build.
+let publicSnapshot: ReferenceCatalog | undefined;
+export function publicCatalog(): ReferenceCatalog {
+	publicSnapshot ??= parseReferenceCatalog(
+		readFileSync(new URL("../data/references.json", import.meta.url)),
+	);
+	return publicSnapshot;
+}
 let local: ReferenceCatalog | undefined;
 export function parseLocalCatalog(
 	bytes: Buffer,

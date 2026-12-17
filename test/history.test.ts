@@ -177,3 +177,65 @@ test("AT-MON-03 and MON-07 distinguish offline checks from successful harvest", 
 		proposal("codex/catalog-review-" + "a".repeat(64)).includes("--draft"),
 	);
 });
+
+import { readFileSync } from "node:fs";
+import { history } from "../src/history.ts";
+import { parseReferenceCatalog } from "../src/release.ts";
+
+test("AT-MON-06 public reference replay isolates private and synthetic sources", () => {
+	const current = parseReferenceCatalog(
+		readFileSync(new URL("../data/references.json", import.meta.url)),
+	);
+	const previous = parseReferenceCatalog(
+		readFileSync(new URL("../data/references-previous.json", import.meta.url)),
+	);
+	const labels = { from: "previous", to: "current" } as const;
+	const result = history(current, labels);
+	assert.equal(result.fromDigest, previous.digest);
+	assert.equal(result.toDigest, current.digest);
+	assert.equal(result.scheduler, "external");
+	assert.deepEqual(result.pendingReviews, []);
+	assert.deepEqual(result.blocked, []);
+	assert.deepEqual(result.changes, diffPlans(previous.plans, current.plans));
+	assert.throws(() => history(high, labels), /HISTORY_UNAVAILABLE/);
+	assert.throws(
+		() => history(current, { ...labels, from: "0.1.0" }),
+		/HISTORY_UNAVAILABLE/,
+	);
+	assert.throws(
+		() => history({ ...current, digest: "private" }, labels),
+		/HISTORY_UNAVAILABLE/,
+	);
+	const plan =
+		current.plans.find((p) => result.changes.some((c) => c.planId === p.id)) ??
+		current.plans[0];
+	const rule = plan.rules[0];
+	const impact = assessImpact(current, {
+		...labels,
+		workload: {
+			users: "1",
+			roles: [
+				{
+					id: "service",
+					planId: plan.id,
+					capabilities: plan.capabilities,
+					usage: [
+						{
+							metric: rule.metric,
+							unit: rule.unit,
+							window: rule.window,
+							pool: "shared",
+							base: "1",
+							existing: "0",
+						},
+					],
+				},
+			],
+		},
+	});
+	assert.equal(
+		impact.affected.length,
+		result.changes.filter((c) => c.planId === plan.id).length,
+	);
+	assert.notEqual(impact.after.status, "VERIFIED_WITHIN_LIMITS");
+});

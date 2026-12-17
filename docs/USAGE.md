@@ -1,38 +1,37 @@
 # Using ZeroCost MCP
 
-[Try the demo](https://zerocost-mcp.vercel.app/) · [OpenAPI](https://zerocost-mcp.vercel.app/openapi.json) · [Local review](engineering/CANDIDATE.md)
+[Try the calculator](https://zerocost-mcp.vercel.app/) · [OpenAPI](https://zerocost-mcp.vercel.app/openapi.json) · [Local review](engineering/CANDIDATE.md)
 
 ## Choose a mode
 
 | Goal | Entry point | Data |
 |---|---|---|
-| Try a capacity calculation in a browser | Open the demo, edit the numbers and submit | Fictional API plan |
-| Connect an assistant without installing the project | Streamable HTTP at `https://zerocost-mcp.vercel.app/mcp` | Synthetic plans and explicit scenario values |
-| Query from a script or API client | REST endpoints below or import the OpenAPI document | Same public examples |
+| Try a capacity calculation in a browser | Choose a provider and metric, enter usage and submit | Merged reference plans |
+| Connect an assistant without installing the project | Streamable HTTP at `https://zerocost-mcp.vercel.app/mcp` | Public provider references and explicit scenarios |
+| Query from a script or API client | REST endpoints below or import the OpenAPI document | Same public catalog |
 | Work offline | Source CLI, compiled CLI or locally installed tarball | Bundled synthetic snapshots |
 | Connect a local assistant | MCP over stdio or loopback HTTP | Bundled examples by default for direct node commands |
-| Use the owner's private catalog | Checkout npm launchers described below | Latest merged normalized references |
+| Use the merged references | Checkout npm launchers described below | Latest merged normalized references |
 | Inspect selected files or public GitHub repositories | Source or installed CLI | Explicit local inputs or one pinned public commit |
 | Integrate the engine into a Node program | Import the source functions from a pinned checkout | In-process, internal API |
 
-**Public inputs are sent to Vercel.** Use made-up scenarios. Never send tokens, private manifests, customer data or sensitive traffic figures. The shared demo needs no account or API key. The platform can process request metadata. Other visitors may exhaust capacity. The demo can be paused. The synthetic demo does not serve the separate reference catalog.
+**Public inputs are sent to Vercel.** Use made-up scenarios. Never send tokens, private manifests, customer data or sensitive traffic figures. The public service needs no account or API key. The platform can process request metadata. Other visitors may exhaust capacity. The service can pause for budget reasons. Confirm pricing and usage rules with the provider.
 
 ## Start with one calculation
 
-Run in a POSIX shell. Fifty users making two requests each consume 100 daily requests with zero existing usage. The sample quota is 101. Change 50 to 51 to exceed it by one.
+Run in a POSIX shell. The quota endpoint matches the metric, unit, scope and window. Confirm the plan with the linked provider.
 
 ```sh
 BASE=https://zerocost-mcp.vercel.app
 curl -fsS "$BASE/v1/catalog/status"
-curl -fsS "$BASE/v1/capacity" -H 'Content-Type: application/json' -d '{
-  "users":"50",
-  "roles":[{"id":"backend","planId":"synthetic-api","capabilities":["api"],
-    "usage":[{"metric":"requests","unit":"count","window":"day",
-    "pool":"account-a","base":"0","existing":"0","perUser":"2"}]}]
-}'
+curl -fsS "$BASE/v1/plans/cloudflare-workers-free"
+curl -fsS "$BASE/v1/quota" -H 'Content-Type: application/json' -d '{
+  "page_size":1,"scenarios":[{"provider":"Cloudflare","scope":"account",
+  "metric":"requests","unit":"count","window":"day","usage":"100"}]}'
+curl -fsS "$BASE/v1/plans/cloudflare-workers-free/changes?from=previous&to=current"
 ```
 
-Read result.proofs for each bound. Here capacity is 50 and firstExcess is 51 for this rule. The overall decision remains UNKNOWN at 50 because eligibility is unresolved. A null price or remaining value means insufficient evidence. A negative slack means the assumed limit was exceeded. Use distinct pool IDs for separate resources and the same existing usage for a shared pool.
+Read reference_difference as arithmetic only. A null remaining value indicates missing or stale evidence, such as a pending aggregation method or reset timezone. A negative difference indicates assumed usage above the listed limit. Unknown eligibility is never a promise of free service. The history aliases resolve to the prior merged catalog and the active snapshot. The first comparison spans 31 to 56 providers.
 
 ## Connect an MCP client
 
@@ -42,10 +41,10 @@ In a client that accepts remote servers select Streamable HTTP and paste the ful
 {"mcpServers":{"zerocost":{"url":"https://zerocost-mcp.vercel.app/mcp"}}}
 ```
 
-Run tools/list, then call get_catalog_status with an empty object. The demo should show synthetic=true and three plans. Try these prompts.
+Run tools/list, then call get_catalog_status with an empty object. Expect synthetic=false. Check provider_count and catalog_sha256. Try these prompts.
 
 - “Find API plans, then explain why eligibility is unknown.”
-- “Compare 50 and 51 users at two requests per day on synthetic-api. Show the first exceeded quota.”
+- “Compare 50 and 51 users at two requests per day on cloudflare-workers-free. Show the first exceeded quota.”
 - “Assume a hypothetical Render workspace allowance of 100 running instance hours and usage of 80 this month. Estimate quota and explain the warnings.”
 
 ## Run from source
@@ -62,7 +61,7 @@ node src/cli.ts validate --input examples/workload.json --json --offline
 
 The last command deliberately exits 2. Successful lookups and verified outcomes exit 0. Analysis exits 2 for conditional, partial or unknown results, 3 for infeasible, 4 for invalid or unsupported inputs and 5 for unavailable service. Read JSON on stdout and diagnostics on stderr. Direct raw calls such as `node src/cli.ts get_catalog_status '{}'` preserve successful query exit 0. Pin a version or the active SHA-256 using --snapshot. --as-of accepts today's UTC date only.
 
-For compiled use, run npm run build and replace src/cli.ts with dist/cli.js. To install locally in a disposable directory from a clean reviewed checkout, use the commands below. No package registry publication is required. Installation can contact npm for dependencies. The package includes only synthetic snapshots.
+For compiled use, run npm run build and replace src/cli.ts with dist/cli.js. To install locally in a disposable directory from a clean reviewed checkout, use the commands below. No package registry publication is required. Installation can contact npm for dependencies. The package bundles example and public reference data. Set ZEROCOST_CATALOG=references for public data.
 
 ```sh
 npm run build
@@ -90,7 +89,7 @@ node examples/client.mjs https://zerocost-mcp.vercel.app/mcp
 
 ## All 14 operations
 
-Use the CLI suffix after `node src/cli.ts`. REST POSTs consume the same JSON file contents. For MCP call the named tool with its JSON object. For the GET examples use {}, {"limit":1}, {"plan_id":"synthetic-api"} or the history object with planId set to synthetic-api. The REST changes route requires the ID in the path.
+The table shows local fixture inputs for direct Node commands. For **production**, use the [14 executable request examples](../scripts/verify-demo.mjs) with the public plan IDs, capabilities and quota dimensions. The same JSON arguments work in REST and MCP. Use previous and current for history. The REST changes route requires the ID in the path. Run `node scripts/check-hosted.mjs` for local verification or `node scripts/verify-demo.mjs` for a metered production check from the matching checkout.
 
 | MCP tool | CLI suffix | REST |
 |---|---|---|
@@ -109,16 +108,16 @@ Use the CLI suffix after `node src/cli.ts`. REST POSTs consume the same JSON fil
 | assess_change_impact | impact --input examples/impact.json | POST /v1/change-impact |
 | inspect_repository | inspect --input examples/inspect.json | POST /v1/inspect |
 
-For any POST substitute the path and [example file](../examples) in this command. The invented quota example subtracts 80 hours from 100. It makes no claim about the provider's terms.
+For local POST examples substitute the path and [example file](../examples) in this command. The invented quota example subtracts 80 hours from 100. It makes no claim about the provider's terms.
 
 ```sh
 curl -fsS "$BASE/v1/quota" -H 'Content-Type: application/json' --data-binary @examples/quota.json
-curl -fsS "$BASE/v1/plans?limit=1&capabilities=api"
+curl -fsS "$BASE/v1/plans?limit=1&capabilities=serverless"
 curl -fsS "$BASE/healthz"
 curl -fsS "$BASE/readyz"
 ```
 
-Keep the same filters, limit and snapshot when sending the next cursor. URL-encode it. Repeat capabilities for a conjunction. Use decimal strings for quantities, whole numbers as strings for users and matching units and periods. Design can return TRUNCATED. Narrow the search when that happens. Deployment plans contain manual steps only. History and impact compare two synthetic versions. A threshold is the first exceeded quota and cannot predict a bill without a tariff.
+Keep the same filters, limit and snapshot when sending the next cursor. URL-encode it. Repeat capabilities for a conjunction. Use decimal strings for quantities, whole numbers as strings for users and matching units and periods. Design can return TRUNCATED. Narrow the search when that happens. Deployment plans contain manual steps only. Local fixtures compare synthetic versions. Public history compares merged references. A threshold is the first exceeded quota and cannot predict a bill without a tariff.
 
 ## Local inspection and private references
 
@@ -144,7 +143,7 @@ node --input-type=module -e 'import {loadCatalog} from "./src/catalog.ts"; impor
 ## Troubleshooting
 
 - 403 may mean cookies, authorization headers or a mismatched origin. Use a clean client without credentials. Browser scripts should run on the same origin.
-- 404 can mean an unknown plan or stale snapshot pin. Fetch status and repeat discovery. Use the demo IDs for the public service.
+- 404 can mean an unknown plan or stale snapshot pin. Fetch status and repeat discovery. Use IDs from the active plans endpoint.
 - 413 indicates an oversized request or result. Keep JSON below 64 KiB and reduce the page size. Use JSON content type to avoid 415. Check required fields and units on 422.
-- 429 indicates a local instance limit of 60 requests per minute. Respect Retry-After. If the public demo is paused or unavailable, use the offline CLI. A local counter cannot cap aggregate cloud usage.
+- 429 indicates a local instance limit of 60 requests per minute. Respect Retry-After. If the public service is paused or unavailable, use the offline CLI. A local counter cannot cap aggregate cloud usage.
 - [The monitor](data/CARD-MONITOR.md) checks source metrics and discovers new offers daily. Proposed changes require owner approval. Use page_size (1 to 50) and cursor with identical scenarios for additional quota pages. License notices are informational.

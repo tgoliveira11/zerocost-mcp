@@ -58,6 +58,9 @@ export function outputFor(key: string): z.ZodType<Record<string, unknown>> {
 		: outputs[key as keyof typeof outputs];
 }
 export function createServer() {
+	return serverFor(loadActiveCatalog);
+}
+export function serverFor(load: typeof loadActiveCatalog) {
 	const server = new McpServer({ name: "zerocost-mcp", version: "1.0.0-rc.4" });
 	for (const [key, inputSchema] of Object.entries(inputs)) {
 		const ext = Object.hasOwn(extensions, key)
@@ -81,9 +84,7 @@ export function createServer() {
 			},
 			async (args: unknown) => {
 				try {
-					const report = outputSchema.parse(
-						callTool(loadActiveCatalog(), name, args),
-					);
+					const report = outputSchema.parse(callTool(load(), name, args));
 					const body = {
 						structuredContent: report,
 						content: [{ type: "text" as const, text: JSON.stringify(report) }],

@@ -1,8 +1,9 @@
+import { readFileSync } from "node:fs";
 import { z } from "zod";
 import queue from "../data/source-queue.json" with { type: "json" };
 import { loadCatalog, type Plan, slug } from "./catalog.ts";
 import { compare } from "./math.ts";
-import type { DiscoveryCatalog } from "./release.ts";
+import { type DiscoveryCatalog, parseReferenceCatalog } from "./release.ts";
 import {
 	evaluate,
 	evaluation,
@@ -12,7 +13,7 @@ import {
 	workload,
 } from "./validation.ts";
 
-const version = z.enum(["0.1.0", "0.1.1"]);
+const version = z.enum(["0.1.0", "0.1.1", "previous", "current"]);
 export const historyInput = z.strictObject({
 	from: version,
 	to: version,
@@ -156,7 +157,7 @@ const historyCore = z.strictObject({
 	changes: z.array(change),
 	historical: z.literal(true),
 	asOf: z.string(),
-	scheduler: z.literal("disabled"),
+	scheduler: z.enum(["disabled", "external"]),
 	lastSuccess: z.null(),
 	blocked: z.array(z.string()),
 	overdue: z.array(z.string()),
@@ -169,13 +170,31 @@ export const impactOutput = historyCore.extend({
 	affected: z.array(z.string()),
 });
 function pair(catalog: DiscoveryCatalog, input: z.infer<typeof historyInput>) {
-	if (
-		!catalog.synthetic ||
-		(input.snapshot && input.snapshot !== catalog.digest)
-	)
+	if (input.snapshot && input.snapshot !== catalog.digest)
 		throw new RangeError("HISTORY_UNAVAILABLE");
-	const a = loadCatalog(input.from),
-		b = loadCatalog(input.to);
+	// Resolve both aliases from bundled files. Never replay an injected local packet.
+	function resolve(label: z.infer<typeof version>) {
+		if (label === "previous" || label === "current") {
+			if (!("reference" in catalog))
+				throw new RangeError("HISTORY_UNAVAILABLE");
+			const current = parseReferenceCatalog(
+				readFileSync(new URL("../data/references.json", import.meta.url)),
+			);
+			if (current.digest !== catalog.digest)
+				throw new RangeError("HISTORY_UNAVAILABLE");
+			return label === "current"
+				? current
+				: parseReferenceCatalog(
+						readFileSync(
+							new URL("../data/references-previous.json", import.meta.url),
+						),
+					);
+		}
+		if (!catalog.synthetic) throw new RangeError("HISTORY_UNAVAILABLE");
+		return loadCatalog(label);
+	}
+	const a = resolve(input.from),
+		b = resolve(input.to);
 	const changes = diffPlans(a.plans, b.plans).filter(
 		(x) => !input.planId || x.planId === input.planId,
 	);
@@ -197,19 +216,23 @@ function pair(catalog: DiscoveryCatalog, input: z.infer<typeof historyInput>) {
 			toDigest: b.digest,
 			changes,
 			asOf: date,
-			scheduler: "disabled",
+			scheduler: catalog.synthetic ? "disabled" : "external",
 			lastSuccess: null,
-			blocked: queue
-				.filter((x) => x.status !== "source_approved")
-				.map((x) => x.name)
-				.sort(),
+			blocked: !catalog.synthetic
+				? []
+				: queue
+						.filter((x) => x.status !== "source_approved")
+						.map((x) => x.name)
+						.sort(),
 			overdue: b.plans
 				.filter((x) => x.source.reviewDue <= date)
 				.map((x) => x.id),
-			pendingReviews: queue
-				.filter((x) => x.mode !== "reference_only")
-				.map((x) => x.name)
-				.sort(),
+			pendingReviews: !catalog.synthetic
+				? []
+				: queue
+						.filter((x) => x.mode !== "reference_only")
+						.map((x) => x.name)
+						.sort(),
 		}),
 	};
 }
