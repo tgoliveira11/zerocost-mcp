@@ -2,10 +2,14 @@
 
 ## Unreleased
 
+## 1.6.0-rc.1 · 2026-12-17
+
 - feat: ZC-155 ZC-244 Add atomic shared daily operation limits and independent export reservations.
 - feat: ZC-155 ZC-244 Reconcile private billing snapshots and flag missing fleet evidence offline.
 - feat: ZC-155 ZC-244 Add dormant transactional fleet admission and separate export reservations.
 - feat: ZC-246 ZC-251 ZC-252 ZC-253 Reconcile saved deployment call aggregates in a private offline operator report.
+
+[Compare source changes](https://github.com/tgoliveira11/zerocost-mcp/compare/ef35ef578dba4079f01f6b7b3f0f21c8995ab781...16194b89aa2bb8dd2686c95146f7c66409003d2f)
 
 ## 1.5.0-rc.1 · 2026-12-17
 
