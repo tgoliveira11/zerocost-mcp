@@ -1,5 +1,7 @@
 """Refresh factual reference plans. Never write provider HTML or activate a proposal."""
 import argparse
+from decimal import Decimal
+from semantic_gate import impact
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 import datetime as dt
@@ -128,7 +130,7 @@ def refresh(original, today, scan=observe, search=discover, terms=None, evidence
                 continue
             counts["observed_rules"] += len(values)
             source = plan["source"]
-            changed = [r for r in plan["rules"] if values[r["id"]] != old_limits[r["id"]]]
+            changed = [r for r in plan["rules"] if Decimal(values[r["id"]]) != Decimal(old_limits[r["id"]])]
             due = dt.date.fromisoformat(source["reviewDue"]) <= today + dt.timedelta(days=1)
             if not changed and not due and not (direct and updates):
                 continue
@@ -162,6 +164,7 @@ def refresh(original, today, scan=observe, search=discover, terms=None, evidence
         if (today.year, today.month) > (year, month):
             year, month, revision = today.year, today.month, 0
         result["version"] = f"{year}.{month}.{revision+1}"
+    counts['semantic_gate'] = impact(original, result, today)
     return result, counts, failures
 
 

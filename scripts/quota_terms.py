@@ -1,5 +1,6 @@
 """Refresh only typed quota fields from reviewed, fixed first-party endpoints."""
 from datetime import timedelta
+from decimal import Decimal
 import re
 from zoneinfo import ZoneInfo
 from public_source import read_page
@@ -119,6 +120,8 @@ def apply_terms(plan, facts, urls, today):
                 missing.append(rule["id"])
             continue
         validate(values, rule)
+        if "limit" in values and Decimal(values["limit"]) == Decimal(rule["limit"]):
+            values = {**values, "limit": rule["limit"]}
         due = evidence.get("reviewDue", "") <= (today + timedelta(days=1)).isoformat()
         if (due or sorted(values) != sorted(fields) or set(urls) != set(evidence.get("urls", []))
                 or any(rule.get(k) != v for k, v in values.items())):
