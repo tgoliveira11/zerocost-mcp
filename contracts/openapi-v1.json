@@ -62,15 +62,41 @@
               "maxLength": 80,
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
             }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Present on eligible hosted or synthetic responses"
+              }
+            },
             "description": "Read-only report including negative and unknown outcomes",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/list_providersOutput"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Unchanged eligible representation, no body",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -190,15 +216,41 @@
               "type": "string",
               "pattern": "^[a-f0-9]{64}$"
             }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Present on eligible hosted or synthetic responses"
+              }
+            },
             "description": "Read-only report including negative and unknown outcomes",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/get_providerOutput"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Unchanged eligible representation, no body",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -337,15 +389,41 @@
               "maxLength": 80,
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
             }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Present on eligible hosted or synthetic responses"
+              }
+            },
             "description": "Read-only report including negative and unknown outcomes",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/list_provider_plansOutput"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Unchanged eligible representation, no body",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -465,15 +543,41 @@
               "format": "date",
               "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
             }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Present on eligible hosted or synthetic responses"
+              }
+            },
             "description": "Read-only report including negative and unknown outcomes",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/get_catalog_coverageOutput"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Unchanged eligible representation, no body",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -750,15 +854,41 @@
               "type": "string",
               "pattern": "^[a-f0-9]{64}$"
             }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Present on eligible hosted or synthetic responses"
+              }
+            },
             "description": "Read-only report including negative and unknown outcomes",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/get_plan_changesOutput"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Unchanged eligible representation, no body",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2224,15 +2354,41 @@
               "minLength": 1,
               "maxLength": 2048
             }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Present on eligible hosted or synthetic responses"
+              }
+            },
             "description": "Read-only report including negative and unknown outcomes",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/find_free_servicesOutput"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Unchanged eligible representation, no body",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2352,15 +2508,41 @@
               "maxLength": 96,
               "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
             }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Present on eligible hosted or synthetic responses"
+              }
+            },
             "description": "Read-only report including negative and unknown outcomes",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/get_planOutput"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Unchanged eligible representation, no body",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -2470,15 +2652,41 @@
               "type": "string",
               "pattern": "^[a-f0-9]{64}$"
             }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Present on eligible hosted or synthetic responses"
+              }
+            },
             "description": "Read-only report including negative and unknown outcomes",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/get_catalog_statusOutput"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Unchanged eligible representation, no body",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
                 }
               }
             }
