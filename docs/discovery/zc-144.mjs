@@ -1,4 +1,5 @@
 // Local audit only. Read pinned public history. Never request a provider URL.
+import {callTool} from '../../src/discovery.ts';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {mock} from 'node:test';
@@ -49,6 +50,10 @@ for(const [provider,gap] of Object.entries(gaps)){
 assert.equal(rows.length,11);
 const plan=current.plans.find(p=>p.provider==='SendGrid');
 const trial={...plan,trial:'yes'};
+const trialCatalog=parseReferenceCatalog(Buffer.from(JSON.stringify({version:current.version,plans:[trial]})));
+const listed=callTool(trialCatalog,'get_plan',{plan_id:trial.id}).result.plan;
+assert.equal(listed.provider,plan.provider);
+assert.equal(listed.trial,'yes');
 const check=(needs)=>eligibility(trial,needs,[],day);
 assert.ok(check({recurring:true}).incompatible.includes('trial'));
 assert.ok(check({recurring:false,trialEnds:day}).incompatible.includes('trial_expired'));
