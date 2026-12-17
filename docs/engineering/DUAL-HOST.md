@@ -4,7 +4,11 @@
 
 ## Endpoint selection
 
-Keep existing clients on `https://zerocost-mcp.vercel.app/mcp`. The parallel hostname `zerocost.tgoliveira11.tech` requires a dual-host release, DNS, a trusted certificate and live verification before recommending it. A verified Vercel project binding alone proves none of these. Keep public examples on the original origin during rollout.
+[ZC-233](https://tgoliveira11.atlassian.net/browse/ZC-233) and [ZC-235](https://tgoliveira11.atlassian.net/browse/ZC-235) · Use the currently published address in the [client setup guide](../USAGE.md). Both domains passed production verification on 2026-12-17 with release v1.4.0-rc.1. All 18 tools returned the expected REST and MCP results. The two origins served identical OpenAPI and HTML files. The Vercel address remains a direct fallback with no automatic replay.
+
+The [release input](../../examples/public-base.mjs) selects the exact HTTPS origin for outbound setup. Browser fetches and OpenAPI stay relative. The calculator's copy field uses the reviewed absolute endpoint even on the fallback host. No header, query or environment variable selects published links. Local stdio and explicit client URLs are unchanged. Registry listings and personal sites are outside this rollout.
+
+To roll back publication, switch the argument of selectBase from custom to legacy in the release input, run `node scripts/public-links.mjs --write`, then `npm run check` and review the changed links. The live fallback must pass verification before promoting it. Never recommend the unavailable host during an incident. Update external listings separately after owner authorization. For operations see [domain health and escalation](DOMAIN-HEALTH.md).
 
 The [handler](../../src/http.ts) accepts both literal hosts in the Vercel production runtime regardless of which production URL Vercel prefers. Exact platform environment authorities remain available. There is no wildcard, request-driven alias selection, cross-origin trust, POST redirect or automatic replay. Use HTTPS on the default port without an explicit port in Host. A native client can omit Origin. A browser must match its own origin exactly. Send no credentials. Cookies scoped to the parent can reach the service and cause rejection. Browser API calls omit credentials. Keep personal site sessions host-only and never reuse them here.
 

@@ -1,7 +1,9 @@
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 
-const url = process.argv[2];
+import { endpoint } from "./public-base.mjs";
+
+const url = process.argv[2] === "--remote" ? endpoint : process.argv[2];
 const transport = url
   ? new StreamableHTTPClientTransport(new URL(url), {requestInit: {redirect: "error"}})
   : new StdioClientTransport({command: process.execPath, args: ["src/mcp.ts"]});

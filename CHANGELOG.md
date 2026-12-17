@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: ZC-233 ZC-235 ZC-237 Use the verified custom MCP address in client setup and add on-demand domain checks.
+
 ## 1.4.0-rc.1 · 2026-12-17
 
 - feat: ZC-230 ZC-232 ZC-234 ZC-236 Support parallel ZeroCost production hosts with strict origin checks and direct REST and MCP verification.
