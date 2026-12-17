@@ -1,5 +1,7 @@
 # Discovery package validation — 2026-12-16
 
+Historical package evidence. G0 subsequently passed. See the [G1 verification report](../engineering/G1.md).
+
 Status: structural checks passed; G0 not approved.
 
 - `python3 scripts/check-discovery.py`: PASS — 52 unique requirements, 52 unique acceptance IDs, seven roadmap releases; requirement dependencies, owner profile paths, JSON parsing and relative Markdown links checked.

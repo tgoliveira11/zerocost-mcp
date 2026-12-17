@@ -86,4 +86,4 @@ Proposed initial caps: body 64 KiB, 20 roles, 100 catalog plans returned in page
 
 No outbound network in normal read path. Invalid inputs -> stable error; unknown rules -> UNKNOWN; stale sources -> flagged; data corruption -> fail readiness; partial solver -> explicit truncation. Adapter outage -> CLI/static snapshot fallback. Version external DTOs; additive changes compatible; breaking change new major API/schema, migration guide, parallel compatibility window if affordable. Snapshot migrations deterministic and tested. Record supported prior protocol/client combinations; do not imply universal compatibility.
 
-See [engine](ENGINE.md), [interfaces](INTERFACES.md), [hosting](HOSTING.md), [threat model](../security/THREAT-MODEL.md) and proposed ADRs.
+See [engine](ENGINE.md), [interfaces](INTERFACES.md), [hosting](HOSTING.md), [threat model](../security/THREAT-MODEL.md) and accepted ADRs.

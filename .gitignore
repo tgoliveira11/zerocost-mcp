@@ -19,3 +19,5 @@ private-evidence/
 .DS_Store
 .vercel/
 .wrangler/
+
+data/candidates.json

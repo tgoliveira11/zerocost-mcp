@@ -1,6 +1,6 @@
-# Proposed review overlay · G0
+# Accepted review overlay · G0
 
-The original [52-row register](TRACEABILITY.csv) and AT identifiers remain unchanged. Each row below maps [findings](../docs/discovery/REVIEW-LOG.md) to the first required downstream evidence. No tests marked executed or scope changes approved.
+The original [52-row register](TRACEABILITY.csv) and AT identifiers remain unchanged. Each row below maps [findings](../docs/discovery/REVIEW-LOG.md) to the first required downstream evidence. Approved at G0. Runtime results are tracked separately.
 
 | Findings | Decision and requirement | Required evidence after design approval |
 |---|---|---|

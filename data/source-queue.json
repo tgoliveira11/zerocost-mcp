@@ -1,0 +1,188 @@
+[
+  {
+    "name": "Cloudflare",
+    "url": "https://developers.cloudflare.com/workers/platform/limits/",
+    "mode": "licensed_source",
+    "status": "source_approved"
+  },
+  {
+    "name": "Vercel",
+    "url": "https://vercel.com/docs/plans/hobby",
+    "mode": "independent_factual_record",
+    "status": "hold"
+  },
+  {
+    "name": "Supabase",
+    "url": "https://supabase.com/docs/guides/platform/billing-on-supabase",
+    "mode": "licensed_source",
+    "status": "conditional"
+  },
+  {
+    "name": "Neon",
+    "url": "https://neon.com/docs/introduction/plans",
+    "mode": "independent_factual_record",
+    "status": "hold"
+  },
+  {
+    "name": "Firebase",
+    "url": "https://firebase.google.com/docs/firestore/quotas",
+    "mode": "licensed_source",
+    "status": "source_approved"
+  },
+  {
+    "name": "GitHub",
+    "url": "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
+    "mode": "licensed_source",
+    "status": "source_approved"
+  },
+  {
+    "name": "Netlify",
+    "url": "https://www.netlify.com/pricing/",
+    "mode": "reference_only",
+    "status": "hold"
+  },
+  {
+    "name": "Render",
+    "url": "https://render.com/docs/free",
+    "mode": "reference_only",
+    "status": "hold"
+  },
+  {
+    "name": "Upstash",
+    "url": "https://upstash.com/pricing/redis",
+    "mode": "reference_only",
+    "status": "hold"
+  },
+  {
+    "name": "Oracle Cloud",
+    "url": "https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm",
+    "mode": "reference_only",
+    "status": "hold"
+  },
+  {
+    "name": "GitLab",
+    "url": "https://docs.gitlab.com/ci/pipelines/compute_minutes/",
+    "mode": "licensed_source",
+    "status": "conditional"
+  },
+  {
+    "name": "Deno",
+    "url": "https://deno.com/deploy/pricing",
+    "mode": "reference_only",
+    "status": "hold"
+  },
+  {
+    "name": "Microsoft Azure",
+    "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/free-tier",
+    "mode": "licensed_source",
+    "status": "conditional"
+  },
+  {
+    "name": "MongoDB",
+    "url": "https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/",
+    "mode": "reference_only",
+    "status": "hold"
+  },
+  {
+    "name": "Grafana Labs",
+    "url": "https://grafana.com/pricing/",
+    "mode": "independent_factual_record",
+    "status": "hold"
+  },
+  {
+    "name": "Sentry",
+    "url": "https://sentry.io/pricing/",
+    "mode": "independent_factual_record",
+    "status": "hold"
+  },
+  {
+    "name": "PostHog",
+    "url": "https://posthog.com/pricing",
+    "mode": "independent_factual_record",
+    "status": "hold"
+  },
+  {
+    "name": "Cockroach Labs",
+    "url": "https://www.cockroachlabs.com/docs/cockroachcloud/plan-your-cluster-basic",
+    "mode": "licensed_source",
+    "status": "conditional"
+  },
+  {
+    "name": "Aiven",
+    "url": "https://aiven.io/docs/products/postgresql/concepts/pg-free-tier",
+    "mode": "licensed_source",
+    "status": "conditional"
+  },
+  {
+    "name": "IBM Cloud",
+    "url": "https://cloud.ibm.com/docs/Cloudant?topic=Cloudant-faq-pricing",
+    "mode": "reference_only",
+    "status": "hold"
+  },
+  {
+    "name": "AWS",
+    "url": "https://aws.amazon.com/lambda/pricing/",
+    "mode": "reference_only",
+    "status": "hold"
+  },
+  {
+    "name": "Backblaze",
+    "url": "https://www.backblaze.com/cloud-storage/pricing",
+    "mode": "reference_only",
+    "status": "hold"
+  },
+  {
+    "name": "Fastly",
+    "url": "https://www.fastly.com/documentation/guides/organizations-and-accounts/billing/account-types/",
+    "mode": "reference_only",
+    "status": "hold"
+  },
+  {
+    "name": "DigitalOcean",
+    "url": "https://www.digitalocean.com/pricing/app-platform",
+    "mode": "independent_factual_record",
+    "status": "hold"
+  },
+  {
+    "name": "Koyeb",
+    "url": "https://www.koyeb.com/docs/reference/instances",
+    "mode": "independent_factual_record",
+    "status": "hold"
+  },
+  {
+    "name": "Fly.io",
+    "url": "https://fly.io/docs/about/free-plan/",
+    "mode": "licensed_source",
+    "status": "conditional"
+  },
+  {
+    "name": "Resend",
+    "url": "https://resend.com/docs/knowledge-base/account-quotas-and-limits",
+    "mode": "independent_factual_record",
+    "status": "hold"
+  },
+  {
+    "name": "Convex",
+    "url": "https://docs.convex.dev/production/state/limits",
+    "mode": "independent_factual_record",
+    "status": "hold"
+  },
+  {
+    "name": "Honeycomb",
+    "url": "https://www.honeycomb.io/pricing/",
+    "mode": "independent_factual_record",
+    "status": "hold"
+  },
+  {
+    "name": "Clerk",
+    "url": "https://clerk.com/pricing",
+    "mode": "independent_factual_record",
+    "status": "hold"
+  },
+  {
+    "name": "Turso",
+    "url": "https://turso.tech/pricing",
+    "mode": "independent_factual_record",
+    "status": "hold"
+  }
+]

@@ -1,11 +1,11 @@
 # Verification strategy
 
-Canonical acceptance test IDs in backlog map 1:1 to requirements. Each release additionally requires cross-cutting regression, security and cost gates. Tests not implemented yet. Golden fixtures must be synthetic unless provider evidence is approved; record input, catalog digest, engine version, expected decision and proof. Do not let the code under test generate its own expected result without independent oracle.
+Canonical acceptance test IDs in backlog map 1:1 to requirements. Each release additionally requires cross-cutting regression, security and cost gates. G1 tests cover the local prototype. Golden fixtures must be synthetic unless provider evidence is approved; record input, catalog digest, engine version, expected decision and proof. Do not let the code under test generate its own expected result without independent oracle.
 
 | Layer | Proposed approach | Example |
 |---|---|---|
 | Unit | Vitest or equivalent, independent fixtures | inclusive cap =100: 99/100 pass, 101 fails; zero cap; exact decimals |
-| Property | fast-check or equivalent | increase a monotonic metric never converts fail to pass; permuted stack identical normalized result |
+| Property | fast-check or equivalent | increase usage under monotonic upper bounds never converts fail to pass; permuted stack identical normalized result |
 | Catalog | JSON Schema + semantic validator | orphan source, duplicate rule, invalid unit, expired credit, stale, conflict, unsupported region |
 | Parser | golden fixtures and simulated network | 304, drift, 429 Retry-After, deletion, malformed HTML, compressed bomb, SSRF |
 | Application | deterministic scenarios | daily peak unknown, shared pool sum, cross-region restriction, commercial eligibility unknown |

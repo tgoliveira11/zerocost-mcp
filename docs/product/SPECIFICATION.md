@@ -37,7 +37,7 @@ Inputs use bounded JSON; outputs typed, stable, sorted and paginated. No private
 ## 6. Product indicators (proposed, measured before release)
 
 - 100% published numeric constraints linked to approved sources; zero silent unknown-to-pass conversions.
-- Ten providers with at least one fully reviewed plan in v0.1; publish coverage matrix, not just provider count.
+- At least twenty distinct providers with at least one fully reviewed plan in v0.1; publish coverage matrix, not just provider count.
 - 100% golden scenarios reproduce for same snapshot+input+engine version; boundary tests cover exact equality and one unit over.
 - Freshness dashboard reports age, pending changes, extraction errors and source coverage; 100% of stale required rules flagged.
 - Track anonymous aggregate requests, tool errors, data freshness, solver truncation and cost headroom; no raw user workloads or credentials in telemetry.
@@ -45,4 +45,4 @@ Inputs use bounded JSON; outputs typed, stable, sorted and paginated. No private
 
 ## 7. Open scope questions
 
-What counts as commercial usage for the user's workload? Are credit cards allowed? Is public host availability more important than zero cost? Which 10 providers and target regions? Are paid threshold dollar amounts required (not just crossing point)? Which legacy MCP clients must work? G0 owner must answer or approve defaults. All examples are illustrative.
+What counts as commercial usage for the user's workload? Are credit cards allowed? Is public host availability more important than zero cost? Which additional candidates can meet the twenty-provider gate and target regions? Are paid threshold dollar amounts required (not just crossing point)? Which legacy MCP clients must work? G0 owner must answer or approve defaults. All examples are illustrative.

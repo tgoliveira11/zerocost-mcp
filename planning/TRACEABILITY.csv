@@ -1,14 +1,14 @@
 release,requirement_id,owner_role,title,dependencies,acceptance_test_id,acceptance_criteria,status,evidence
-0.1,CAT-01,data,Provider coverage,G0,AT-CAT-01,Ten distinct providers with at least one independently approved plan; gaps listed; unsupported records excluded.,PROPOSED,NOT_EXECUTED
-0.1,CAT-02,data,Source registry,CAT-01,AT-CAT-02,Missing source/rights/locator/reviewer blocks promotion; conflicting source flagged.,PROPOSED,NOT_EXECUTED
-0.1,CAT-03,architecture,Catalog schema,CAT-02,AT-CAT-03,"Reject duplicate IDs, invalid unit, orphan source, missing condition and invalid effective interval; synthetic fixture validates.",PROPOSED,NOT_EXECUTED
-0.1,CAT-04,data,Initial facts,CAT-03,AT-CAT-04,Each published fact references approved evidence; unspecified restrictions not converted to allowed; trial-only plan marked.,PROPOSED,NOT_EXECUTED
-0.1,CAT-05,data,Manual review workflow,CAT-02,AT-CAT-05,Unapproved candidate excluded from snapshot; source with forbidden collection handled manually or excluded.,PROPOSED,NOT_EXECUTED
-0.1,CAT-06,backend,Immutable snapshot,"CAT-03,CAT-04",AT-CAT-06,Rebuild same inputs gives identical digest; corrupted digest rejected; previous snapshot retrievable.,PROPOSED,NOT_EXECUTED
-0.1,CAT-07,backend,Discovery tools,CAT-06,AT-CAT-07,"Filters by capabilities, region and eligibility; unknown not labeled eligible; pagination pinned to snapshot; malformed input rejected.",PROPOSED,NOT_EXECUTED
-0.1,ENG-01,engineering,Repository bootstrap,G0,AT-ENG-01,"Clean clone installs via lockfile and checks run; fork checks read-only, no paid runner or secret exposure.",PROPOSED,NOT_EXECUTED
-0.1,OPS-01,finops,Hosting spike,ENG-01,AT-OPS-01,Benchmark and entitlement report meets HOSTING.md thresholds; owner selects eligible deployment or local-only; no paid spend.,PROPOSED,NOT_EXECUTED
-0.1,QA-01,qa,Catalog evidence tests,"CAT-04,CAT-06,CAT-07",AT-QA-01,Every published fact traced; all missing/stale/invalid/ambiguous cases fail safe; review report accepted.,PROPOSED,NOT_EXECUTED
+0.1,CAT-01,data,Provider coverage,"CAT-04,CAT-05",AT-CAT-01,Local G1 accepts explicit confirmation warnings and excludes unsupported facts. REL-09 requires twenty independently approved organizations before publication.,LOCAL_TESTED,docs/engineering/G1.md
+0.1,CAT-02,data,Source registry,G0,AT-CAT-02,Missing source/rights/locator/reviewer blocks promotion; conflicting source flagged.,LOCAL_TESTED,docs/engineering/G1.md
+0.1,CAT-03,architecture,Catalog schema,CAT-02,AT-CAT-03,"Reject duplicate IDs, invalid unit, orphan source, missing condition and invalid effective interval; synthetic fixture validates.",LOCAL_TESTED,docs/engineering/G1.md
+0.1,CAT-04,data,Initial facts,CAT-03,AT-CAT-04,Each published fact references approved evidence; unspecified restrictions not converted to allowed; trial-only plan marked.,LOCAL_TESTED,docs/engineering/G1.md
+0.1,CAT-05,data,Manual review workflow,CAT-02,AT-CAT-05,Unapproved candidate excluded from snapshot; source with forbidden collection handled manually or excluded.,LOCAL_TESTED,docs/engineering/G1.md
+0.1,CAT-06,backend,Immutable snapshot,"CAT-01,CAT-03,CAT-04,CAT-05",AT-CAT-06,Rebuild same inputs gives identical digest; corrupted digest rejected; previous snapshot retrievable.,LOCAL_TESTED,docs/engineering/G1.md
+0.1,CAT-07,backend,Discovery tools,CAT-06,AT-CAT-07,"Filters by capabilities, region and eligibility; unknown not labeled eligible; pagination pinned to snapshot; malformed input rejected.",LOCAL_TESTED,docs/engineering/G1.md
+0.1,ENG-01,engineering,Repository bootstrap,G0,AT-ENG-01,"Clean clone installs via lockfile and checks run; fork checks read-only, no paid runner or secret exposure.",LOCAL_TESTED,docs/engineering/G1.md
+0.1,OPS-01,finops,Hosting spike,ENG-01,AT-OPS-01,Benchmark and entitlement report meets HOSTING.md thresholds; owner selects eligible deployment or local-only; no paid spend.,LOCAL_TESTED,docs/engineering/G1.md
+0.1,QA-01,qa,Catalog evidence tests,"CAT-04,CAT-06,CAT-07",AT-QA-01,Every published fact traced; all missing/stale/invalid/ambiguous cases fail safe; review report accepted.,LOCAL_TESTED,docs/engineering/G1.md
 0.2,VAL-01,backend,Workload contract,CAT-03,AT-VAL-01,Reject incompatible units and invalid quantities; missing daily peak stays unknown; user-provided assumptions explicit.,PROPOSED,NOT_EXECUTED
 0.2,VAL-02,backend,Exact math and units,VAL-01,AT-VAL-02,"Decimal equality, GB/GiB, CPU-ms vs wall duration, calendar vs rolling window and zero-cap cases pass independent fixtures.",PROPOSED,NOT_EXECUTED
 0.2,VAL-03,backend,Scope and pooling,VAL-02,AT-VAL-03,Two workloads 60+50 vs cap100 fail; unknown existing account usage prevents verified pass; no double count.,PROPOSED,NOT_EXECUTED
@@ -35,19 +35,20 @@ release,requirement_id,owner_role,title,dependencies,acceptance_test_id,acceptan
 0.5,MON-05,backend,Historical changes,MON-04,AT-MON-05,Query two versions returns stable semantic diff; unknown effective date not synthesized.,PROPOSED,NOT_EXECUTED
 0.5,MON-06,backend,Impact analysis,"MON-05,VAL-06",AT-MON-06,Synthetic cap reduction changes pass to exceed with precise source and prior version; no price claim without evidence.,PROPOSED,NOT_EXECUTED
 0.5,MON-07,data,Freshness and correction,MON-04,AT-MON-07,Expired required rule yields stale/unknown despite collector outage; correction preserves history unless legally required removal.,PROPOSED,NOT_EXECUTED
-0.5,QA-05,qa,Data pipeline review,"MON-07,MON-06",AT-QA-05,All critical collection and publication tests pass; independent reviewer verifies sample change.,PROPOSED,NOT_EXECUTED
+0.5,MON-08,data,Recurring provider discovery,"MON-01,MON-03",AT-MON-08,"Deduplicate aliases, retain references, reject trials and unapproved facts from coverage, and stage an unseen provider without visiting its URL or changing the published snapshot.",PROPOSED,NOT_EXECUTED
+0.5,QA-05,qa,Data pipeline review,"MON-07,MON-06,MON-08",AT-QA-05,All critical collection and publication tests pass; independent reviewer verifies sample change.,PROPOSED,NOT_EXECUTED
 0.6,REP-01,architecture,Repository input contract,DES-01,AT-REP-01,"Reject arbitrary URLs, moving ref without resolution, private repo on public host and oversized input.",PROPOSED,NOT_EXECUTED
 0.6,REP-02,security,Safe repository inspection,REP-01,AT-REP-02,"Canary and traversal fixtures show no execution, secret read or external connection outside allowlist.",PROPOSED,NOT_EXECUTED
 0.6,REP-03,backend,Static parsers,REP-02,AT-REP-03,Known fixtures map to plans/capabilities; dynamic Terraform/CDK remains unknown; no unsupported inference.,PROPOSED,NOT_EXECUTED
 0.6,REP-04,backend,Repository-to-scenario mapping,"REP-03,VAL-06",AT-REP-04,Repo topology alone never verifies free; user-supplied utilization enables validation; no secrets in output.,PROPOSED,NOT_EXECUTED
 0.6,REP-05,backend,Inspect tool and local CLI,REP-04,AT-REP-05,Remote manifest and local fixture normalize identically; hosted cannot fetch arbitrary URLs or private repos.,PROPOSED,NOT_EXECUTED
 0.6,QA-06,qa,Malicious repository tests,REP-05,AT-QA-06,Independent security and QA signoff with execution canary and redaction evidence.,PROPOSED,NOT_EXECUTED
-1.0,REL-01,architecture,Stable contracts,"CAT-07,VAL-08,DES-04,CMP-03,MON-06,REP-05",AT-REL-01,All tool-specific schemas validated; backward compatibility matrix and breaking-change policy approved.,PROPOSED,NOT_EXECUTED
+1.0,REL-01,architecture,Stable contracts,"CAT-07,VAL-08,DES-04,CMP-03,MON-06,REP-05,QA-01,QA-02,QA-03,QA-04,QA-05,QA-06,CMP-02,CMP-04,MON-07",AT-REL-01,All tool-specific schemas validated; backward compatibility matrix and breaking-change policy approved.,PROPOSED,NOT_EXECUTED
 1.0,REL-02,backend,CLI release,REL-01,AT-REL-02,Clean environment installs approved package; offline tests pass; invalid/infeasible/unknown exit codes match contract.,PROPOSED,NOT_EXECUTED
-1.0,REL-03,devops,Remote MCP,"REL-01,OPS-01",AT-REL-03,Actual supported clients discover/call; identical local outputs; cost/abuse limits validated; public URL verified.,PROPOSED,NOT_EXECUTED
+1.0,REL-03,devops,Remote MCP,"REL-01,OPS-01",AT-REL-03,"Actual supported clients discover/call; identical local outputs; cost/abuse limits validated; isolated verification only, no public routing.",PROPOSED,NOT_EXECUTED
 1.0,REL-04,backend,Public REST API,"REL-01,REL-03",AT-REL-04,OpenAPI contract tests and CLI/MCP/API equivalence pass; auth/limits and status codes verified.,PROPOSED,NOT_EXECUTED
 1.0,REL-05,documentation,Complete documentation,"REL-02,REL-04",AT-REL-05,New reviewer installs and validates a synthetic scenario without undocumented steps; docs built/links checked.,PROPOSED,NOT_EXECUTED
 1.0,REL-06,security,Release hardening,"REL-03,REL-04",AT-REL-06,No unresolved high/critical exploitable issue; signed/attested artifact if supported; tampering and rollback tested.,PROPOSED,NOT_EXECUTED
 1.0,REL-07,finops,Zero-cost proof,"REL-03,REL-04",AT-REL-07,Eligible account and evidence of zero incremental charges during approved test; stress cases safe; no automatic upgrade.,PROPOSED,NOT_EXECUTED
-1.0,REL-08,devops,Registry and release,"REL-02,REL-05,REL-06,REL-07",AT-REL-08,Artifacts match commit/digest; install instructions verified; listing confirmed or publication blocker recorded.,PROPOSED,NOT_EXECUTED
+1.0,REL-08,devops,Registry and release,"REL-02,REL-05,REL-06,REL-07",AT-REL-08,"Independent hardening, cost proof and explicit owner authorization required before public URL verification or listing. Artifacts match commit/digest; install instructions verified; listing confirmed or publication blocker recorded.",PROPOSED,NOT_EXECUTED
 1.0,REL-09,qa,Final acceptance,REL-08,AT-REL-09,"All required IDs accepted, no critical/high blockers, owner signs release; public endpoints verified or v1.0 held.",PROPOSED,NOT_EXECUTED

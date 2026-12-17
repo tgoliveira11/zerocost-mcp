@@ -1,0 +1,103 @@
+import { McpServer } from "@modelcontextprotocol/server";
+import {
+	StdioServerTransport,
+	serveStdio,
+} from "@modelcontextprotocol/server/stdio";
+import { z } from "zod";
+import { callTool, DiscoveryError, inputs } from "./discovery.ts";
+import { estimatesOutput } from "./estimates.ts";
+import { loadActiveCatalog, outputPlan } from "./release.ts";
+
+const envelope = {
+	schema_version: z.literal("0.1"),
+	engine_version: z.literal("0.1.0"),
+	catalog_version: z.string(),
+	catalog_sha256: z.string().regex(/^[a-f0-9]{64}$/),
+	synthetic: z.boolean(),
+	status: z.literal("UNKNOWN"),
+	warnings: z.array(z.string()),
+};
+const outputs = {
+	estimate_quota: z.strictObject({ ...envelope, result: estimatesOutput }),
+	get_plan: z.strictObject({
+		...envelope,
+		result: z.strictObject({ plan: outputPlan }),
+	}),
+	get_catalog_status: z.strictObject({
+		...envelope,
+		result: z.strictObject({
+			plan_count: z.int().nonnegative(),
+			provider_count: z.int().nonnegative(),
+		}),
+	}),
+	find_free_services: z.strictObject({
+		...envelope,
+		result: z.strictObject({
+			plans: z.array(outputPlan).max(50),
+			next_cursor: z.string().max(2048).nullable(),
+		}),
+	}),
+};
+const descriptions = {
+	estimate_quota:
+		"Return all providers. For each supplied scenario subtract usage from an inclusive limit in matching units. Validate references independently.",
+	get_catalog_status: "Inspect the local snapshot digest and coverage.",
+	get_plan:
+		"Look up a plan ID in the local snapshot. No workload verification.",
+	find_free_services:
+		"Filter local plans by exact flags and region and all requested capabilities. Card means a payment card is required. Unknown flags never match a requested value.",
+};
+function createServer() {
+	const server = new McpServer({ name: "zerocost-mcp", version: "0.1.0-dev" });
+	for (const name of Object.keys(inputs) as (keyof typeof inputs)[]) {
+		const inputSchema: z.ZodObject = inputs[name];
+		const outputSchema: z.ZodObject = outputs[name];
+		server.registerTool(
+			name,
+			{
+				description: descriptions[name],
+				inputSchema,
+				outputSchema,
+				annotations: {
+					readOnlyHint: true,
+					openWorldHint: false,
+					idempotentHint: true,
+					destructiveHint: false,
+				},
+			},
+			async (args: unknown) => {
+				try {
+					const report = outputs[name].parse(
+						callTool(loadActiveCatalog(), name, args),
+					);
+					const body = {
+						structuredContent: report,
+						content: [{ type: "text" as const, text: JSON.stringify(report) }],
+					};
+					if (Buffer.byteLength(JSON.stringify(body)) > 196608)
+						throw new DiscoveryError("RESPONSE_TOO_LARGE");
+					return body;
+				} catch (error) {
+					return {
+						isError: true as const,
+						content: [
+							{
+								type: "text" as const,
+								text:
+									error instanceof DiscoveryError
+										? error.message
+										: "SERVICE_UNAVAILABLE",
+							},
+						],
+					};
+				}
+			},
+		);
+	}
+	return server;
+}
+serveStdio(createServer, {
+	transport: new StdioServerTransport(process.stdin, process.stdout, {
+		maxBufferSize: 65536,
+	}),
+});

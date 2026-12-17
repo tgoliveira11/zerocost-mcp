@@ -8,5 +8,7 @@
 ## Independent review / remaining risks
 - [ ] No credentials or prohibited raw data
 - [ ] No new paid dependency or resource
-- [ ] Traceability updated
+- [ ] Traceability and versioned changelog updated
+- [ ] Documentation matches the tested implementation
+- [ ] Previous gate merged and remaining release limitations recorded
 - [ ] Owner approval where required

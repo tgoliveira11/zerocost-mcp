@@ -2,7 +2,43 @@
 
 **Architecture intelligence for zero-dollar infrastructure.**
 
-Status: **Discovery / DRAFT — owner approval required.** No production service, verified provider catalog, or implemented MCP server yet. This repository proposes a deterministic, evidence-backed engine that can evaluate, design and compare application stacks against recurring infrastructure budget constraints. It must not promise that an architecture will always be free.
+Status: **G1 · Local discovery and reference estimates**. Local use only. Synthetic catalog and caller references. No production deployment.
+
+Public release requires at least **20 distinct organizations** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Periodic monitoring](agents/catalog-monitor.md) is planned for G5 and remains disabled.
+
+See the [research audit](docs/data/G1-AUDIT.md) and [offline approval procedure](docs/engineering/RELEASE-REVIEW.md).
+
+See the [changelog](CHANGELOG.md) for implemented changes and [provider correspondence](docs/data/OWNER-OUTREACH.md) for deferred owner actions.
+
+- [G1 · Local discovery and reference estimates](docs/engineering/G1.md)
+
+## Try the local prototype
+
+Use Node 26.14.0, npm 11.21.3 and Python 3.9+ from a Git checkout. Installation uses the npm registry unless the lockfile packages are cached. Discovery uses bundled examples. The quota calculator also accepts explicit scenario inputs.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run check
+node src/cli.ts get_catalog_status '{}'
+node src/cli.ts find_free_services '{"capabilities":["api"],"limit":1}'
+node src/cli.ts get_plan '{"plan_id":"synthetic-api"}'
+```
+
+For an MCP client using stdio, launch `node` with the absolute path to `src/mcp.ts` as its only argument. Reserve stdout for protocol traffic. No API keys, server URL or cloud account are required. The SDK client tests use two protocol modes. Other clients remain unverified.
+
+The sample catalog has three synthetic plans. A successful query returns `UNKNOWN` for workload eligibility. See [G1 evidence and limitations](docs/engineering/G1.md) and the [source review queue](docs/data/G1-SOURCES.md).
+
+## Compare reference limits locally
+
+A reviewed rule with an unresolved formula or reset time returns its limit and a null remaining balance. Only concrete regions can match geographic filters.
+
+Run `node src/cli.ts estimate_quota '{}'` to list every provider with links for validation. The following **invented arithmetic example** uses a hypothetical limit and usage. It makes no claim about Render pricing.
+
+```sh
+node src/cli.ts estimate_quota '{"scenarios":[{"provider":"Render","metric":"running-instance-hours","unit":"hours","scope":"workspace","window":"month","usage":"80","limit":"100"}]}'
+```
+
+The example leaves 20 hours under the assumed limit. Supplied values always carry a reference warning. Read the [calculator contract](docs/architecture/INTERFACES.md) before interpreting results.
 
 ## Start here
 
@@ -26,10 +62,4 @@ No server-side LLM, paid data source, customer credentials, automatic provisioni
 
 ## Review and development
 
-All decisions are proposed, not accepted. Approve G0 before implementing. Contributions require traceable requirements, tests and independent review. See [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md). The proposed license is Apache-2.0; the owner should approve it before public release. Synthetic examples are not statements about real providers.
-
-**Licensing pending.** [Draft terms](docs/adr/Apache-2.0.DRAFT.txt) await owner approval. No license is granted by this draft.
-
-## G0 follow-up
-
-See the [review log](docs/discovery/REVIEW-LOG.md), [traceability overlay](planning/G0-TRACE.md) and [updated hosting model](docs/architecture/HOSTING-G0.md). Public deployment remains blocked.
+[Apache-2.0](LICENSE) covers code. Provider material needs separate permission. See [contribution guidance](CONTRIBUTING.md), [security](SECURITY.md) and [review history](docs/discovery/REVIEW-LOG.md).

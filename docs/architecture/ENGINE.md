@@ -15,8 +15,8 @@ Scenario includes intended use (commercial/noncommercial/unknown), geography, re
 
 1. Validate input shape and unit compatibility; create normalized scenario with explicit as-of and snapshot.
 2. Resolve plan IDs and plan features, attach applicable rules by region/account and scope.
-3. Derive metric quantities with exact decimal/rational arithmetic; retain derivation tree, rounding conservatively upward for consumption. Do not use binary floats for money, storage unit conversion or threshold comparisons.
-4. Aggregate shared pool by unique event/resource keys; apply scope-specific metrics and windows; compute `slack=limit-usage`, `utilization=usage/limit` (zero limit handled separately); inclusive/exclusive bounds encoded. Missing required peak, CPU, egress or shared account usage yields UNKNOWN, not 0.
+3. Derive metric quantities with exact decimal/rational arithmetic; retain derivation tree, applying only documented provider rounding. Use exact values otherwise. Do not use binary floats for money, storage unit conversion or threshold comparisons.
+4. Aggregate shared pool by unique event/resource keys; apply scope-specific metrics and windows; compute `slack=limit-usage` for upper bounds and `usage-limit` for lower bounds, `utilization=usage/limit` (zero limit handled separately); inclusive/exclusive bounds encoded. Missing required peak, CPU, egress or shared account usage yields UNKNOWN, not 0.
 5. Evaluate conditions using three-valued logic (true/false/unknown). Distinguish stale, conflict, no source, missing user input, incompatible capability and measured exceedance. Return per-rule proof chain and status. Proven violation dominates uncertainty, but both are retained.
 6. `find_bottlenecks`: sort by minimum normalized headroom for comparable hard rules; flag non-numeric blockers separately. Do not rank incomparable windows by raw count.
 7. `estimate_free_capacity` / `estimate_cost_threshold`: identify first usage increment crossing each modeled cap; discrete quantities round down for capacity, first violating integer is floor(capacity)+1 for inclusive limit. For nonlinear or unknown formula, bounded search only where monotonicity established, otherwise return range/unknown. Do not predict invoice amounts without verified full pricing, tax and billing semantics. Hard cap means service may stop, not necessarily bill.
@@ -31,3 +31,7 @@ Plan X has inclusive 100 requests/day and 1,000/month; scenario has 20/day on av
 ## Extensibility
 
 Only declarative rule types in published catalog, no executable scripts or expression evaluation from data. New rules need versioned schema, semantics, fixtures and independent security review. Solver consumes prebuilt compatibility indexes; collector does not decide user feasibility. Re-evaluation references exact snapshot and engine version.
+
+## Owner amendment · reference scenarios
+
+Include all providers in illustrative arithmetic, regardless of source mode. Label each assumption and dependent result as requiring validation. Preserve known constraints alongside missing values. A reference-only price or limit may inform a scenario but cannot produce verified eligibility, count toward CAT-01 or silently substitute for approved evidence. The local [quota calculator](INTERFACES.md) handles one comparable upper bound per provider. Full workload analysis remains G2.

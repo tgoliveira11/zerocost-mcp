@@ -1,20 +1,20 @@
-# Consolidated backlog — proposed, not implemented
+# Consolidated backlog — approved scope
 
-Atomic requirements are normative only after owner approval. All status values `PROPOSED`. Each requirement has one named acceptance test ID; implementation may expand to multiple test cases without losing traceability. Dependencies are requirement IDs or G0. No dates or estimates committed. Security/quality/data/zero-cost gates apply to every release. Roles are defined in `agents/`. 
+G0 approved scope. PROPOSED means work has not started. LOCAL_TESTED records local evidence only. BLOCKED marks missing acceptance evidence. ACCEPTED requires gate review. See the [G1 report](../docs/engineering/G1.md) for execution evidence. Each requirement has one named acceptance test ID; implementation may expand to multiple test cases without losing traceability. Dependencies are requirement IDs or G0. No dates or estimates committed. Security/quality/data/zero-cost gates apply to every release. Roles are defined in `agents/`.
 
 ## v0.1
 
 ### CAT-01 — Provider coverage
 
-**Owner:** data · **Dependencies:** G0 · **Status:** PROPOSED
+**Owner:** data · **Dependencies:** CAT-04,CAT-05 · **Status:** LOCAL_TESTED
 
-Requirement: Approve initial ten-provider matrix including capabilities, regions, use restrictions and at least one plan each.
+Requirement: Approve initial twenty-provider matrix including capabilities, regions, use restrictions and at least one plan each.
 
-**AT-CAT-01 — Acceptance:** Ten distinct providers with at least one independently approved plan; gaps listed; unsupported records excluded.
+**AT-CAT-01 — Acceptance:** Local G1 accepts explicit confirmation warnings and excludes unsupported facts. REL-09 requires twenty independently approved organizations before publication.
 
 ### CAT-02 — Source registry
 
-**Owner:** data · **Dependencies:** CAT-01 · **Status:** PROPOSED
+**Owner:** data · **Dependencies:** G0 · **Status:** LOCAL_TESTED
 
 Requirement: Record official source URL, locator, rights review, extraction method, dates, reviewer and status.
 
@@ -22,7 +22,7 @@ Requirement: Record official source URL, locator, rights review, extraction meth
 
 ### CAT-03 — Catalog schema
 
-**Owner:** architecture · **Dependencies:** CAT-02 · **Status:** PROPOSED
+**Owner:** architecture · **Dependencies:** CAT-02 · **Status:** LOCAL_TESTED
 
 Requirement: Version plan, capability, quota, billing window, scope, condition and evidence schemas.
 
@@ -30,7 +30,7 @@ Requirement: Version plan, capability, quota, billing window, scope, condition a
 
 ### CAT-04 — Initial facts
 
-**Owner:** data · **Dependencies:** CAT-03 · **Status:** PROPOSED
+**Owner:** data · **Dependencies:** CAT-03 · **Status:** LOCAL_TESTED
 
 Requirement: Record numeric and qualitative limits, trial/credits, card requirement, overage and commercial eligibility independently.
 
@@ -38,7 +38,7 @@ Requirement: Record numeric and qualitative limits, trial/credits, card requirem
 
 ### CAT-05 — Manual review workflow
 
-**Owner:** data · **Dependencies:** CAT-02 · **Status:** PROPOSED
+**Owner:** data · **Dependencies:** CAT-02 · **Status:** LOCAL_TESTED
 
 Requirement: Create candidate and approval protocol, include source rights and no raw scraped text.
 
@@ -46,7 +46,7 @@ Requirement: Create candidate and approval protocol, include source rights and n
 
 ### CAT-06 — Immutable snapshot
 
-**Owner:** backend · **Dependencies:** CAT-03,CAT-04 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** CAT-01,CAT-03,CAT-04,CAT-05 · **Status:** LOCAL_TESTED
 
 Requirement: Canonical build with digest and version, source references, timestamps, history and validated load.
 
@@ -54,7 +54,7 @@ Requirement: Canonical build with digest and version, source references, timesta
 
 ### CAT-07 — Discovery tools
 
-**Owner:** backend · **Dependencies:** CAT-06 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** CAT-06 · **Status:** LOCAL_TESTED
 
 Requirement: Implement find_free_services, get_plan, get_catalog_status through local CLI/stdio MCP prototype.
 
@@ -62,7 +62,7 @@ Requirement: Implement find_free_services, get_plan, get_catalog_status through 
 
 ### ENG-01 — Repository bootstrap
 
-**Owner:** engineering · **Dependencies:** G0 · **Status:** PROPOSED
+**Owner:** engineering · **Dependencies:** G0 · **Status:** LOCAL_TESTED
 
 Requirement: Pinned toolchain, workspace, formatter, lint, strict TS, package boundaries, test skeleton and CI policies.
 
@@ -70,7 +70,7 @@ Requirement: Pinned toolchain, workspace, formatter, lint, strict TS, package bo
 
 ### OPS-01 — Hosting spike
 
-**Owner:** finops · **Dependencies:** ENG-01 · **Status:** PROPOSED
+**Owner:** finops · **Dependencies:** ENG-01 · **Status:** LOCAL_TESTED
 
 Requirement: Compare same stateless adapter and synthetic fixtures on free Vercel and Cloudflare or document blocked account.
 
@@ -78,9 +78,9 @@ Requirement: Compare same stateless adapter and synthetic fixtures on free Verce
 
 ### QA-01 — Catalog evidence tests
 
-**Owner:** qa · **Dependencies:** CAT-04,CAT-06,CAT-07 · **Status:** PROPOSED
+**Owner:** qa · **Dependencies:** CAT-04,CAT-06,CAT-07 · **Status:** LOCAL_TESTED
 
-Requirement: Independent fixtures and rights checklist for ten-provider dataset.
+Requirement: Independent fixtures and rights checklist for twenty-provider dataset.
 
 **AT-QA-01 — Acceptance:** Every published fact traced; all missing/stale/invalid/ambiguous cases fail safe; review report accepted.
 
@@ -300,9 +300,17 @@ Requirement: Expose overdue reviews, blocked sources, pending diffs and takedown
 
 **AT-MON-07 — Acceptance:** Expired required rule yields stale/unknown despite collector outage; correction preserves history unless legally required removal.
 
+### MON-08 — Recurring provider discovery
+
+**Owner:** data · **Dependencies:** MON-01,MON-03 · **Status:** PROPOSED
+
+Requirement: Periodically identify new providers through permitted feeds, registries and human submissions. Retain all three acquisition modes and keep new sources isolated until rights review. See the [catalog monitor](../agents/catalog-monitor.md).
+
+**AT-MON-08 — Acceptance:** Deduplicate aliases, retain references, reject trials and unapproved facts from coverage, and stage an unseen provider without visiting its URL or changing the published snapshot.
+
 ### QA-05 — Data pipeline review
 
-**Owner:** qa · **Dependencies:** MON-07,MON-06 · **Status:** PROPOSED
+**Owner:** qa · **Dependencies:** MON-07,MON-06,MON-08 · **Status:** PROPOSED
 
 Requirement: Test parser drift, rights, injection, SSRF, freshness and candidate-to-release flow.
 
@@ -362,7 +370,7 @@ Requirement: Test hostile configs, prompt injection, size/depth caps, invalid re
 
 ### REL-01 — Stable contracts
 
-**Owner:** architecture · **Dependencies:** CAT-07,VAL-08,DES-04,CMP-03,MON-06,REP-05 · **Status:** PROPOSED
+**Owner:** architecture · **Dependencies:** CAT-07,VAL-08,DES-04,CMP-03,MON-06,REP-05,QA-01,QA-02,QA-03,QA-04,QA-05,QA-06,CMP-02,CMP-04,MON-07 · **Status:** PROPOSED
 
 Requirement: Freeze typed schemas, protocol compatibility and versioned OpenAPI, migrations and error semantics.
 
@@ -382,7 +390,7 @@ Requirement: Publish reproducible local CLI and stdio MCP, offline snapshot load
 
 Requirement: Deploy approved adapter to verified free eligible host with no paid dependencies, or block public release if impossible.
 
-**AT-REL-03 — Acceptance:** Actual supported clients discover/call; identical local outputs; cost/abuse limits validated; public URL verified.
+**AT-REL-03 — Acceptance:** Actual supported clients discover/call; identical local outputs; cost/abuse limits validated; isolated verification only, no public routing.
 
 ### REL-04 — Public REST API
 
@@ -422,7 +430,7 @@ Requirement: Measure complete MCP interaction overhead, quotas, resource budgets
 
 Requirement: SemVer tag, checksum, package and official MCP Registry listing subject to current publisher verification; changelog.
 
-**AT-REL-08 — Acceptance:** Artifacts match commit/digest; install instructions verified; listing confirmed or publication blocker recorded.
+**AT-REL-08 — Acceptance:** Independent hardening, cost proof and explicit owner authorization required before public URL verification or listing. Artifacts match commit/digest; install instructions verified; listing confirmed or publication blocker recorded.
 
 ### REL-09 — Final acceptance
 
