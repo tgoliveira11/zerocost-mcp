@@ -52,3 +52,8 @@ class Semantic(unittest.TestCase):
             report = impact(snapshot(), snapshot(**change), DAY)
             self.assertFalse(report["eligible"])
             self.assertEqual(report["changes"][0]["replay"]["boundary"]["after"], "UNKNOWN")
+
+    def test_removed_formula_support(self):
+        result = impact(snapshot(), snapshot(termEvidence=dict(fields=["limit"], urls=[URL], **DATES)), DAY)
+        self.assertFalse(result["eligible"])
+        self.assertIn("missing-evidence", result["changes"][0]["blockers"])

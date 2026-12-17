@@ -64,6 +64,9 @@ def impact(before, after, today):
                        Decimal(old[f]) != Decimal(new[f]))]
             fields += [f for f in ("provider", "commercial", "trial", "card", "overage")
                        if old_plan.get(f) != new_plan.get(f)]
+            for attr in ("fields", "urls"):
+                if sorted(old.get("termEvidence", {}).get(attr, [])) != sorted(new.get("termEvidence", {}).get(attr, [])):
+                    fields.append("termEvidence." + attr)
             if not fields and left == right and all(old.get(f) == new.get(f) for f in ("conflict", "conflicts", "disputed", "disputes", "fieldEvidence")):
                 continue
             reasons = []
