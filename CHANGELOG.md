@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+## 1.4.0-rc.1 · 2026-12-17
+
 - feat: ZC-230 ZC-232 ZC-234 ZC-236 Support parallel ZeroCost production hosts with strict origin checks and direct REST and MCP verification.
+
+[Compare source changes](https://github.com/tgoliveira11/zerocost-mcp/compare/d0fd5c9bef9b0b0e970b7f6428816407ed78d728...873dd34af6b49aa373cbf1e34182c47e2105f44a)
 
 ## 1.3.0-rc.1 · 2026-12-17
 
