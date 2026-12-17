@@ -1,3 +1,4 @@
+import { countSample, sampled } from "./pilot.ts";
 import {
 	type TelemetryAttributes,
 	telemetryAttributes,
@@ -37,6 +38,10 @@ function submit(
 	outcome: TelemetryAttributes["outcome"],
 	extras: Partial<Pick<Event, "durationMs" | "responseBytes" | "status">>,
 ) {
+	if (sampled()) {
+		countSample(telemetryAttributes({ protocol, tool, outcome }));
+		return;
+	}
 	const config = active;
 	if (!config || busy) return;
 	const attrs = telemetryAttributes({ protocol, tool, outcome, ...extras });
@@ -72,7 +77,7 @@ function submit(
 }
 
 export function observeRejection(protocol: Protocol, status: number) {
-	if (!active || busy) return;
+	if (!sampled() && (!active || busy)) return;
 	const outcome =
 		status === 429
 			? "limited"
@@ -87,8 +92,8 @@ export function observeRejection(protocol: Protocol, status: number) {
 }
 
 export function observe<T>(protocol: Protocol, tool: string, fn: () => T): T {
-	if (!active || busy) return fn();
-	const start = performance.now();
+	if (!sampled() && (!active || busy)) return fn();
+	const start = sampled() ? 0 : performance.now();
 	let result: T;
 	try {
 		result = fn();
@@ -106,7 +111,9 @@ export function observe<T>(protocol: Protocol, tool: string, fn: () => T): T {
 								? "timeout"
 								: "error";
 			submit(protocol, tool, outcome, {
-				durationMs: Math.round(performance.now() - start),
+				durationMs: sampled()
+					? undefined
+					: Math.round(performance.now() - start),
 			});
 		} catch {
 			/* preserve the original failure */
@@ -124,8 +131,10 @@ export function observe<T>(protocol: Protocol, tool: string, fn: () => T): T {
 				? "unknown"
 				: "success";
 		submit(protocol, tool, outcome, {
-			durationMs: Math.round(performance.now() - start),
-			responseBytes: Buffer.byteLength(JSON.stringify(result)),
+			durationMs: sampled() ? undefined : Math.round(performance.now() - start),
+			responseBytes: sampled()
+				? undefined
+				: Buffer.byteLength(JSON.stringify(result)),
 		});
 	} catch {
 		/* An observation cannot invalidate a result. */

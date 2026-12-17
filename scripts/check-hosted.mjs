@@ -11,6 +11,9 @@ const dir = execFileSync("python3", ["scripts/stage-demo.py"], {
 	.trim()
 	.split("\n")
 	.at(-1);
+execFileSync(process.execPath, ["scripts/check-pilot.mjs", join(dir, "api/index.js")], {
+	env: {}, stdio: "inherit", timeout: 30000,
+});
 const { default: handler } = await import(
 	pathToFileURL(join(dir, "api/index.js"))
 );

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: ZC-254 ZC-244 Add a default-off, release-bound 24-hour Vercel sampled call counter.
+
 ## 1.2.0-rc.1 · 2026-12-17
 
 - feat: ZC-166 ZC-167 Add provider browsing, calculator links and manually requested status checks.
