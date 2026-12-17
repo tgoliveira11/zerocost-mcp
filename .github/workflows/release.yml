@@ -7,6 +7,22 @@ on:
         type: choice
         required: true
         options: [prepare, publish]
+      serving:
+        description: Automatic serving revision for a forward recovery
+        type: string
+        required: false
+      expires:
+        description: Automatic expiry from the owner-local publisher
+        type: string
+        required: false
+      preflight:
+        description: Single-use preflight signature for the exact revision
+        type: string
+        required: false
+      stage:
+        description: Single-use staging signature for the published revision
+        type: string
+        required: false
 permissions: {}
 concurrency:
   group: github-release

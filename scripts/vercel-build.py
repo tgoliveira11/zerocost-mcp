@@ -7,7 +7,8 @@ import subprocess
 import sys
 from release_evidence import authorize_build
 
-authorize_build(os.environ, json.loads(Path("package.json").read_text())["version"], sys.argv[1:])
+version = json.loads(Path("package.json").read_text())["version"]
+authorize_build(os.environ, version, sys.argv[1:])
 stage = Path(subprocess.check_output(
     [sys.executable, "scripts/stage-demo.py"], text=True).splitlines()[-1])
 config = json.loads((stage / "vercel.json").read_text())
@@ -25,3 +26,9 @@ if Path("api/index.js").read_bytes() != (stage / "api/index.js").read_bytes():
     raise SystemExit("Public adapter drift")
 if sys.argv[1:] in ([], ["--production"]):
     shutil.copytree(stage / "public", "public")
+if sys.argv[1:] == ["--production"]:
+    from build_pin import pin_production
+    try:
+        pin_production(os.environ, version, Path.cwd(), stage)
+    except Exception:
+        raise SystemExit("Cannot verify production release admission") from None

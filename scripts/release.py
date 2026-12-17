@@ -114,6 +114,14 @@ def check_publication(head, tag, body, assets, prior):
                 "Prior release tag drift")
 
 
+def synchronize(action, previous, head, version):
+    if __package__:
+        from .publish_handover import request
+    else:
+        from publish_handover import request
+    request(action, previous, head, version)
+
+
 def publish(head, prior, retry):
     last = released_commit(prior)
     version, notes = verify(last, head)
@@ -125,6 +133,8 @@ def publish(head, prior, retry):
     expected = last if prior else INITIAL
     require(before == expected or (retry and before == head), "Unexpected production baseline")
     run("git", "merge-base", "--is-ancestor", expected, head)
+    if before != head:
+        synchronize("preflight", expected, head, version)
     if not retry:
         require(not run("git", "tag", "--list", tag), "Release tag already exists")
         current(head)
@@ -138,6 +148,9 @@ def publish(head, prior, retry):
     if before == head:
         print("Published release already promoted.")
         return
+    synchronize("stage", expected, head, version)
+    current(head)
+    require(reference(path) == before, "Production changed while staging")
     # The Git API checks ancestry again at write time. Never create or force a production ref.
     result = json.loads(run("gh", "api", "--method", "PATCH", f"repos/{REPO}/git/refs/{path}",
                             "-f", f"sha={head}", "-F", "force=false"))
@@ -245,7 +258,7 @@ def main(mode):
         run("gh", "auth", "setup-git")
         run("git", "push", "origin", "HEAD:refs/heads/" + name)
         print(run("gh", "pr", "create", "--draft", "--base", "main", "--head", name,
-                  "--title", title, "--body", notes + "\nMerge this exact diff before dispatching publish."))
+                  "--title", title, "--body", notes + "\nMerge this exact diff before using the owner-local publisher in docs/engineering/RELEASE-HANDOVER.md."))
     else:
         publish(head, history, retry=False)
 

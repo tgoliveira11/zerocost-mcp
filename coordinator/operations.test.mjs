@@ -41,7 +41,8 @@ function fixture(t) {
 			},
 		},
 	};
-	const run = (cmd) => operate(storage, cmd);
+	const run = (cmd) =>
+		operate(storage, { sha: env.OPS_SHA, ...cmd }, env.OPS_SHA);
 	const send = async (
 		route,
 		headers = {},
@@ -107,7 +108,7 @@ test("only pinned HTTPS requests with distinct credentials and exact route shape
 		...[
 			{ [id]: "" },
 			{ [id]: nonce.toUpperCase() },
-			{ "x-release-sha": "0".repeat(40) },
+			{ "x-release-sha": "0".repeat(39) },
 			{ "x-reserve-export": "0" },
 			{ cookie: "no" },
 			{ authorization: `Bearer ${env.OPS_TOKEN},x` },
@@ -122,7 +123,7 @@ test("only pinned HTTPS requests with distinct credentials and exact route shape
 				{ OPS_OWNER: env.OPS_TOKEN },
 				{ OPS_TOKEN: undefined },
 				{ OPS_OWNER: "" },
-				{ OPS_SHA: undefined },
+
 				{ FLEET_READER: env.OPS_OWNER },
 				{ FLEET_OWNER: env.OPS_TOKEN },
 				{ FLEET_TOKEN: env.OPS_TOKEN },

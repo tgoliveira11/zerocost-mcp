@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: ZC-155 ZC-244 Synchronize authorized releases with the shared operation ledger and verify both production aliases before confirmation.
+
 ## 1.6.0-rc.1 · 2026-12-17
 
 - feat: ZC-155 ZC-244 Add atomic shared daily operation limits and independent export reservations.

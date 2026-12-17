@@ -1,4 +1,12 @@
 import { toolBudget } from "../src/budgets.ts";
+import {
+	parseRelease,
+	releaseView,
+	shaOk,
+	transition,
+	validateRelease,
+	validUntil,
+} from "./handover.mjs";
 
 const independent = { control: 2000, health: 1000, export: 12000 };
 const limits = { read: 1500, quota: 750, validate: 400, design: 150 };
@@ -14,7 +22,7 @@ function cap(name) {
 	return budget && limits[budget.category];
 }
 
-function authorized(env, auth, reserve, compare) {
+export function credentialsValid(env) {
 	const roles = [env.OPS_TOKEN, env.OPS_OWNER];
 	const finance = [env.FLEET_TOKEN, env.FLEET_READER, env.FLEET_OWNER];
 	return (
@@ -23,12 +31,16 @@ function authorized(env, auth, reserve, compare) {
 				typeof key === "string" &&
 				/^[a-f0-9]{64}$/.test(key) &&
 				!finance.includes(key),
-		) &&
-		roles[0] !== roles[1] &&
+		) && roles[0] !== roles[1]
+	);
+}
+function authorized(env, auth, reserve, compare) {
+	return (
+		credentialsValid(env) &&
 		/^Bearer [a-f0-9]{64}$/.test(auth) &&
 		compare(
 			encoder.encode(auth.slice(7)),
-			encoder.encode(reserve ? roles[0] : roles[1]),
+			encoder.encode(reserve ? env.OPS_TOKEN : env.OPS_OWNER),
 		)
 	);
 }
@@ -54,12 +66,13 @@ export async function operations(
 	try {
 		const url = new URL(request.url);
 		const h = request.headers;
-		const sha = h.get("x-release-sha");
+
 		const match =
-			/^\/operations\/(init|status|pause|resume|reserve\/([a-z_]+))$/.exec(
+			/^\/operations\/(init|status|pause|resume|check|handover\/(?:confirm|rollback|inspect)|reserve\/([a-z_]+))$/.exec(
 				url.pathname,
 			);
 		const name = match?.[2];
+		const action = name ? "reserve" : match?.[1].replace("handover/", "");
 		const id = h.get(idHeader);
 		const bundle = h.get("x-reserve-export");
 		if (
@@ -73,9 +86,13 @@ export async function operations(
 			h.has("content-encoding") ||
 			h.has("cookie") ||
 			h.has("proxy-authorization") ||
-			!(/^[a-f0-9]{40}$/.test(sha) && sha === env.OPS_SHA) ||
 			(name ? !cap(name) || !/^[a-f0-9]{32}$/.test(id) : id !== null) ||
-			!authorized(env, h.get("authorization"), !!name, compare)
+			!authorized(
+				env,
+				h.get("authorization"),
+				!!name || action === "check",
+				compare,
+			)
 		)
 			return response(503);
 		if (request.body !== null) {
@@ -88,18 +105,29 @@ export async function operations(
 			}
 		}
 		// Every successful attempt is charged, including retries. Never persist the correlation ID.
+		const command = parseRelease(action, h);
 		const result = await execute(
-			name
-				? { action: "reserve", name, bundle: bundle === "1" }
-				: { action: match[1] },
+			name ? { ...command, name, bundle: bundle === "1" } : command,
 		);
+		if (action === "check") {
+			if (!Number.isSafeInteger(result?.until) || result.until < 0)
+				return response(503);
+			return new Response(null, {
+				status: 204,
+				headers: { ...headers, "x-valid-until": String(result.until) },
+			});
+		}
 		if (name && result === 429) return response(429);
-		if (match[1] === "status" && Number.isSafeInteger(result?.readAt))
+		if (
+			(action === "status" || action === "inspect") &&
+			Number.isSafeInteger(result?.readAt)
+		)
 			return Response.json(result.state, {
 				headers: { ...headers, "x-ledger-read-at": String(result.readAt) },
 			});
 		if (result === "bundled" && bundle === "1") return response(204, id, true);
-		if (result === 204 && match[1] !== "status") return response(204, id);
+		if (result === 204 && action !== "status" && action !== "inspect")
+			return response(204, id);
 	} catch {
 		/* No logs or retries. */
 	}
@@ -118,16 +146,17 @@ function empty(clock, paused) {
 function decode(raw, now) {
 	const s = JSON.parse(raw);
 	if (
-		s.version !== 1 ||
+		(s.version !== 1 && s.version !== 2) ||
 		s.day !== dayOf(s.clock) ||
 		now < s.clock ||
 		typeof s.paused !== "boolean" ||
 		!s.counts ||
 		Object.getPrototypeOf(s.counts) !== Object.prototype ||
-		Object.keys(s).length !== 6 ||
+		Object.keys(s).length !== (s.version === 2 ? 7 : 6) ||
 		JSON.stringify(s) !== raw
 	)
 		throw Error();
+	if (s.version === 2) validateRelease(s.release, s.clock);
 	let tools = 0;
 	for (const [name, count] of Object.entries(s.counts)) {
 		const max = cap(name);
@@ -139,12 +168,13 @@ function decode(raw, now) {
 	return s;
 }
 
-export function operate(storage, command) {
+export function operate(storage, command, pin) {
 	return storage.transactionSync(() => {
 		const now = Date.now();
 		const db = storage.sql;
 		const { action, name } = command;
 		if (action === "init") {
+			if (!shaOk(pin) || pin !== command.sha) return 503;
 			db.exec(
 				"CREATE TABLE operations (id INTEGER PRIMARY KEY CHECK(id=1), state TEXT NOT NULL)",
 			);
@@ -157,9 +187,96 @@ export function operate(storage, command) {
 		const raw = db.exec("SELECT state FROM operations WHERE id=1").one().state;
 		let state = decode(raw, now);
 		const rollover = state.day !== dayOf(now);
-		if (rollover) state = empty(now, state.paused);
+		if (rollover)
+			state = { ...state, ...empty(now, state.paused), version: state.version };
+		const release = releaseView(state.release, pin);
+		if (
+			action === "preflight" ||
+			(action === "stage" && command.expires !== undefined)
+		) {
+			const { expires, sha, candidate } = command;
+			const seconds = Math.floor(now / 1000);
+			if (
+				state.paused ||
+				!Number.isSafeInteger(expires) ||
+				expires <= seconds ||
+				expires > seconds + 900 ||
+				!shaOk(sha) ||
+				!shaOk(candidate) ||
+				sha === candidate
+			)
+				return 503;
+			// Disjoint receipt keys bind both steps to the same optional production SHA.
+			// Bare SHAs preserve legacy receipts. No account data or proof is persisted.
+			const production = command.production;
+			if (production !== undefined && !shaOk(production)) return 503;
+			const receipt = production === undefined ? sha : `${sha}|${production}`;
+			const retry =
+				release.previous === sha &&
+				release.candidate === candidate &&
+				["staged", "confirmed"].includes(release.phase);
+			if (production !== undefined && production !== sha) {
+				const recovery =
+					release.phase === "rolled_back" &&
+					release.previous === sha &&
+					release.primary === sha &&
+					release.candidate === production &&
+					candidate !== production &&
+					now >= release.expiresAt;
+				if (!recovery && !retry) return 503;
+				if (retry && production !== candidate) {
+					// The original rolled-back SHA is no longer in the two live slots.
+					// Require the previous receipt for this exact forward-recovery pair.
+					const row = db.exec("SELECT old,next FROM dispatch WHERE id=1").one();
+					if (row.old !== receipt || row.next !== candidate) return 503;
+				}
+			}
+			if (action === "preflight") {
+				if (
+					!retry &&
+					(release.primary !== sha ||
+						release.phase === "staged" ||
+						now < release.expiresAt)
+				)
+					return 503;
+				db.exec(
+					"CREATE TABLE IF NOT EXISTS dispatch (id INTEGER PRIMARY KEY CHECK(id=1), expiry INTEGER NOT NULL, old TEXT NOT NULL, next TEXT NOT NULL, spent INTEGER NOT NULL)",
+				);
+				const written = db.exec(
+					"INSERT INTO dispatch VALUES(1,?,?,?,0) ON CONFLICT(id) DO UPDATE SET expiry=excluded.expiry,old=excluded.old,next=excluded.next,spent=0 WHERE dispatch.expiry<excluded.expiry AND (dispatch.expiry<=? OR dispatch.spent=1 OR (dispatch.old=excluded.old AND dispatch.next=excluded.next))",
+					expires,
+					receipt,
+					candidate,
+					seconds,
+				).rowsWritten;
+				return written === 1 ? 204 : 503;
+			}
+			if (
+				db.exec(
+					"UPDATE dispatch SET spent=1 WHERE id=1 AND expiry=? AND old=? AND next=? AND spent=0",
+					expires,
+					receipt,
+					candidate,
+				).rowsWritten !== 1
+			)
+				return 503;
+		}
+		if (action === "inspect") return { state: release, readAt: now };
+		if (action === "check" || action === "reserve") {
+			const until = validUntil(release, command.sha, now);
+			if (state.paused || until === null) return 503;
+			if (action === "check") return { until };
+		}
+		if (admin.has(action) && command.sha !== release.primary) return 503;
 		let result = 204;
-		if (action === "reserve") {
+		if (["stage", "confirm", "rollback"].includes(action)) {
+			if (state.paused && action !== "rollback") return 503;
+			const next = transition(release, command, now);
+			if (next === release) return 204;
+			validateRelease(next, now);
+			state.version = 2;
+			state.release = next;
+		} else if (action === "reserve") {
 			const max = cap(name);
 			if (!max || state.paused) return 503;
 			const shared = !Object.hasOwn(independent, name);
@@ -177,7 +294,18 @@ export function operate(storage, command) {
 			}
 		} else if (!admin.has(action)) throw Error();
 		else if (action === "status") {
-			result = { state, readAt: now };
+			const { day, clock, paused, tools, counts } = state;
+			result = {
+				state: {
+					version: 1,
+					day,
+					clock: rollover ? now : clock,
+					paused,
+					tools,
+					counts,
+				},
+				readAt: now,
+			};
 			if (!rollover) return result;
 		} else state.paused = action === "pause";
 		state.clock = now;

@@ -28,6 +28,7 @@ class Promotion(unittest.TestCase):
         self.enterContext(patch.object(r, "verify", side_effect=lambda *_: (self.version, "Test notes")))
         self.enterContext(patch.object(r, "plan", return_value=("1.0.0", {}, "Test notes")))
         self.enterContext(patch("subprocess.check_output", side_effect=AssertionError("No subprocess")))
+        self.sync = self.enterContext(patch.object(r, "synchronize"))
         self.version = "1.1.0-rc.1"
         self.production = r.INITIAL
         self.main = HEAD
@@ -216,3 +217,26 @@ class Promotion(unittest.TestCase):
             r.main("publish")
         self.assertEqual(self.production,HEAD)
         self.assertEqual(len(self.writes()),1)
+
+
+    def test_missing_authorization_creates_no_tag_or_release(self):
+        self.sync.side_effect = ValueError("no proof")
+        with self.assertRaises(ValueError):
+            r.main("publish")
+        self.assertIsNone(self.release)
+        self.assertFalse(any("/git/refs" in str(a) for a in self.calls))
+
+    def test_failed_staging_keeps_production_and_retry_uses_same_release(self):
+        self.sync.side_effect = [None, ValueError("unavailable")]
+        with self.assertRaises(ValueError):
+            r.main("publish")
+        self.assertTrue(self.release)
+        self.assertFalse(self.writes())
+        self.sync.side_effect = None
+        r.main("publish")
+        self.assertEqual(self.production, HEAD)
+        self.assertEqual([c.args[0] for c in self.sync.call_args_list],
+                         ["preflight", "stage", "preflight", "stage"])
+        self.sync.reset_mock()
+        r.main("publish")
+        self.sync.assert_not_called()
