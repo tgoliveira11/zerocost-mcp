@@ -13,6 +13,7 @@ import {
 } from "./admission.ts";
 import { concurrency } from "./concurrency.ts";
 import { callTool, DiscoveryError } from "./discovery.ts";
+import { fleetConfigured, reserve, serviceKind } from "./fleet.ts";
 import { serverFor } from "./mcp.ts";
 import { loadActiveCatalog, publicCatalog } from "./release.ts";
 import type { resourcePolicy } from "./resources.ts";
@@ -193,7 +194,10 @@ async function handle(
 		return fail(res, 415, "UNSUPPORTED_MEDIA_TYPE");
 	const body = isPost ? await receive(req) : "";
 	const operation = rpc ? rpcOperation(body) : (tool ?? "get_catalog_status");
-	if (guard && !guard.allows(operation))
+	if (
+		(guard && !guard.allows(operation)) ||
+		(remote && fleetConfigured() && !(await reserve(serviceKind(operation))))
+	)
 		return fail(res, 503, "RESOURCE_LIMIT_USE_OFFLINE_CLI");
 	const retry = charge(operation);
 	if (retry) {

@@ -156,6 +156,7 @@ test("AT-CAT-07 isolated CLI and stdio enforce independent admissions on every c
 		"telemetry",
 		"telemetry-policy",
 		"hosted-metrics",
+		"fleet",
 		"windows",
 		"discovery",
 		"estimates",
