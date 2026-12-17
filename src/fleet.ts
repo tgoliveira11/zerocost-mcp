@@ -1,10 +1,15 @@
 import { randomBytes } from "node:crypto";
 import { operationClass, toolBudget } from "./budgets.ts";
 
+// Only the verified production build replaces this sentinel in compiled output.
+// Once pinned, missing runtime settings cannot silently disable admission.
+const revision: string = "__ZEROCOST_PRODUCTION_REVISION__";
+const built = !revision.startsWith("__");
 type Kind = "read" | "other" | "export";
 // No request-derived routing. Both credentials and the reviewed TLS origin live
 // outside the artifact. A partial configuration cannot select the disabled path.
 export function fleetConfigured() {
+	if (built) return true;
 	return [
 		"ZEROCOST_FLEET",
 		"ZEROCOST_FLEET_ORIGIN",
@@ -63,7 +68,7 @@ export async function reserve(kind: Kind): Promise<boolean> {
 }
 
 export function operationsMode() {
-	return process.env.ZEROCOST_FLEET === "operations-v1";
+	return built || process.env.ZEROCOST_FLEET === "operations-v1";
 }
 
 const pinnedOrigin = "https://zerocost-fleet.tgoliveira11.workers.dev";
@@ -77,13 +82,13 @@ export async function reserveOperation(
 		sha = env.VERCEL_GIT_COMMIT_SHA,
 		token = env.ZEROCOST_FLEET_TOKEN;
 	if (
-		!operationsMode() ||
+		env.ZEROCOST_FLEET !== "operations-v1" ||
 		env.VERCEL !== "1" ||
 		env.VERCEL_ENV !== "production" ||
 		env.VERCEL_GIT_COMMIT_REF !== "vercel-production" ||
 		!sha ||
 		!/^[a-f0-9]{40}$/.test(sha) ||
-		env.ZEROCOST_FLEET_SHA !== sha ||
+		(built ? revision : env.ZEROCOST_FLEET_SHA) !== sha ||
 		env.ZEROCOST_FLEET_ORIGIN !== pinnedOrigin ||
 		!token ||
 		!/^[a-f0-9]{64}$/.test(token) ||

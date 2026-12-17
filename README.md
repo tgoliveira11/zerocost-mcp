@@ -22,7 +22,7 @@ Stable release requires at least **20 distinct organizations** with independentl
 
 See the [research audit](docs/data/G1-AUDIT.md) and [offline approval procedure](docs/engineering/RELEASE-REVIEW.md).
 
-See [manual GitHub Releases and release-only Vercel delivery](docs/engineering/PUBLISHING.md). See the [changelog](CHANGELOG.md) for implemented changes and [provider correspondence](docs/data/OWNER-OUTREACH.md) for deferred owner actions.
+See [owner-local release handover](docs/engineering/RELEASE-HANDOVER.md) and [manual GitHub Releases and release-only Vercel delivery](docs/engineering/PUBLISHING.md). See the [changelog](CHANGELOG.md) for implemented changes and [provider correspondence](docs/data/OWNER-OUTREACH.md) for deferred owner actions.
 
 - [G1 · Local discovery and reference estimates](docs/engineering/G1.md)
 
