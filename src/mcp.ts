@@ -5,6 +5,7 @@ import {
 } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 import { callTool, DiscoveryError, inputs } from "./discovery.ts";
+import { estimatesOutput } from "./estimates.ts";
 import { loadActiveCatalog, outputPlan } from "./release.ts";
 
 const envelope = {
@@ -17,6 +18,7 @@ const envelope = {
 	warnings: z.array(z.string()),
 };
 const outputs = {
+	estimate_quota: z.strictObject({ ...envelope, result: estimatesOutput }),
 	get_plan: z.strictObject({
 		...envelope,
 		result: z.strictObject({ plan: outputPlan }),
@@ -37,6 +39,8 @@ const outputs = {
 	}),
 };
 const descriptions = {
+	estimate_quota:
+		"Return all providers. For each supplied scenario subtract usage from an inclusive limit in matching units. Validate references independently.",
 	get_catalog_status: "Inspect the local snapshot digest and coverage.",
 	get_plan:
 		"Look up a plan ID in the local snapshot. No workload verification.",

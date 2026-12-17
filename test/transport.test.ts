@@ -94,7 +94,24 @@ for (const mode of ["legacy", { pin: "2026-07-28" }] as const)
 			);
 			for (const { name, outputSchema } of tools) {
 				assert.ok(outputSchema);
-				const args = name === "get_plan" ? { plan_id: "synthetic-api" } : {};
+				const args =
+					name === "get_plan"
+						? { plan_id: "synthetic-api" }
+						: name === "estimate_quota"
+							? {
+									scenarios: [
+										{
+											provider: "Render",
+											metric: "requests",
+											unit: "count",
+											scope: "account",
+											window: "day",
+											usage: "1",
+											limit: "2",
+										},
+									],
+								}
+							: {};
 				const rpc = await client.callTool({ name, arguments: args });
 				assert.ok(!rpc.isError, JSON.stringify(rpc.content));
 				const run = cli(name, JSON.stringify(args));

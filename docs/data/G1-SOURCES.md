@@ -43,7 +43,7 @@ Owner approval on 2026-12-16 covers G1-D01 through G1-D08. The same decision rai
 | G1-D02 | Supabase | Conditional licensed source. Restrict to the repository file below. Confirm license scope and notices before admission. |
 | G1-D03 | Independent factual record | Manual original factual summary only, with a documented collection and redistribution basis and individual review. No inferred permission. |
 | G1-D04 | Vercel, Neon | Retain both for independent factual research. No automatic collection or inclusion while rights remain unsettled. |
-| G1-D05 | Netlify, Render, Upstash, Oracle Cloud | Reference only. Preserve official links and review reminders. Exclude their quotas from acquisition, calculations and coverage. |
+| G1-D05 | Netlify, Render, Upstash, Oracle Cloud | Reference only. Preserve official links and review reminders. Include all four in scenario arithmetic using explicitly supplied reference amounts. Require validation and retain the source links. Never promote these inputs to verified coverage or collect restricted pages automatically. |
 | G1-D06 | Additional providers | Expand the queue without dropping original sources. Prioritize reusable first-party documentation. |
 | G1-D07 | Coverage | Count each canonical provider once, with a current independently approved recurring plan. No trial-only, unknown recurring status, pending, stale, disputed, reference-only or synthetic entries. |
 | G1-D08 | Provenance | Record source revision, link, author, license or rights basis, attribution, modifications, independent reviewer, date and decision bound to the normalized digest. |

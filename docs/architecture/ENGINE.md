@@ -31,3 +31,7 @@ Plan X has inclusive 100 requests/day and 1,000/month; scenario has 20/day on av
 ## Extensibility
 
 Only declarative rule types in published catalog, no executable scripts or expression evaluation from data. New rules need versioned schema, semantics, fixtures and independent security review. Solver consumes prebuilt compatibility indexes; collector does not decide user feasibility. Re-evaluation references exact snapshot and engine version.
+
+## Owner amendment · reference scenarios
+
+Include all providers in illustrative arithmetic, regardless of source mode. Label each assumption and dependent result as requiring validation. Preserve known constraints alongside missing values. A reference-only price or limit may inform a scenario but cannot produce verified eligibility, count toward CAT-01 or silently substitute for approved evidence. The local [quota calculator](INTERFACES.md) handles one comparable upper bound per provider. Full workload analysis remains G2.

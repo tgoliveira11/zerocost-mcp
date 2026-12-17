@@ -10,7 +10,7 @@ See the [research audit](docs/data/G1-AUDIT.md) and [offline approval procedure]
 
 ## Try the local prototype
 
-Use Node 26.14.0, npm 11.21.3 and Python 3.9+ from a Git checkout. Installation uses the npm registry unless the lockfile packages are cached. The tools read only bundled examples.
+Use Node 26.14.0, npm 11.21.3 and Python 3.9+ from a Git checkout. Installation uses the npm registry unless the lockfile packages are cached. Discovery uses bundled examples. The quota calculator also accepts explicit scenario inputs.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
@@ -23,6 +23,16 @@ node src/cli.ts get_plan '{"plan_id":"synthetic-api"}'
 For an MCP client using stdio, launch `node` with the absolute path to `src/mcp.ts` as its only argument. Reserve stdout for protocol traffic. No API keys, server URL or cloud account are required. The SDK client tests use two protocol modes. Other clients remain unverified.
 
 The sample catalog has three synthetic plans. A successful query returns `UNKNOWN` for workload eligibility. See [G1 evidence and limitations](docs/engineering/G1.md) and the [source review queue](docs/data/G1-SOURCES.md).
+
+## Compare reference limits locally
+
+Run `node src/cli.ts estimate_quota '{}'` to list every provider with links for validation. The following **invented arithmetic example** uses a hypothetical limit and usage. It makes no claim about Render pricing.
+
+```sh
+node src/cli.ts estimate_quota '{"scenarios":[{"provider":"Render","metric":"running-instance-hours","unit":"hours","scope":"workspace","window":"month","usage":"80","limit":"100"}]}'
+```
+
+The example leaves 20 hours under the assumed limit. Supplied values always carry a reference warning. Read the [calculator contract](docs/architecture/INTERFACES.md) before interpreting results.
 
 ## Start here
 

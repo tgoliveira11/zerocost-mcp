@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { estimates, estimatesInput } from "./estimates.ts";
 import type { DiscoveryCatalog as Catalog } from "./release.ts";
 
 const identifier = z
@@ -27,6 +28,7 @@ const list = z.strictObject({
 	cursor: z.string().min(1).max(2048).optional(),
 });
 export const inputs = {
+	estimate_quota: estimatesInput,
 	find_free_services: list,
 	get_plan: z.strictObject({ ...pinned, plan_id: identifier }),
 	get_catalog_status: z.strictObject(pinned),
@@ -91,6 +93,8 @@ function page(catalog: Catalog, query: z.infer<typeof list>) {
 
 function run(catalog: Catalog, name: string, input: unknown) {
 	switch (name) {
+		case "estimate_quota":
+			return estimates(catalog, parse(inputs.estimate_quota, input, catalog));
 		case "find_free_services":
 			return page(catalog, parse(inputs.find_free_services, input, catalog));
 		case "get_plan": {
@@ -123,11 +127,16 @@ export function callTool(catalog: Catalog, name: string, input: unknown) {
 		catalog_sha256: catalog.digest,
 		synthetic: catalog.synthetic,
 		status: "UNKNOWN" as const,
-		warnings: catalog.synthetic
-			? [
-					"Synthetic examples only. No real provider eligibility is established.",
-				]
-			: ["Discovery does not assess workload eligibility."],
+		warnings:
+			name === "estimate_quota"
+				? [
+						"Validate all reference inputs. Remaining quota is not a cost estimate or eligibility decision.",
+					]
+				: catalog.synthetic
+					? [
+							"Synthetic examples only. No real provider eligibility is established.",
+						]
+					: ["Discovery does not assess workload eligibility."],
 		result,
 	};
 	if (Buffer.byteLength(JSON.stringify(report)) > 65536)

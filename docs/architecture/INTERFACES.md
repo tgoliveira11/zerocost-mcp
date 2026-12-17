@@ -7,6 +7,7 @@ Transport baseline candidate: MCP revision 2026-07-28 using official SDK v2 and 
 | `find_free_services` | 0.1 | capabilities, filters, optional snapshot/cursor | plan summaries, eligibility/unknown, evidence, next cursor |
 | `get_plan` | 0.1 | plan_id, optional snapshot | rule records, sources, scope, dates |
 | `get_catalog_status` | 0.1 | optional snapshot | manifest, coverage, freshness, conflicts |
+| `estimate_quota` | 0.1 | optional scenarios, one per provider | exact remaining allowance, provenance, validation warning and unknowns |
 | `validate_architecture` | 0.2 | scenario, stack | decision, constraints, evidence, missing inputs |
 | `estimate_free_capacity` | 0.2 | scenario, stack, varied metric | bounds, binding constraints, assumptions |
 | `find_bottlenecks` | 0.2 | scenario, stack | ordered blockers/slack and evidence |
@@ -28,8 +29,18 @@ CLI planned: `zerocost catalog status|list|get`, `validate --input file.json --s
 
 ## Implemented G1 subset
 
-The [quickstart](../../README.md) uses one tool name and a JSON object. Only the three discovery tools are available. Read [input definitions](../../src/discovery.ts) and [MCP outputs](../../src/mcp.ts). The strict G1 envelope contains schema and engine versions, catalog version and digest, synthetic flag, UNKNOWN status, warnings and result. The broader release envelope above is future work. Successful discovery exits 0, bad CLI arguments exit 4 and unavailable snapshots exit 5.
+The [quickstart](../../README.md) uses one tool name and a JSON object. Three discovery tools and a reference calculator are available. Read [input definitions](../../src/discovery.ts) and [MCP outputs](../../src/mcp.ts). The strict G1 envelope contains schema and engine versions, catalog version and digest, synthetic flag, UNKNOWN status, warnings and result. The broader release envelope above is future work. Successful discovery exits 0, bad CLI arguments exit 4 and unavailable snapshots exit 5.
 
 Every input can include the 64-character lowercase SHA-256 snapshot pin. A mismatch fails. List filters use all requested capabilities, exact region and optional exact boolean flags for commercial permission, card requirement, trial-only status and overage billing. Unknown values match neither true nor false. Pagination defaults to 10, maximum 50. Repeat the same filters and limit with the returned cursor. Get-plan requires plan_id. The status tool returns example counts only. No tool accepts a file, URL or reviewer decision.
 
 CLI input and SDK read buffer are bounded at 64 KiB. On oversized frames the SDK closes the transport. Start a fresh local process. A report above 64 KiB is rejected. The MCP result body including its text copy also has a 192 KiB limit. These are local limits. Never expose the process over HTTP.
+
+### Reference calculations
+
+Owner amendment to G1-D05. Every provider in the source queue participates in `estimate_quota`, including Netlify, Render, Upstash and Oracle Cloud. Each scenario has provider, metric, unit, scope, window and total usage as a decimal string. Use one comparable inclusive maximum per provider per request. Supply either a decimal limit or the exact plan_id and rule_id of a current reviewed rule. Missing values and mismatched dimensions return UNKNOWN with null remaining. No provider is silently deleted. An explicit zero is valid.
+
+- REFERENCE_ONLY identifies a caller-supplied limit. The linked site is a validation destination, not evidence that it supplied the number. Never promote the input or turn it into a verified feasibility claim.
+- REVIEWED_LIMIT requires a matched rule in a pinned, admitted snapshot. Usage still needs validation. No conversion, pooling or automatic pricing inference is performed.
+- Remaining equals limit minus usage in identical units. Negative means over the assumed limit. Every row flags validation_required. Keep results separate by provider. Never total unrelated units, assume a missing price is zero or turn unused capacity into an invoice prediction.
+
+Reference calculations do not grant extraction rights or change the twenty-provider release gate. The CLI and MCP do not read private research files. Inputs are processed in memory. Do not place secrets in arguments. Future architecture comparisons must carry reference warnings through dependent results.

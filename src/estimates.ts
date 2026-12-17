@@ -1,0 +1,128 @@
+import { createHash } from "node:crypto";
+import { z } from "zod";
+import queue from "../data/source-queue.json" with { type: "json" };
+import { acquisitionMode, slug, text } from "./catalog.ts";
+import type { DiscoveryCatalog } from "./release.ts";
+
+const amount = z
+	.string()
+	.max(64)
+	.regex(/^(0|[1-9][0-9]*)(\.[0-9]+)?$/);
+const dimensions = {
+	metric: slug,
+	unit: z.string().regex(/^[A-Za-z][A-Za-z0-9-]{0,31}$/),
+	window: slug,
+	scope: slug,
+};
+const scenario = z.strictObject({
+	provider: text,
+	...dimensions,
+	usage: amount,
+	limit: amount.optional(),
+	plan_id: slug.optional(),
+	rule_id: slug.optional(),
+});
+export const estimatesInput = z
+	.strictObject({
+		snapshot: z
+			.string()
+			.regex(/^[a-f0-9]{64}$/)
+			.optional(),
+		scenarios: z.array(scenario).max(50).optional(),
+	})
+	.refine(({ scenarios = [] }) => {
+		const names = new Set(queue.map((q) => q.name));
+		return (
+			new Set(scenarios.map((s) => s.provider)).size === scenarios.length &&
+			scenarios.every(
+				(s) =>
+					names.has(s.provider) &&
+					Boolean(s.rule_id) === Boolean(s.plan_id) &&
+					!(s.limit !== undefined && s.rule_id),
+			)
+		);
+	}, "Use one scenario per listed provider and one limit source");
+export const estimatesOutput = z.strictObject({
+	queue_sha256: z.string().regex(/^[a-f0-9]{64}$/),
+	providers: z.array(
+		z.strictObject({
+			provider: text,
+			verification_url: z.url(),
+			limit_origin: z.enum(["caller", "catalog", "none"]),
+			mode: acquisitionMode.nullable(),
+			scenario: scenario.nullable(),
+			limit: amount.nullable(),
+			remaining: z.string().nullable(),
+			basis: z.enum(["REFERENCE_ONLY", "REVIEWED_LIMIT", "UNKNOWN"]),
+			validation_required: z.literal(true),
+			notice: z.string(),
+		}),
+	),
+});
+
+// Both operands are exact non-negative decimals in the same unit and window.
+function difference(limit: string, usage: string) {
+	const [a, b = ""] = limit.split(".");
+	const [x, y = ""] = usage.split(".");
+	const n = Math.max(b.length, y.length);
+	const delta = BigInt(a + b.padEnd(n, "0")) - BigInt(x + y.padEnd(n, "0"));
+	const digits = (delta < 0n ? -delta : delta).toString().padStart(n + 1, "0");
+	const fraction = n ? digits.slice(-n).replace(/0+$/, "") : "";
+	return (
+		(delta < 0n ? "-" : "") +
+		digits.slice(0, digits.length - n) +
+		(fraction ? `.${fraction}` : "")
+	);
+}
+export function estimates(
+	catalog: DiscoveryCatalog,
+	input: z.infer<typeof estimatesInput>,
+) {
+	const byProvider = new Map(input.scenarios?.map((s) => [s.provider, s]));
+	const providers = queue.map((q) => {
+		const s = byProvider.get(q.name);
+		const plan =
+			s?.rule_id && !catalog.synthetic && q.mode !== "reference_only"
+				? catalog.plans.find((p) => p.provider === q.name && p.id === s.plan_id)
+				: undefined;
+		const rule = plan?.rules.find(
+			(r) =>
+				r.id === s?.rule_id &&
+				r.metric === s.metric &&
+				r.unit === s.unit &&
+				r.window === s.window &&
+				r.scope === s.scope,
+		);
+		const limit = s?.limit ?? rule?.limit ?? null;
+		const basis =
+			s?.limit !== undefined
+				? "REFERENCE_ONLY"
+				: rule
+					? "REVIEWED_LIMIT"
+					: "UNKNOWN";
+		return {
+			provider: q.name,
+			verification_url: rule && plan ? plan.source.url : q.url,
+			limit_origin:
+				s?.limit !== undefined ? "caller" : rule ? "catalog" : "none",
+			mode: q.mode,
+			scenario: s ?? null,
+			limit,
+			remaining: s && limit !== null ? difference(limit, s.usage) : null,
+			basis,
+			validation_required: true,
+			notice:
+				basis === "REFERENCE_ONLY"
+					? "Reference only. Validate the supplied limit, scope and usage with the provider."
+					: basis === "UNKNOWN"
+						? "Missing or unmatched input. No quota or cost conclusion."
+						: "Reviewed limit. Validate the supplied usage and applicable conditions.",
+		};
+	});
+	return estimatesOutput.parse({
+		queue_sha256: createHash("sha256")
+			.update(JSON.stringify(queue))
+			.digest("hex"),
+		providers,
+	});
+}

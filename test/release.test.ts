@@ -218,7 +218,14 @@ test("AT-CAT-07 isolated CLI and stdio enforce independent admissions on every c
 	}));
 	write("admissions", grants);
 	write("source-queue", queue);
-	for (const name of ["cli", "mcp", "release", "catalog", "discovery"]) {
+	for (const name of [
+		"cli",
+		"mcp",
+		"release",
+		"catalog",
+		"discovery",
+		"estimates",
+	]) {
 		const source = readFileSync(`src/${name}.ts`, "utf8");
 		writeFileSync(
 			`${dir}/src/${name}.ts`,
@@ -245,8 +252,37 @@ test("AT-CAT-07 isolated CLI and stdio enforce independent admissions on every c
 			"get_catalog_status",
 			"get_plan",
 			"find_free_services",
+			"estimate_quota",
 		]) {
-			const args = name === "get_plan" ? { plan_id: "mock-0" } : {};
+			const args =
+				name === "get_plan"
+					? { plan_id: "mock-0" }
+					: name === "estimate_quota"
+						? {
+								scenarios: [
+									{
+										provider: "Fixture 0",
+										plan_id: "mock-0",
+										rule_id: "rule-0",
+										metric: "requests",
+										unit: "count",
+										scope: "account",
+										window: "day",
+										usage: "120",
+									},
+									{
+										provider: "Fixture 1",
+										plan_id: "mock-1",
+										rule_id: "rule-1",
+										metric: "requests",
+										unit: "count",
+										scope: "account",
+										window: "month",
+										usage: "120",
+									},
+								],
+							}
+						: {};
 			const run = spawnSync(
 				process.execPath,
 				[`${dir}/src/cli.ts`, name, JSON.stringify(args)],
@@ -255,6 +291,11 @@ test("AT-CAT-07 isolated CLI and stdio enforce independent admissions on every c
 			assert.equal(run.status, 0, run.stderr);
 			const report = JSON.parse(run.stdout);
 			assert.equal(report.synthetic, false);
+			if (name === "estimate_quota") {
+				assert.equal(report.result.providers[0].basis, "REVIEWED_LIMIT");
+				assert.equal(report.result.providers[0].remaining, "3");
+				assert.equal(report.result.providers[1].basis, "UNKNOWN");
+			}
 			const response = await client.callTool({ name, arguments: args });
 			assert.deepEqual(response.structuredContent, report);
 		}
