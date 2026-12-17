@@ -3,7 +3,6 @@
 ## Unreleased
 
 - feat: ZC-134 DISC-003 Correlate bounded field citations and withhold projections with insufficient evidence.
-
 - docs: Reconcile delivery scope and open release gates across all 53 requirements (ZC-132, DISC-001).
 - feat: Track quota aggregation, reset calendars, timezones and independent evidence expiry. Propose term changes through the daily monitor.
 - feat: Calculate conditional balances from matching current-period dashboard readings in the calculator, REST and MCP.
