@@ -61,6 +61,15 @@ test("ZC-147 customer periods remain conditional", () => {
 	});
 	const x = coverage(sample, b, day, { ...run, temporalInputs: [r.id] });
 	assert.equal(x.customerPeriod, 1);
+	for (const patch of [{ window: "day" }, { aggregation: "peak" }]) {
+		const other = structuredClone(sample);
+		Object.assign(other.plans[0].rules[0], patch);
+		assert.equal(
+			coverage(other, b, day, { ...run, temporalInputs: [r.id] })
+				.customerPeriod,
+			0,
+		);
+	}
 	assert.equal(x.projectable, coverage(sample, b, day).projectable);
 	assert.throws(() =>
 		coverage(a, b, day, { ...run, temporalInputs: ["nonexistent-id"] }),

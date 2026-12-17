@@ -82,6 +82,8 @@ export function coverage(
 			dashboard &&
 			!projection &&
 			conditional.has(id) &&
+			r.window === "month" &&
+			r.aggregation === "sum" &&
 			!missingAggregation &&
 			r.resetBasis === "billing-cycle";
 		const category = projection
