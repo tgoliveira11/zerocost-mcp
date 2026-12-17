@@ -1,6 +1,7 @@
 """Build twice from an explicit manifest, then install and exercise the local CLI."""
 from pathlib import Path
 import hashlib
+import base64
 import json
 import shutil
 import subprocess
@@ -39,8 +40,21 @@ with tempfile.TemporaryDirectory() as work:
         raise ValueError("Non-reproducible package")
     clean = base / "consumer"
     clean.mkdir()
-    (clean / "package.json").write_text('{"private":true}')
-    run(clean, "npm", "install", "--offline", "--ignore-scripts", "--no-fund", "--no-audit", str(a))
+    # Transplant the reviewed production dependency graph for a cold CI runner.
+    # npm ci populates the tarball cache without needing registry metadata later.
+    spec = "file:../one/" + a.name
+    consumer = {"private": True, "dependencies": {"zerocost-mcp": spec}}
+    (clean / "package.json").write_text(json.dumps(consumer))
+    locked = json.loads((ROOT / "package-lock.json").read_text())["packages"]
+    packages = {k: v for k, v in locked.items() if k and not v.get("dev")}
+    packages[""] = consumer
+    packages["node_modules/zerocost-mcp"] = {
+        **{k: locked[""][k] for k in ("version", "dependencies", "bin", "engines")},
+        "resolved": spec,
+        "integrity": "sha512-" + base64.b64encode(hashlib.sha512(a.read_bytes()).digest()).decode(),
+    }
+    (clean / "package-lock.json").write_text(json.dumps({"lockfileVersion": 3, "packages": packages}))
+    run(clean, "npm", "ci", "--offline", "--ignore-scripts", "--no-fund", "--no-audit")
     cli = "node_modules/.bin/zerocost"
     status = json.loads(run(clean, cli, "snapshot", "verify", "--offline"))
     if not status["synthetic"]:

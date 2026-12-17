@@ -6,7 +6,7 @@
 
 **G7 public demo · 1.0.0-rc.3**. Connect a Streamable HTTP MCP client to `https://zerocost-mcp.vercel.app/mcp`. The public deployment uses three synthetic plans and caller assumptions. Keep sensitive data local. The owner's 31 reference plans remain private. [Deployment evidence and stable release holds](docs/engineering/DEMO.md).
 
-Stable release requires at least **20 distinct organizations** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Periodic monitoring](agents/catalog-monitor.md) supports offline rehearsals and remains disabled on hosted runners.
+Stable release requires at least **20 distinct organizations** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Daily review cards](docs/data/CARD-MONITOR.md) use GitHub metadata. Provider-page collection and automatic promotion remain disabled. See [contribution rules](CONTRIBUTING.md) and the [Apache-2.0 code license](LICENSE).
 
 See the [research audit](docs/data/G1-AUDIT.md) and [offline approval procedure](docs/engineering/RELEASE-REVIEW.md).
 
