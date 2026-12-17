@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.0-rc.1 · 2026-12-17
+
 - feat: ZC-166 ZC-167 Add provider browsing, calculator links and manually requested status checks.
 - feat: ZC-161 Add a private offline operator dashboard.
 - feat: ZC-165 Revalidate eligible GET representations with weak entity tags.
@@ -16,6 +18,9 @@
 - feat: ZC-151 Bound HTTP client request rates by peer and operation.
 - feat: ZC-153 Define bounded execution policies for registered tools.
 - docs: ZC-156 Define telemetry privacy and rejection policy.
+
+[Compare source changes](https://github.com/tgoliveira11/zerocost-mcp/compare/0a81689bb93eb5ed30e559d318591ec5c86486d5...65dd0c4b45c69a5e09c3f04357aacd6e59e6afa2)
+
 ## 1.1.0-rc.1 · 2026-12-17
 
 - ci: ZC-62 Restrict production delivery to verified owner-published GitHub Releases, including release candidates.
