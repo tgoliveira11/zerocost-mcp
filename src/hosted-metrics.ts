@@ -1,5 +1,4 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { randomInt } from "node:crypto";
 import { telemetryAttributes } from "./telemetry-policy.ts";
 
 type Emit = (name: string, value: number, tags: Record<string, string>) => void;
@@ -15,32 +14,22 @@ function allowed(sha: string) {
 		env.VERCEL === "1" &&
 		env.VERCEL_ENV === "production" &&
 		env.VERCEL_GIT_COMMIT_REF === "vercel-production" &&
-		env.ZEROCOST_METRICS === "sampled-calls-v1" &&
+		env.ZEROCOST_METRICS === "all-calls-v1" &&
 		env.ZEROCOST_METRICS_PILOT === undefined &&
 		env.VERCEL_GIT_COMMIT_SHA === sha &&
 		/^[a-f0-9]{40}$/.test(sha)
 	);
 }
 
-export function withMetrics<T>(
-	emit: Emit,
-	run: () => T,
-	draw = () => randomInt(100),
-): T {
+export function withMetrics<T>(emit: Emit, run: () => T): T {
 	const sha = process.env.VERCEL_GIT_COMMIT_SHA;
 	if (!sha || !allowed(sha)) return run();
-	let selected = false;
-	try {
-		selected = draw() === 0;
-	} catch {
-		/* Skip measurement. */
-	}
-	return selected ? context.run({ emit, sha, used: false }, run) : run();
+	return context.run({ emit, sha, used: false }, run);
 }
-export function sampled() {
+export function canCountCall() {
 	return context.getStore()?.used === false;
 }
-export function countSample(value: unknown) {
+export function countCall(value: unknown) {
 	const state = context.getStore();
 	if (!state || state.used) return;
 	state.used = true;
@@ -52,7 +41,7 @@ export function countSample(value: unknown) {
 			!allowed(state.sha)
 		)
 			return;
-		state.emit("zerocost.sampled_calls", 1, {
+		state.emit("zerocost.calls", 1, {
 			protocol: data.protocol,
 			tool: data.tool,
 			outcome: data.outcome,

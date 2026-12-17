@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { countSample, withMetrics } from "../src/hosted-metrics.ts";
+import { countCall, withMetrics } from "../src/hosted-metrics.ts";
 import { observe, observeRejection } from "../src/telemetry.ts";
 
 test("ZC-254 hosted metrics require explicit consent and isolate concurrent requests", async (t) => {
 	const start = 1800000000000;
 	const sha = "b".repeat(40);
-	const token = "sampled-calls-v1";
+	const token = "all-calls-v1";
 	const env = {
 		VERCEL: "1",
 		VERCEL_ENV: "production",
@@ -29,7 +29,7 @@ test("ZC-254 hosted metrics require explicit consent and isolate concurrent requ
 			secret: "never",
 			result: { status: "UNKNOWN" },
 		}));
-	const run = () => withMetrics(emit, call, () => 0);
+	const run = () => withMetrics(emit, call);
 	for (const [name, wrong] of Object.entries({
 		...env,
 		VERCEL: "0",
@@ -56,7 +56,14 @@ test("ZC-254 hosted metrics require explicit consent and isolate concurrent requ
 		run();
 	}
 	Object.assign(process.env, env);
-	for (const invalid of ["", "1", "true", `${token} `, token.toUpperCase()]) {
+	for (const invalid of [
+		"sampled-calls-v1",
+		"",
+		"1",
+		"true",
+		`${token} `,
+		token.toUpperCase(),
+	]) {
 		process.env.ZEROCOST_METRICS = invalid;
 		run();
 	}
@@ -66,88 +73,61 @@ test("ZC-254 hosted metrics require explicit consent and isolate concurrent requ
 		run();
 	}
 	delete process.env.ZEROCOST_METRICS_PILOT;
-	withMetrics(
-		emit,
-		() =>
-			countSample({
-				protocol: "rest",
-				tool: "get_plan",
-				outcome: "success",
-				ip: "secret",
-			}),
-		() => 0,
+	withMetrics(emit, () =>
+		countCall({
+			protocol: "rest",
+			tool: "get_plan",
+			outcome: "success",
+			ip: "secret",
+		}),
 	);
-	withMetrics(
-		emit,
-		() => observeRejection("cli", 429),
-		() => 0,
-	);
-	withMetrics(emit, call, () => {
-		throw Error();
-	});
+	withMetrics(emit, () => observeRejection("cli", 429));
 	assert.equal(events.length, 0);
+	const calls = Array.from({ length: 100 }, () => [] as unknown[]);
 	await Promise.all(
-		Array.from({ length: 100 }, (_, i) =>
+		calls.map((bucket) =>
 			withMetrics(
-				emit,
+				(...args) => {
+					bucket.push(args);
+				},
 				async () => {
 					await Promise.resolve();
 					call();
 					observeRejection("mcp", 429);
 				},
-				() => i,
 			),
 		),
 	);
-	assert.deepEqual(events, [
-		[
-			"zerocost.sampled_calls",
-			1,
-			{ protocol: "rest", tool: "get_catalog_status", outcome: "unknown" },
-		],
-	]);
-	withMetrics(
-		() => {
-			throw Error("offline");
-		},
-		call,
-		() => 0,
-	);
-	withMetrics(
-		emit,
-		() => {
-			delete process.env.ZEROCOST_METRICS;
-			call();
-		},
-		() => 0,
-	);
+	for (const bucket of calls)
+		assert.deepEqual(bucket, [
+			[
+				"zerocost.calls",
+				1,
+				{ protocol: "rest", tool: "get_catalog_status", outcome: "unknown" },
+			],
+		]);
+	withMetrics(() => {
+		throw Error("offline");
+	}, call);
+	withMetrics(emit, () => {
+		delete process.env.ZEROCOST_METRICS;
+		call();
+	});
 	Object.assign(process.env, env);
-	withMetrics(
-		emit,
-		() => {
-			process.env.VERCEL_GIT_COMMIT_SHA = "a".repeat(40);
-			call();
-		},
-		() => 0,
-	);
-	withMetrics(
-		emit,
-		() => {
-			process.env.ZEROCOST_METRICS_PILOT = "";
-			call();
-		},
-		() => 0,
-	);
+	withMetrics(emit, () => {
+		process.env.VERCEL_GIT_COMMIT_SHA = "a".repeat(40);
+		call();
+	});
+	withMetrics(emit, () => {
+		process.env.ZEROCOST_METRICS_PILOT = "";
+		call();
+	});
 	delete process.env.ZEROCOST_METRICS_PILOT;
-	assert.equal(events.length, 1);
+	assert.equal(events.length, 0);
 	clock.mock.mockImplementation(() => start + 365 * 86400000);
-	withMetrics(
-		emit,
-		() => observeRejection("mcp", 429),
-		() => 0,
-	);
-	assert.deepEqual(events[1], [
-		"zerocost.sampled_calls",
+	withMetrics(emit, () => observeRejection("mcp", 429));
+	assert.deepEqual(events[0], [
+		"zerocost.calls",
 		1,
 		{ protocol: "mcp", tool: "transport", outcome: "limited" },
 	]);

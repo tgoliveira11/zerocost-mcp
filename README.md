@@ -1,6 +1,6 @@
 # ZeroCost MCP
 
-**Hosted privacy** · [Ongoing 1% Vercel call sampling when enabled, data fields and local alternatives](docs/engineering/ZC-254.md).
+**Hosted privacy** · [Vercel counts every eligible hosted call when enabled, data fields and local alternatives](docs/engineering/ZC-254.md).
 
 See the [candidate directory, status page and offline dashboard](docs/USAGE.md#candidate-pages-and-operator-report) for their availability and limits.
 

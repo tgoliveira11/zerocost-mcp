@@ -8,7 +8,7 @@
 
 For the [provider directory](https://zerocost.tgoliveira11.tech/providers) or [status page](https://zerocost.tgoliveira11.tech/status), use the same origin as the calculator. Operators can [check DNS and TLS](engineering/DOMAIN-HEALTH.md) without invoking a tool.
 
-Hosted requests are eligible for [ongoing 1% operational sampling](engineering/ZC-254.md) when enabled. Use local CLI or stdio to avoid hosted processing.
+When enabled, [operational metrics](engineering/ZC-254.md) count every eligible hosted call. Use local CLI or stdio to avoid hosted processing.
 
 ## Choose a mode
 
