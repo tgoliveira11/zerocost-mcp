@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Catalog } from "./catalog.ts";
+import type { DiscoveryCatalog as Catalog } from "./release.ts";
 
 const identifier = z
 	.string()
@@ -103,7 +103,10 @@ function run(catalog: Catalog, name: string, input: unknown) {
 			parse(inputs.get_catalog_status, input, catalog);
 			return {
 				plan_count: catalog.plans.length,
-				provider_count: new Set(catalog.plans.map((p) => p.provider)).size,
+				provider_count: catalog.synthetic
+					? new Set(catalog.plans.map((p) => p.provider)).size
+					: new Set(catalog.plans.map((p) => p.review.decision.organizationId))
+							.size,
 			};
 		}
 		default:

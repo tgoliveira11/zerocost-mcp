@@ -4,8 +4,8 @@ import {
 	serveStdio,
 } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
-import { loadCatalog, PlanSchema } from "./catalog.ts";
 import { callTool, DiscoveryError, inputs } from "./discovery.ts";
+import { loadActiveCatalog, outputPlan } from "./release.ts";
 
 const envelope = {
 	schema_version: z.literal("0.1"),
@@ -19,7 +19,7 @@ const envelope = {
 const outputs = {
 	get_plan: z.strictObject({
 		...envelope,
-		result: z.strictObject({ plan: PlanSchema }),
+		result: z.strictObject({ plan: outputPlan }),
 	}),
 	get_catalog_status: z.strictObject({
 		...envelope,
@@ -31,7 +31,7 @@ const outputs = {
 	find_free_services: z.strictObject({
 		...envelope,
 		result: z.strictObject({
-			plans: z.array(PlanSchema).max(50),
+			plans: z.array(outputPlan).max(50),
 			next_cursor: z.string().max(2048).nullable(),
 		}),
 	}),
@@ -64,7 +64,7 @@ function createServer() {
 			async (args: unknown) => {
 				try {
 					const report = outputs[name].parse(
-						callTool(loadCatalog(), name, args),
+						callTool(loadActiveCatalog(), name, args),
 					);
 					const body = {
 						structuredContent: report,

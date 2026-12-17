@@ -2,11 +2,11 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 
-const slug = z
+export const slug = z
 	.string()
 	.max(80)
 	.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-const text = z
+export const text = z
 	.string()
 	.min(1)
 	.max(512)
@@ -18,7 +18,7 @@ const tags = z
 	.min(1)
 	.max(50)
 	.refine((a) => new Set(a).size === a.length);
-const Source = z
+export const Source = z
 	.strictObject({
 		url: z.url({ protocol: /^https$/ }).max(1024),
 		locator: text,
@@ -57,6 +57,17 @@ const Rule = z
 			"hours",
 			"bytes",
 			"MiB",
+			"TB",
+			"TiB",
+			"seconds",
+			"credits",
+			"USD",
+			"GB-hour",
+			"GB-month",
+			"GiB-month",
+			"MB-month",
+			"GB-second",
+			"CU-hour",
 		]),
 		window: z.enum([
 			"day",
@@ -65,6 +76,10 @@ const Rule = z
 			"invocation",
 			"hour",
 			"lifetime",
+			"week",
+			"year",
+			"second",
+			"minute",
 		]),
 		scope: z.enum([
 			"account",
@@ -73,8 +88,29 @@ const Rule = z
 			"region",
 			"organization",
 			"user",
+			"repository",
+			"workspace",
+			"database",
+			"service",
+			"namespace",
+			"team",
+			"subscription",
+			"tenant",
 		]),
 		condition: text,
+		resetZone: z
+			.string()
+			.max(80)
+			.refine((zone) => {
+				try {
+					new Intl.DateTimeFormat("en", { timeZone: zone });
+					return zone.length > 0;
+				} catch {
+					return false;
+				}
+			})
+			.optional(),
+		aggregation: z.enum(["sum", "peak", "current", "per-event"]).optional(),
 		effectiveFrom: date.optional(),
 		effectiveTo: date.optional(),
 	})
@@ -130,13 +166,13 @@ const Plans = z
 export function parsePlans(input: unknown): Plan[] {
 	return Plans.parse(input);
 }
-const versionSchema = z
+export const versionSchema = z
 	.string()
 	.max(40)
 	.regex(/^\d+\.\d+\.\d+$/);
 const snapshotSchema = z.strictObject({
 	version: versionSchema,
-	digest: z.hash("sha256"),
+	digest: z.string().regex(/^[a-f0-9]{64}$/),
 	synthetic: z.literal(true),
 	plans: Plans,
 });
@@ -147,7 +183,7 @@ function compare(a: { id: string }, b: { id: string }) {
 function hash(value: unknown) {
 	return createHash("sha256").update(JSON.stringify(value)).digest("hex");
 }
-function canonical(input: unknown) {
+export function canonical(input: unknown) {
 	return parsePlans(input)
 		.sort(compare)
 		.map((p) => ({
@@ -175,7 +211,7 @@ export const acquisitionMode = z.enum([
 	"independent_factual_record",
 	"reference_only",
 ]);
-const Decision = z
+export const Decision = z
 	.strictObject({
 		planId: slug,
 		mode: acquisitionMode,
@@ -183,7 +219,7 @@ const Decision = z
 		attribution: text,
 		changes: text,
 		rightsEvidence: z.url({ protocol: /^https$/ }),
-		digest: z.hash("sha256"),
+		digest: z.string().regex(/^[a-f0-9]{64}$/),
 		providerId: slug,
 		organizationId: slug,
 		author: slug,
@@ -195,6 +231,7 @@ const Decision = z
 		conflict: z.literal(false),
 	})
 	.refine((d) => d.author !== d.reviewer, "Independent reviewer required");
+// No candidate-supplied ledger is trusted by this preview.
 const approvedDecisions: readonly z.infer<typeof Decision>[] = [];
 export function planDigest(input: unknown) {
 	return hash(canonical([input])[0]);

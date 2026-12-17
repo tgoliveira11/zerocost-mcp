@@ -1,5 +1,5 @@
-import { loadCatalog } from "./catalog.ts";
 import { callTool, DiscoveryError } from "./discovery.ts";
+import { loadActiveCatalog } from "./release.ts";
 
 try {
 	const [name, json, ...extra] = process.argv.slice(2);
@@ -11,7 +11,7 @@ try {
 	} catch {
 		throw new DiscoveryError("INVALID_INPUT");
 	}
-	console.log(JSON.stringify(callTool(loadCatalog(), name, input)));
+	console.log(JSON.stringify(callTool(loadActiveCatalog(), name, input)));
 } catch (error) {
 	const invalid = error instanceof DiscoveryError;
 	console.error(
