@@ -4,7 +4,7 @@
 
 Status: **G0 approved. Local G1 prototype in review.** Synthetic fixtures only. No public service or approved provider plans.
 
-G1 requires at least **20 distinct providers** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Periodic monitoring](agents/catalog-monitor.md) is planned for G5 and remains disabled.
+G1 requires at least **20 distinct organizations** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Periodic monitoring](agents/catalog-monitor.md) is planned for G5 and remains disabled.
 
 See the [research audit](docs/data/G1-AUDIT.md) and [offline approval procedure](docs/engineering/RELEASE-REVIEW.md).
 
@@ -25,6 +25,8 @@ For an MCP client using stdio, launch `node` with the absolute path to `src/mcp.
 The sample catalog has three synthetic plans. A successful query returns `UNKNOWN` for workload eligibility. See [G1 evidence and limitations](docs/engineering/G1.md) and the [source review queue](docs/data/G1-SOURCES.md).
 
 ## Compare reference limits locally
+
+A reviewed rule with an unresolved formula or reset time returns its limit and a null remaining balance. Only concrete regions can match geographic filters.
 
 Run `node src/cli.ts estimate_quota '{}'` to list every provider with links for validation. The following **invented arithmetic example** uses a hypothetical limit and usage. It makes no claim about Render pricing.
 

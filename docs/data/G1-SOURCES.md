@@ -104,3 +104,16 @@ The owner approved these decisions against e11de5f and designated the owner as t
 | G1-D16 | The owner may review agent-authored records in chat and decide final publication separately. Preserve independent agent review and the [human decision procedure](../engineering/RELEASE-REVIEW.md). |
 
 The private working set now contains 20 candidates and 120 field checks. Earlier research sheets are archival. Verify canonical ownership before counting GitHub and Azure. No candidate has completed human review.
+
+## G1-D17 through G1-D20 · Owner decision on 2026-12-17
+
+The owner approved these decisions in project chat against 0500278. G1 remains open for rights, independent review, human plan decisions and separate approval of the release digest. No deployment or paid activity is authorized.
+
+| Decision | Approved behavior |
+|---|---|
+| G1-D17 | Accept all 20 [G1-B01 research dispositions](G1-B01.md), including their restrictions, bound to manifest SHA-256 `5e5322dd18be40718938853d42de926ae39f0936ccf1bbb524a989b56d8c86ee`. Preserve original digests. Recompute and review any changed record. |
+| G1-D18 | Add [Turso](https://turso.tech/pricing) as candidate 21. Use a held independent factual record pending rights and scope review. The [documentation license](https://github.com/tursodatabase/turso-docs/blob/fa4dfe27d86fc52fb11914bc4fb9eb180d3701a3/LICENSE) does not establish coverage of the pricing page. Check the [organization usage API description](https://github.com/tursodatabase/turso-docs/blob/fa4dfe27d86fc52fb11914bc4fb9eb180d3701a3/api-reference/openapi.json) separately. |
+| G1-D19 | Accept a single region marker of `unknown`, `automatic` or `not-applicable`. No marker may be combined with a location or match a geographic filter. Require reviewed regional evidence even for a marker. |
+| G1-D20 | Accept explicit `unknown` reset zones and `pending` aggregation. Return the reviewed limit with a warning and null balance for the affected rule. Do not infer UTC, reset dates, forecasts or available capacity. Explicit caller inputs remain reference arithmetic only. |
+
+The 31 scenario providers include ten reference-only entries. The 21 candidates span at most 20 groups, counting GitHub and Azure once. The discovery inventory remains at 50. Publication requires confirmed identities, valid evidence and a separate human decision. Existing source grants remain unchanged.

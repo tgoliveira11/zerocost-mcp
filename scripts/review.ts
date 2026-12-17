@@ -1,7 +1,13 @@
 /** Offline preflight. Read only the named local review packet. No promotion. */
 import { readFileSync } from "node:fs";
 import queue from "../data/source-queue.json" with { type: "json" };
-import { canonical, planDigest, requiredProviders } from "../src/catalog.ts";
+import {
+	calendarWindow,
+	canonical,
+	isRegionMarker,
+	planDigest,
+	requiredProviders,
+} from "../src/catalog.ts";
 import { prepareRelease, requiredFields } from "../src/release.ts";
 
 function read(name: string) {
@@ -40,16 +46,23 @@ function run() {
 		if (p.source.checkedAt > asOf || p.source.reviewDue <= asOf)
 			gaps.push("stale");
 		if (p.trial !== "no") gaps.push("recurrence");
-		if (p.regions.includes("unknown")) gaps.push("region");
+		const limitations: string[] = [];
+		if (isRegionMarker(p.regions[0]))
+			limitations.push(`region-${p.regions[0]}`);
+		if (p.rules.some((r) => r.aggregation === "pending"))
+			limitations.push("aggregation-pending");
+		if (p.rules.some((r) => r.resetZone === "unknown"))
+			limitations.push("reset-unknown");
 		if (p.rules.some((r) => !r.aggregation)) gaps.push("aggregation");
-		if (
-			p.rules.some(
-				(r) =>
-					["day", "month", "week", "year"].includes(r.window) && !r.resetZone,
-			)
-		)
+		if (p.rules.some((r) => calendarWindow(r.window) && !r.resetZone))
 			gaps.push("reset-zone");
-		return { id: p.id, digest: planDigest(p), fields: requiredFields(p), gaps };
+		return {
+			id: p.id,
+			digest: planDigest(p),
+			fields: requiredFields(p),
+			gaps,
+			limitations,
+		};
 	});
 	console.log(
 		JSON.stringify(

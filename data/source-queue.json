@@ -178,5 +178,11 @@
     "url": "https://clerk.com/pricing",
     "mode": "independent_factual_record",
     "status": "hold"
+  },
+  {
+    "name": "Turso",
+    "url": "https://turso.tech/pricing",
+    "mode": "independent_factual_record",
+    "status": "hold"
   }
 ]

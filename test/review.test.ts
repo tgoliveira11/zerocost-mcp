@@ -173,6 +173,7 @@ test("AT-CAT-05 research pointers retain blocked providers outside the plan sche
 			"PostHog",
 			"Resend",
 			"Sentry",
+			"Turso",
 			"Vercel",
 		],
 	);

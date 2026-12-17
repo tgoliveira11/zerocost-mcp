@@ -26,7 +26,7 @@ function readQueue() {
 	return rows;
 }
 
-import { acquisitionMode, slug, text } from "./catalog.ts";
+import { acquisitionMode, calendarWindow, slug, text } from "./catalog.ts";
 import type { DiscoveryCatalog } from "./release.ts";
 
 const amount = z
@@ -159,6 +159,13 @@ export function estimates(
 				r.window === s.window &&
 				r.scope === s.scope,
 		);
+		const formulaPending =
+			rule && (!rule.aggregation || rule.aggregation === "pending");
+		const resetUnknown =
+			rule &&
+			(rule.resetZone === "unknown" ||
+				(calendarWindow(rule.window) && !rule.resetZone));
+		const blocked = formulaPending || resetUnknown;
 		const limit = s?.limit ?? rule?.limit ?? null;
 		const basis =
 			s?.limit !== undefined
@@ -174,10 +181,17 @@ export function estimates(
 			mode: q.mode,
 			scenario: s ?? null,
 			limit,
-			remaining: s && limit !== null ? difference(limit, s.usage) : null,
+			remaining:
+				s && limit !== null && !blocked ? difference(limit, s.usage) : null,
 			basis,
 			validation_required: true,
 			notice:
+				(formulaPending
+					? "Aggregation pending. No capacity conclusion. "
+					: "") +
+				(resetUnknown
+					? "Reset time unknown. No period balance or forecast. "
+					: "") +
 				(basis === "REFERENCE_ONLY"
 					? "Reference only. Validate the supplied limit, scope and usage with the provider."
 					: basis === "UNKNOWN"

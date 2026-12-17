@@ -152,6 +152,9 @@ test("AT-QA-01 incomplete, disputed or misbound evidence stops release", () => {
 		},
 		(d) => {
 			d.plans[0].regions = ["unknown"];
+			d.reviews[0].fields = d.reviews[0].fields.filter(
+				(f) => f.field !== "regions",
+			);
 			d.reviews[0].decision.digest = planDigest(d.plans[0]);
 		},
 		(d) => {
@@ -392,5 +395,81 @@ test("G1-D09 matching rules cannot bypass source holds", () => {
 			provider === "Cloudflare" ? "REVIEWED_LIMIT" : "UNKNOWN",
 		);
 		assert.equal(row?.remaining, provider === "Cloudflare" ? "122" : null);
+	}
+});
+
+test("G1-D19 region markers remain discoverable without a geographic match", () => {
+	for (const marker of ["unknown", "automatic", "not-applicable"]) {
+		const d = fixtures();
+		d.plans[0].regions = [marker];
+		d.reviews[0].decision.digest = planDigest(d.plans[0]);
+		const { payload, digest } = prepareRelease(d, today);
+		const catalog = verifyRelease(payload, digest, today);
+		for (const region of [marker, "us-east-1", undefined]) {
+			const { result } = callTool(catalog, "find_free_services", {
+				region,
+				limit: 50,
+			});
+			assert.ok("plans" in result);
+			assert.equal(
+				result.plans.some((p) => p.id === "mock-0"),
+				region === undefined,
+			);
+		}
+		d.plans[0].regions.push("us-east-1");
+		assert.throws(() => planDigest(d.plans[0]));
+	}
+});
+test("G1-D20 explicit uncertainty preserves the reviewed limit and blocks balances", () => {
+	for (const [aggregation, resetZone, window = "day"] of [
+		["sum", "unknown", "hour"],
+		["pending", "UTC"],
+		["sum", "unknown"],
+		["pending", "unknown"],
+	]) {
+		const d = fixtures();
+		const p = d.plans[0],
+			r = p.rules[0];
+		Object.assign(r, { aggregation, resetZone, window });
+		d.reviews[0].decision.digest = planDigest(p);
+		const { payload, digest } = prepareRelease(d, today);
+		const catalog = verifyRelease(payload, digest, today);
+		const provider = "Cloudflare";
+		assert.equal(catalog.synthetic, false);
+		const plan = catalog.plans.find((x) => x.id === p.id);
+		assert.ok(plan);
+		const { result } = callTool(
+			{ ...catalog, plans: [{ ...plan, provider }] },
+			"estimate_quota",
+			{
+				scenarios: [
+					{
+						provider,
+						metric: r.metric,
+						scope: r.scope,
+						window: r.window,
+						unit: r.unit,
+						usage: "1",
+						plan_id: p.id,
+						rule_id: r.id,
+					},
+				],
+			},
+		);
+		assert.ok("providers" in result);
+		const row = result.providers.find((x) => x.provider === provider);
+		assert.equal(row?.basis, "REVIEWED_LIMIT");
+		assert.equal(row?.limit, r.limit);
+		assert.equal(row?.remaining, null);
+		if (aggregation === "pending")
+			assert.match(row?.notice ?? "", /Aggregation pending/);
+		if (resetZone === "unknown")
+			assert.match(row?.notice ?? "", /Reset time unknown/);
+	}
+	for (const field of ["aggregation", "resetZone"] as const) {
+		const d = fixtures();
+		Reflect.deleteProperty(d.plans[0].rules[0], field);
+		d.reviews[0].decision.digest = planDigest(d.plans[0]);
+		assert.throws(() => prepareRelease(d, today), /MISSING_RULE_SEMANTICS/);
 	}
 });

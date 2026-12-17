@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isRegionMarker } from "./catalog.ts";
 import { estimates, estimatesInput } from "./estimates.ts";
 import type { DiscoveryCatalog as Catalog } from "./release.ts";
 
@@ -56,7 +57,9 @@ function page(catalog: Catalog, query: z.infer<typeof list>) {
 		.filter(
 			(plan) =>
 				capabilities.every((c) => plan.capabilities.includes(c)) &&
-				(query.region === undefined || plan.regions.includes(query.region)) &&
+				(query.region === undefined ||
+					(!isRegionMarker(query.region) &&
+						plan.regions.includes(query.region))) &&
 				properties.every(
 					(k) =>
 						query[k] === undefined || plan[k] === (query[k] ? "yes" : "no"),

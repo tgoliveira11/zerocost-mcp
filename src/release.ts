@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { z } from "zod";
 
 import {
+	calendarWindow,
 	canonical,
 	Decision,
 	loadCatalog,
@@ -141,12 +142,9 @@ export function prepareRelease(input: unknown, asOf: string) {
 			throw new Error("POLICY_MISMATCH");
 		link.parse(d.decisionUrl);
 		link.parse(d.rightsEvidence);
-		if (p.regions.includes("unknown")) throw new Error("UNKNOWN_REGION");
 		if (
 			p.rules.some(
-				(r) =>
-					!r.aggregation ||
-					(["day", "month", "week", "year"].includes(r.window) && !r.resetZone),
+				(r) => !r.aggregation || (calendarWindow(r.window) && !r.resetZone),
 			)
 		)
 			throw new Error("MISSING_RULE_SEMANTICS");

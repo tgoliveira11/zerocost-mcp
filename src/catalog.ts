@@ -39,6 +39,12 @@ export const Source = z
 				: !u.hostname.endsWith(".invalid"))
 		);
 	}, "Invalid provenance");
+export function isRegionMarker(value: string) {
+	return ["unknown", "automatic", "not-applicable"].includes(value);
+}
+export function calendarWindow(window: string) {
+	return ["day", "week", "month", "year"].includes(window);
+}
 const Rule = z
 	.strictObject({
 		id: slug,
@@ -103,6 +109,7 @@ const Rule = z
 			.string()
 			.max(80)
 			.refine((zone) => {
+				if (zone === "unknown") return true;
 				try {
 					new Intl.DateTimeFormat("en", { timeZone: zone });
 					return zone.length > 0;
@@ -111,7 +118,9 @@ const Rule = z
 				}
 			})
 			.optional(),
-		aggregation: z.enum(["sum", "peak", "current", "per-event"]).optional(),
+		aggregation: z
+			.enum(["sum", "peak", "current", "per-event", "pending"])
+			.optional(),
 		effectiveFrom: date.optional(),
 		effectiveTo: date.optional(),
 	})
@@ -125,7 +134,10 @@ export const PlanSchema = z.strictObject({
 	provider: text,
 	name: text,
 	capabilities: tags,
-	regions: tags,
+	regions: tags.refine(
+		(values) => values.length === 1 || !values.some(isRegionMarker),
+		"Region markers must stand alone",
+	),
 	commercial: flag,
 	card: flag,
 	overage: flag,

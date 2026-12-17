@@ -1,6 +1,6 @@
 # G1-D14 discovery candidates
 
-Two research passes identified these additional first-party pointers. Together with the existing 30, they reach the approved discovery ceiling. All remain outside the calculator and release registry pending investigation. Check rights, recurrence, eligibility, organization aliases and terms before proposing any route.
+Two research passes identified these additional first-party pointers. Together with the existing 30, they reach the approved discovery ceiling. Turso moved to the held research queue under G1-D18. The other 19 remain outside the calculator and release registry pending investigation. Check rights, recurrence, eligibility, organization aliases and terms before proposing any route.
 
 | Candidate | First check |
 |---|---|
