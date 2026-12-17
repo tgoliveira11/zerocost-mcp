@@ -7,6 +7,7 @@ const context = new AsyncLocalStorage<{
 	emit: Emit;
 	sha: string;
 	used: boolean;
+	bundled?: boolean;
 }>();
 // The project operator must opt in explicitly. Old pilot keys cannot enable this path.
 function allowed(sha: string) {
@@ -26,6 +27,11 @@ export function withMetrics<T>(emit: Emit, run: () => T): T {
 	const sha = process.env.VERCEL_GIT_COMMIT_SHA;
 	if (!sha || !allowed(sha)) return run();
 	return context.run({ emit, sha, used: false }, run);
+}
+// Once a bundle was requested its outcome is final, even on timeout.
+export function settleBundle(granted: boolean) {
+	const state = context.getStore();
+	if (state) state.bundled = granted;
 }
 export function canCountCall() {
 	return context.getStore()?.used === false;
@@ -63,6 +69,11 @@ export function withReservedMetrics<T>(
 	const sha = process.env.VERCEL_GIT_COMMIT_SHA;
 	if (!sha || !allowed(sha)) return run();
 	return withMetrics((name, value, tags) => {
+		const bundled = context.getStore()?.bundled;
+		if (bundled !== undefined) {
+			if (bundled && allowed(sha)) emit(name, value, tags);
+			return;
+		}
 		const task = reserve("export")
 			.then((granted) => {
 				if (granted && allowed(sha)) emit(name, value, tags);

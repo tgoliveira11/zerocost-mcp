@@ -11,9 +11,17 @@ import {
 	peerKey,
 	rpcOperation,
 } from "./admission.ts";
+import { toolBudget } from "./budgets.ts";
 import { concurrency } from "./concurrency.ts";
 import { callTool, DiscoveryError } from "./discovery.ts";
-import { fleetConfigured, reserve, serviceKind } from "./fleet.ts";
+import {
+	fleetConfigured,
+	operationsMode,
+	reserve,
+	reserveOperation,
+	serviceKind,
+} from "./fleet.ts";
+import { canCountCall, settleBundle } from "./hosted-metrics.ts";
 import { serverFor } from "./mcp.ts";
 import { loadActiveCatalog, publicCatalog } from "./release.ts";
 import type { resourcePolicy } from "./resources.ts";
@@ -101,6 +109,22 @@ async function receive(req: IncomingMessage) {
 		throw new SyntaxError();
 	}
 }
+async function operationGate(res: ServerResponse, name: string) {
+	const bundle = !!toolBudget(name) && canCountCall();
+	const result = await reserveOperation(name, bundle);
+	// A denied service grant has no export debit. Never retry an ambiguous debit.
+	if ((bundle && result.status === 204) || result.status === 503)
+		settleBundle(result.exportGranted);
+	if (result.status === 204) return true;
+	if (result.status === 429) {
+		res.setHeader(
+			"Retry-After",
+			Math.ceil((86400000 - (Date.now() % 86400000)) / 1000),
+		);
+		fail(res, 429, "RATE_LIMITED");
+	} else fail(res, 503, "RESOURCE_LIMIT_USE_OFFLINE_CLI");
+	return false;
+}
 async function handle(
 	req: IncomingMessage,
 	res: ServerResponse,
@@ -181,6 +205,8 @@ async function handle(
 	)
 		return fail(res, 400, "INVALID_INPUT");
 	if (health) {
+		if (remote && operationsMode() && !(await operationGate(res, "health")))
+			return;
 		if (path === "/readyz") load();
 		return send(res, 200, { ok: true });
 	}
@@ -193,16 +219,42 @@ async function handle(
 	)
 		return fail(res, 415, "UNSUPPORTED_MEDIA_TYPE");
 	const body = isPost ? await receive(req) : "";
-	const operation = rpc ? rpcOperation(body) : (tool ?? "get_catalog_status");
+	const name =
+		lookup ??
+		tool ??
+		(plan
+			? plan[2]
+				? "get_plan_changes"
+				: "get_plan"
+			: path === "/v1/plans"
+				? "find_free_services"
+				: "get_catalog_status");
+	const operation = rpc ? rpcOperation(body) : name;
 	if (
 		(guard && !guard.allows(operation)) ||
-		(remote && fleetConfigured() && !(await reserve(serviceKind(operation))))
+		(remote &&
+			fleetConfigured() &&
+			!operationsMode() &&
+			!(await reserve(serviceKind(operation))))
 	)
 		return fail(res, 503, "RESOURCE_LIMIT_USE_OFFLINE_CLI");
 	const retry = charge(operation);
 	if (retry) {
 		res.setHeader("Retry-After", retry);
 		return fail(res, 429, "RATE_LIMITED");
+	}
+	if (remote && operationsMode()) {
+		let key = operation;
+		if (rpc) {
+			const message = JSON.parse(body);
+			if (message?.method !== "tools/call") key = "control";
+			else if (
+				typeof message.params?.name !== "string" ||
+				!toolBudget(operation)
+			)
+				return fail(res, 400, "INVALID_INPUT");
+		}
+		if (!(await operationGate(res, key))) return;
 	}
 	if (rpc) {
 		const webHeaders = new Headers();
@@ -231,16 +283,6 @@ async function handle(
 		res.end(bytes);
 		return;
 	}
-	const name =
-		lookup ??
-		tool ??
-		(plan
-			? plan[2]
-				? "get_plan_changes"
-				: "get_plan"
-			: path === "/v1/plans"
-				? "find_free_services"
-				: "get_catalog_status");
 	const args = tool ? JSON.parse(body) : query(url.searchParams);
 	if (provider) args.provider_id = provider[1];
 	if (plan) args[plan[2] ? "planId" : "plan_id"] = plan[1];

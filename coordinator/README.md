@@ -2,7 +2,9 @@
 
 This is a separate Worker for one ZeroCost project. The [configuration](wrangler.toml) binds one [SQLite Durable Object class](https://developers.cloudflare.com/durable-objects/reference/durable-objects-migrations/). No route, [workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/), [version URL](https://developers.cloudflare.com/workers/configuration/previews/), schedule, log sink or deployment automation is enabled here. Do not provision or expose this Worker as part of the application release.
 
-## Trust boundary
+For the separate [operation mode](../docs/engineering/OPERATIONS.md), follow its deployment and credential procedure. The following three-key contract covers financial mode only. Both modes reject cross-role key reuse.
+
+## Financial trust boundary
 
 The [Worker](worker.mjs) authenticates before contacting the [fixed named object](https://developers.cloudflare.com/durable-objects/api/namespace/). Keep this namespace private. No other Worker may bind directly to it because the internal RPC trusts the authenticated dispatcher. Use three separately generated random 32-byte values encoded as 64 lowercase hex characters, managed as Worker secrets. Missing, malformed or colliding keys disable all commands. Use a single Bearer authorization header. Comparison uses [Workers timingSafeEqual](https://developers.cloudflare.com/workers/runtime-apis/web-crypto/).
 

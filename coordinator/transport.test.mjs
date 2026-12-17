@@ -52,6 +52,9 @@ test("fail closed before RPC on malformed commands, key collision or wrong role"
 	const exec = () => ++calls;
 	for (const [path, key, options] of [
 		["/init", token],
+		["/init", owner, { config: { ...env, OPS_TOKEN: owner } }],
+		["/ingest", reader, { config: { ...env, OPS_TOKEN: reader }, body: "{}" }],
+		["/reserve/read", token, { config: { ...env, OPS_OWNER: token } }],
 		["/rotate", token],
 		["/rotate", reader],
 		["/status", reader],
