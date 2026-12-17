@@ -1,5 +1,7 @@
 # Consolidated backlog — approved scope
 
+Read each historical acceptance criterion with its [delivery scope](TRACEABILITY.csv) and the [ZC-132 reconciliation](ZC-132.md). DEMO_TESTED records the separate demonstration. No status here grants publication authority.
+
 G0 approved scope. PROPOSED means work has not started. LOCAL_TESTED records local evidence only. BLOCKED marks missing acceptance evidence. ACCEPTED requires gate review. See the [G1 report](../docs/engineering/G1.md) for execution evidence. Each requirement has one named acceptance test ID; implementation may expand to multiple test cases without losing traceability. Dependencies are requirement IDs or G0. No dates or estimates committed. Security/quality/data/zero-cost gates apply to every release. Roles are defined in `agents/`.
 
 ## v0.1

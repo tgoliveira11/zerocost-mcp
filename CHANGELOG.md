@@ -2,13 +2,28 @@
 
 ## Unreleased
 
+- ci: ZC-62 Restrict production delivery to verified owner-published GitHub Releases, including release candidates.
+- docs: ZC-145 DISC-014 Prepare 39 unsent technical clarification packets and an evidence intake register.
+- docs: ZC-143 DISC-012 Record active-series sampling gaps and bounded offline statistical comparisons.
+- docs: ZC-141 DISC-010 investigate exact storage integration and prorated shared allowances.
+- docs: ZC-140 DISC-009 Record twelve temporal evidence gaps and exercise independent daily and monthly limits.
+- docs: ZC-144 DISC-013 Audit eleven commercially uncertain indexed offers and replay trial and metric boundaries.
+- feat: ZC-142 DISC-011 Validate aggregate population unions with explicit qualification and scope.
+- feat: ZC-139 DISC-008 evaluate bounded fixed, calendar and rolling consumption distributions.
+- feat: ZC-137 DISC-006 Track explicit calendar cutoffs and allocate synthetic monthly increments with local daylight-saving boundaries.
+- feat: ZC-147 DISC-016 Report dated coverage, historical rule changes and collector health.
+- feat: ZC-146 DISC-015 Replay semantic quota changes and flag unsupported promotions.
+- feat: ZC-138 DISC-007 calculate conditional monthly billing periods with caller-supplied account timing.
+- fix: ZC-135 DISC-004 Quarantine conflicting quota evidence and preserve reference arithmetic.
+- feat: ZC-133 DISC-002 Surface bounded source suggestions from existing monitor observations.
+- docs: ZC-136 DISC-005 audit temporal eligibility and document an ambiguous cycle forecast.
+- feat: ZC-134 DISC-003 Correlate bounded field citations and withhold projections with insufficient evidence.
+- docs: Reconcile delivery scope and open release gates across all 53 requirements (ZC-132, DISC-001).
 - feat: Track quota aggregation, reset calendars, timezones and independent evidence expiry. Propose term changes through the daily monitor.
 - feat: Calculate conditional balances from matching current-period dashboard readings in the calculator, REST and MCP.
 - fix: Correct Auth0, Codemagic and Mailazy allowances, Google recipient counting and CloudAMQP scope. Decode bounded compressed pricing responses.
-
 - feat: Serve all merged reference plans and quota rules in the browser, REST and MCP with visible uncertainty and licensing notices.
 - feat: Compare previous and current public catalogs and replay workloads across them. Keep private overrides isolated.
-
 - ci: Deploy the synthetic demo from main through Vercel Git integration.
 - feat: Prepare and publish GitHub Releases on explicit owner dispatch with a reviewed changelog and version.
 - feat: Mention the owner when the catalog monitor opens a proposal.

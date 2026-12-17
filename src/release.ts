@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
-
 import {
 	calendarWindow,
 	canonical,
@@ -14,6 +13,7 @@ import {
 	text,
 	versionSchema,
 } from "./catalog.ts";
+import { compatible } from "./field-evidence.ts";
 
 const link = z
 	.url({ protocol: /^https$/ })
@@ -65,14 +65,17 @@ function readPolicy(file: string) {
 		readFileSync(new URL(`../data/${file}.json`, import.meta.url), "utf8"),
 	);
 }
-const published = PlanSchema.extend({
-	source: z.strictObject({
-		...Source.shape,
-		rights: z.literal("approved"),
-		reviewer: slug,
-	}),
-	review: entry,
-});
+const published = z
+	.strictObject({
+		...PlanSchema.shape,
+		source: z.strictObject({
+			...Source.shape,
+			rights: z.literal("approved"),
+			reviewer: slug,
+		}),
+		review: entry,
+	})
+	.refine(compatible);
 export const outputPlan = z.union([PlanSchema, published]);
 type ReferenceCatalog = {
 	synthetic: false;
@@ -159,6 +162,16 @@ export function prepareRelease(input: unknown, asOf: string) {
 		review.fields.sort((a, b) => byName(a.field, b.field));
 		const expected = requiredFields(p);
 		if (
+			p.rules.some((r) =>
+				r.fieldEvidence?.citations.some(
+					(c) =>
+						!approved.urls.includes(c.url) ||
+						c.observed > d.reviewedAt ||
+						!review.fields.some(
+							(f) => f.url === c.url && f.field === `rule.${r.id}`,
+						),
+				),
+			) ||
 			review.fields.length !== expected.length ||
 			review.fields.some(
 				(item, i) =>

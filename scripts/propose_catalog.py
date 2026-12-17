@@ -80,6 +80,7 @@ def summary(original, candidate):
     added = len(new) - len(old)
     refreshed = 0
     terms = 0
+    conflicts = 0
     for key, plan in sorted(new.items()):
         if key not in old:
             changes.append(["new", plan])
@@ -97,11 +98,17 @@ def summary(original, candidate):
             previous["source"].pop(k, None)
             plan["source"].pop(k, None)
         for left, right in zip(previous["rules"], plan["rules"], strict=True):
+            before, after = left.pop("disputes", []), right.pop("disputes", [])
+            if before != after:
+                check(len(after) <= 32 and all(d in after for d in before))
+                changes.append(["disputed", key, right["id"], after])
+                providers.add(plan["provider"])
+                conflicts += 1
             prior_terms = left.pop("termEvidence", None)
             next_terms = right.pop("termEvidence", None)
             if next_terms:
                 fields = next_terms["fields"]
-                check(set(fields) <= {"aggregation", "resetZone", "resetBasis", "limit"}
+                check(set(fields) <= {"aggregation", "resetZone", "resetBasis", "resetAt", "limit"}
                       and fields and all(k in right for k in fields)
                       and set((prior_terms or {}).get("fields", [])) <= set(fields)
                       and next_terms["urls"] and all(url.startswith("https://") for url in next_terms["urls"]))
@@ -137,8 +144,8 @@ def summary(original, candidate):
     if len(names) > 45000:
         names = ", ".join(f"`{name}`" for name in sorted(providers)[:100]) + " (first 100, see full diff)"
     body = (f"{MARK}{digest} -->\n"
-            f"Proposed changes for {len(providers)} providers · {len(changes)-added-refreshed-terms} changed limits, {terms} quota evidence updates, "
-            f"{refreshed} due refreshes and {added} new plans.\n\n{names}\n\n"
+            f"Proposed changes for {len(providers)} providers · {len(changes)-added-refreshed-terms-conflicts} changed limits, {terms} quota evidence updates, "
+            f"{conflicts} disputed rules, {refreshed} due refreshes and {added} new plans.\n\n{names}\n\n"
             "@tgoliveira11 please review this catalog proposal. Check first-party evidence, units, scopes, reset periods, eligibility, billing risks "
             "and redistribution rights. Run required checks on this head before owner review. "
             "These are unverified references. No deployment or approval is included.")

@@ -167,3 +167,27 @@ curl -fsS https://zerocost-mcp.vercel.app/v1/quota -H 'Content-Type: application
 ```
 
 With these illustrative inputs the difference is 630 hours. A matching current reading returns balance_source=provider_meter_input. This is a caller-reported reading. No login or automatic usage sync occurs. A stale date, mismatched allowance or unmatched meter is rejected. Expired catalog evidence keeps remaining null. The missing list describes limitations of a projection even when the dashboard supplies a total. Never use an event count as a substitute for distinct users, byte-hours, pooled traffic or a percentile.
+
+## Account-specific billing cycles
+
+[ZC-138](https://tgoliveira11.atlassian.net/browse/ZC-138) · DISC-007 · ZC-21 / VAL-01 and ZC-55 / REL-01. Builds on ZC-134 provenance and the ZC-136 reset counterexample. [Offline tests](../test/billing-cycle.test.ts) exercise the input contract.
+
+Use the browser projection mode on a monthly account cycle. Enter the anniversary date, IANA zone and local reset time together. Check the returned UTC start and exclusive end before relying on the comparison. Use complete pooled usage for just that period. The dashboard mode remains separate. For private timing use local CLI only. No account ID, token or saved profile is required. Cycle inputs appear in the report.
+
+For MCP `estimate_quota`, REST `POST /v1/quota` or CLI `quota --input cycle.json`, use this example with the reference catalog and synthetic customer assumptions.
+
+```json
+{"page_size":1,"scenarios":[{"provider":"Netlify","plan_id":"netlify-free","rule_id":"netlify-free-usage-credits","metric":"usage-credits","unit":"credits","window":"month","scope":"account","usage":"14","cycle":{"anchor":"2024-01-10","zone":"UTC","reset":"00:00","duration":"month"}}]}
+```
+
+For MCP `estimate_free_capacity`, REST `POST /v1/capacity` or CLI `capacity --input workload.json`, bind each cycle to one plan, rule and pool. Up to twenty unique bindings are accepted.
+
+```json
+{"cycles":[{"planId":"netlify-free","ruleId":"netlify-free-usage-credits","pool":"shared","cycle":{"anchor":"2024-01-10","zone":"UTC","reset":"00:00","duration":"month"}}],"users":"1","roles":[{"id":"site","planId":"netlify-free","capabilities":["web-hosting"],"usage":[{"metric":"usage-credits","unit":"credits","pool":"shared","window":"month","base":"0","perUser":"1","existing":"13"}]}]}
+```
+
+The period is derived from the anniversary at the current instant for quota and for the entire UTC-day horizon for workloads. The chosen input is an anniversary from 1900 onward. Explicit override periods and short-month adjustments remain open design questions. Missing dates such as February 31 or a workload crossing reset yield uncertainty. Invalid zones, skipped or repeated reset times, conflicting provider zones and future anchors are rejected. Runtime uses Node 26 Temporal and its zone data.
+
+Only monthly summed billing-cycle rules qualify. Cockroach Labs, FairValid, Fastly, Netlify and Resend have matching reference shapes in the baseline. No provider-specific timing was collected. A conditional result identifies period.source as caller. Missing cycle details now suppress billing-cycle projections even with a known zone. Arithmetic remains available. Dashboard totals do not require the anchor. Other rules retain their behavior. Stale evidence and field citation gaps still block projections. A valid period cannot establish plan eligibility or zero cost.
+
+No migration or new dependency is required. Roll back code, generated contracts, browser and CSP together and omit cycle inputs on older clients. Hosting overhead and real-user testing remain unverified. Publication requires separate review.

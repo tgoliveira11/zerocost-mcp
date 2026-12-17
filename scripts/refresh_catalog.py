@@ -1,5 +1,7 @@
 """Refresh factual reference plans. Never write provider HTML or activate a proposal."""
 import argparse
+from decimal import Decimal
+from semantic_gate import impact
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 import datetime as dt
@@ -8,7 +10,11 @@ import os
 from pathlib import Path
 import re
 import sys
+import subprocess
+import time
 
+from evidence_conflicts import classify, bound
+from source_candidates import candidates
 from discover_providers import discover
 from extract_facts import extract
 from public_source import read_page
@@ -21,7 +27,7 @@ def observe(plan):
     return extract(plan, read_page(plan["source"]["url"]))
 
 
-def refresh(original, today, scan=observe, search=discover, terms=None):
+def refresh(original, today, scan=observe, search=discover, terms=None, evidence=None, known_candidates=frozenset()):
     result = deepcopy(original)
     plans = result["plans"]
     primary = [p for p in plans if not p["id"].startswith("index-")]
@@ -35,8 +41,16 @@ def refresh(original, today, scan=observe, search=discover, terms=None):
         failures.append("discovery")
 
     counts.update(term_observations=0, term_updates=0, term_fetch_failures=[])
+    claims = {p["id"]: [] for p in plans}
+    counts["disputed"] = []
+    counts["dispute_updates"] = 0
+    counts["source_candidates"] = []
     def observations(plan):
         pages = {}
+        values = collect(plan, pages)
+        return values, candidates(plan, pages, today, known_candidates)
+
+    def collect(plan, pages):
         failed = set()
         def fetch(url):
             if url not in pages:
@@ -49,7 +63,7 @@ def refresh(original, today, scan=observe, search=discover, terms=None):
         facts, urls = {}, []
         try:
             if terms:
-                facts, urls = terms(plan, fetch) if terms is observe_terms else terms(plan)
+                facts, urls = terms(plan, fetch, claims[plan["id"]]) if terms is observe_terms else terms(plan)
                 for r in plan["rules"]:
                     if r["id"] in facts:
                         validate(facts[r["id"]], r)
@@ -79,7 +93,28 @@ def refresh(original, today, scan=observe, search=discover, terms=None):
             return {}
 
     with ThreadPoolExecutor(max_workers=5) as pool:
-        for plan, (values, facts, urls, direct) in zip(plans, pool.map(observations, plans)):
+        for plan, ((values, facts, urls, direct), links) in zip(plans, pool.map(observations, plans)):
+            counts["source_candidates"].extend(links[:max(0, 128 - len(counts["source_candidates"]))])
+            rows = claims[plan["id"]]
+            if evidence:
+                rows.extend(evidence(plan))
+            for rule in plan["rules"]:
+                key = rule["id"]
+                incoming = [row for row in rows if row["rule"] == key]
+                if key in facts and len(urls) == 1:
+                    incoming.extend(bound(plan, rule, {k: v for k, v in facts[key].items() if k != "resetAt"}, urls[0]))
+                if values and key in values and not direct and not plan["id"].startswith("index-") and rule.get("fieldEvidence"):
+                    incoming.extend(bound(plan, rule, {"limit": values[key]}, plan["source"]["url"]))
+                disputes = classify(plan, rule, incoming, today.isoformat())
+                if disputes:
+                    if rule.get("disputes") != disputes:
+                        counts["dispute_updates"] += 1
+                    rule["disputes"] = disputes
+                    counts["disputed"].append(key)
+            counts["checked"] += 1
+            if any(r.get("disputes") for r in plan["rules"]):
+                # Quarantine shared review dates until owner resolution.
+                continue
             updates = 0
             old_limits = {r["id"]: r["limit"] for r in plan["rules"]}
             if terms:
@@ -87,7 +122,6 @@ def refresh(original, today, scan=observe, search=discover, terms=None):
                 counts["term_observations"] += len(facts)
                 counts["term_updates"] += updates
                 failures.extend("terms-" + key for key in missing)
-            counts["checked"] += 1
             # The date belongs to the full card. Never renew partial evidence.
             if not values or set(values) != {r["id"] for r in plan["rules"]}:
                 failures.append(plan["id"])
@@ -98,7 +132,7 @@ def refresh(original, today, scan=observe, search=discover, terms=None):
                 continue
             counts["observed_rules"] += len(values)
             source = plan["source"]
-            changed = [r for r in plan["rules"] if values[r["id"]] != old_limits[r["id"]]]
+            changed = [r for r in plan["rules"] if Decimal(values[r["id"]]) != Decimal(old_limits[r["id"]])]
             due = dt.date.fromisoformat(source["reviewDue"]) <= today + dt.timedelta(days=1)
             if not changed and not due and not (direct and updates):
                 continue
@@ -121,7 +155,8 @@ def refresh(original, today, scan=observe, search=discover, terms=None):
             names.add(entry["provider"].casefold())
             counts["added"] += 1
     counts["unresolved"] = [r["id"] for p in plans for r in p["rules"]
-        if r.get("aggregation") in (None, "pending") or r.get("resetZone") == "unknown"
+        if any((not d["from"] or d["from"] <= str(today)) and (not d["until"] or d["until"] > str(today)) for d in r.get("disputes", []))
+        or r.get("aggregation") in (None, "pending") or r.get("resetZone") == "unknown"
         or (r["window"] in ("day","week","month","year") and not r.get("resetZone"))
         or r.get("termEvidence", {}).get("reviewDue", "9999") <= today.isoformat()
         or p["source"]["reviewDue"] <= today.isoformat()]
@@ -131,6 +166,7 @@ def refresh(original, today, scan=observe, search=discover, terms=None):
         if (today.year, today.month) > (year, month):
             year, month, revision = today.year, today.month, 0
         result["version"] = f"{year}.{month}.{revision+1}"
+    counts['semantic_gate'] = impact(original, result, today)
     return result, counts, failures
 
 
@@ -139,13 +175,24 @@ def main():
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     original = json.loads(TARGET.read_text())
-    data, counts, failures = refresh(original, dt.datetime.now(dt.timezone.utc).date(), terms=observe_terms)
+    today = dt.datetime.now(dt.timezone.utc).date()
+    started = time.monotonic()
+    data, counts, failures = refresh(original, today, terms=observe_terms)
+    health = dict(durationMs=int((time.monotonic()-started)*1000),
+                  failed=not any(counts.get(k) for k in ("observed_rules", "added", "term_updates", "dispute_updates")),
+                  failures=len(failures), termFailures=len(counts["term_fetch_failures"]),
+                  discovered=counts["added"])
+    counts["unresolved_definition"] = "Legacy aggregation, reset and freshness checks plus active disputes. See currentUnresolved for account-aware coverage."
     report = json.dumps({**counts, "retry_next_run": failures}, sort_keys=True)
     print(report)
     if os.getenv("GITHUB_STEP_SUMMARY"):
+        coverage = subprocess.run(
+            ["node", str(TARGET.parents[1]/"scripts/coverage.ts"), today.isoformat(), "monitor"],
+            input=json.dumps(health), capture_output=True, text=True, check=True, timeout=15)
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+            summary.write(coverage.stdout + "\n")
             summary.write("### Catalog observations\n\n```json\n" + report + "\n```\n")
-    if not counts["observed_rules"] and not counts["added"] and not counts["term_updates"]:
+    if not counts["observed_rules"] and not counts["added"] and not counts["term_updates"] and not counts["dispute_updates"]:
         sys.exit("No usable observations")
     if args.write and data != original:
         TARGET.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")

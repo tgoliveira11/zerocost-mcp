@@ -114,9 +114,11 @@ export function diffPlans(before: Plan[], after: Plan[]): Change[] {
 				"unit",
 				"window",
 				"metric",
+				"population",
 				"aggregation",
 				"resetZone",
 				"resetBasis",
+				"resetAt",
 				"condition",
 				"effectiveFrom",
 				"effectiveTo",
@@ -128,9 +130,11 @@ export function diffPlans(before: Plan[], after: Plan[]): Change[] {
 					"window",
 					"metric",
 					"scope",
+					"population",
 					"aggregation",
 					"resetZone",
 					"resetBasis",
+					"resetAt",
 				].includes(f),
 			);
 			if (delta || attrs.length)

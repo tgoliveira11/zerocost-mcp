@@ -1,6 +1,12 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
+import {
+	compatible,
+	disputes,
+	fieldEvidence,
+	unsupported,
+} from "./field-evidence.ts";
 
 export const slug = z
 	.string()
@@ -45,6 +51,10 @@ export function isRegionMarker(value: string) {
 export function calendarWindow(window: string) {
 	return ["day", "week", "month", "year"].includes(window);
 }
+export const populationPolicy = z.strictObject({
+	kind: z.enum(["monthly-active", "registered", "retained", "qualified"]),
+	boundary: z.enum(["tenant", "application", "account", "organization"]),
+});
 const Rule = z
 	.strictObject({
 		id: slug,
@@ -108,6 +118,9 @@ const Rule = z
 		resetBasis: z
 			.enum(["calendar-day", "calendar-month", "billing-cycle"])
 			.optional(),
+		resetAt: z.literal("first-day-midnight").optional(),
+		fieldEvidence: fieldEvidence.optional(),
+		disputes: disputes.optional(),
 		termEvidence: z
 			.strictObject({
 				urls: z
@@ -115,9 +128,17 @@ const Rule = z
 					.min(1)
 					.max(8),
 				fields: z
-					.array(z.enum(["aggregation", "resetZone", "resetBasis", "limit"]))
+					.array(
+						z.enum([
+							"aggregation",
+							"resetZone",
+							"resetBasis",
+							"resetAt",
+							"limit",
+						]),
+					)
 					.min(1)
-					.max(4),
+					.max(5),
 				checkedAt: date,
 				reviewDue: date,
 			})
@@ -136,6 +157,7 @@ const Rule = z
 				}
 			})
 			.optional(),
+		population: populationPolicy.optional(),
 		aggregation: z
 			.enum(["sum", "peak", "current", "per-event", "pending"])
 			.optional(),
@@ -144,10 +166,29 @@ const Rule = z
 	})
 	.refine(
 		(r) =>
-			!r.effectiveTo || (!!r.effectiveFrom && r.effectiveFrom < r.effectiveTo),
+			r.resetAt
+				? r.window === "month" &&
+					r.resetBasis === "calendar-month" &&
+					!!r.resetZone &&
+					r.resetZone !== "unknown" &&
+					r.termEvidence?.fields.includes("resetAt") &&
+					r.termEvidence.fields.includes("resetZone") &&
+					r.termEvidence.fields.includes("resetBasis")
+				: !r.termEvidence?.fields.includes("resetAt"),
+		"Incomplete monthly reset evidence",
+	)
+	.refine(
+		(r) =>
+			(!r.effectiveTo ||
+				(!!r.effectiveFrom && r.effectiveFrom < r.effectiveTo)) &&
+			(!r.population ||
+				(r.unit === "count" &&
+					r.aggregation === "current" &&
+					r.scope === r.population.boundary &&
+					(r.population.kind !== "monthly-active" || r.window === "month"))),
 		"Invalid effective interval",
 	);
-export const PlanSchema = z.strictObject({
+const PlanBase = z.strictObject({
 	id: slug,
 	provider: text,
 	name: text,
@@ -185,7 +226,11 @@ export const PlanSchema = z.strictObject({
 			);
 		}, "Conflicting rule definitions"),
 });
-export type Plan = z.infer<typeof PlanSchema>;
+export const PlanSchema = PlanBase.refine(
+	compatible,
+	"Incompatible field evidence",
+);
+export type Plan = z.infer<typeof PlanBase>;
 const Plans = z
 	.array(PlanSchema)
 	.min(1)
@@ -220,7 +265,14 @@ export function canonical(input: unknown) {
 			...p,
 			regions: p.regions.sort(),
 			capabilities: p.capabilities.sort(),
-			rules: p.rules.sort(compare),
+			rules: p.rules.sort(compare).map((r) => {
+				r.fieldEvidence?.citations.sort((a, b) => {
+					const x = JSON.stringify(a),
+						y = JSON.stringify(b);
+					return x < y ? -1 : x > y ? 1 : 0;
+				});
+				return r;
+			}),
 		}));
 }
 function current(p: Plan, asOf: string) {
@@ -229,6 +281,8 @@ function current(p: Plan, asOf: string) {
 		asOf < p.source.reviewDue &&
 		p.rules.every(
 			(r) =>
+				!r.disputes &&
+				unsupported(r, asOf).length === 0 &&
 				(!r.effectiveFrom || r.effectiveFrom <= asOf) &&
 				(!r.effectiveTo || asOf < r.effectiveTo),
 		)
