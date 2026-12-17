@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+## 1.7.0-rc.1 · 2026-12-17
+
 - feat: ZC-155 ZC-244 Synchronize authorized releases with the shared operation ledger and verify both production aliases before confirmation.
+
+[Compare source changes](https://github.com/tgoliveira11/zerocost-mcp/compare/ffe29b37e587600ef86c958f9b985971effd5ccc...88a59834503631e11fc7f111a5f43c48c9979c68)
 
 ## 1.6.0-rc.1 · 2026-12-17
 
