@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+## 1.3.0-rc.1 · 2026-12-17
+
 - feat: ZC-254 ZC-244 Add a default-off, release-bound 24-hour Vercel sampled call counter.
+
+[Compare source changes](https://github.com/tgoliveira11/zerocost-mcp/compare/d56169313197194941b659ddd89940c7087b3dec...878cd00159fb60bbe4e4df987994775175e5a47d)
 
 ## 1.2.0-rc.1 · 2026-12-17
 
