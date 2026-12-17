@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.1.0-dev · Unreleased
+## 0.1.0 · Local technical acceptance
+
+The owner accepted local G1 with explicit confirmation warnings. The 31 providers remain in scenario arithmetic. The twenty-organization real catalog, licensing and independent real-data review remain publication requirements under REL-09. Provider correspondence stays with the owner.
 
 - Added local CLI and MCP stdio discovery, exact reference arithmetic and pinned pagination. Caller-supplied limits always require verification.
 - Added synthetic snapshots, manual field review, admission controls, withdrawal checks and deterministic digest verification.

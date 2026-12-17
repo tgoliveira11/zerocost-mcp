@@ -101,7 +101,7 @@ function difference(limit: string, usage: string) {
 }
 function warning(provider: string) {
 	const general =
-		" Check payment card requirements and overage charges. A positive balance cannot guarantee zero cost.";
+		" Confirm provider information before use. Check payment card requirements and overage charges. A positive balance cannot guarantee zero cost.";
 	switch (provider) {
 		case "Fly.io":
 			return (

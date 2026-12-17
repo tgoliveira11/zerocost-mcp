@@ -1,14 +1,14 @@
 release,requirement_id,owner_role,title,dependencies,acceptance_test_id,acceptance_criteria,status,evidence
-0.1,CAT-01,data,Provider coverage,"CAT-04,CAT-05",AT-CAT-01,Twenty distinct organizations with at least one independently approved recurring plan each; gaps listed; unsupported records excluded.,BLOCKED,docs/engineering/G1.md
+0.1,CAT-01,data,Provider coverage,"CAT-04,CAT-05",AT-CAT-01,Local G1 accepts explicit confirmation warnings and excludes unsupported facts. REL-09 requires twenty independently approved organizations before publication.,LOCAL_TESTED,docs/engineering/G1.md
 0.1,CAT-02,data,Source registry,G0,AT-CAT-02,Missing source/rights/locator/reviewer blocks promotion; conflicting source flagged.,LOCAL_TESTED,docs/engineering/G1.md
 0.1,CAT-03,architecture,Catalog schema,CAT-02,AT-CAT-03,"Reject duplicate IDs, invalid unit, orphan source, missing condition and invalid effective interval; synthetic fixture validates.",LOCAL_TESTED,docs/engineering/G1.md
-0.1,CAT-04,data,Initial facts,CAT-03,AT-CAT-04,Each published fact references approved evidence; unspecified restrictions not converted to allowed; trial-only plan marked.,BLOCKED,docs/engineering/G1.md
+0.1,CAT-04,data,Initial facts,CAT-03,AT-CAT-04,Each published fact references approved evidence; unspecified restrictions not converted to allowed; trial-only plan marked.,LOCAL_TESTED,docs/engineering/G1.md
 0.1,CAT-05,data,Manual review workflow,CAT-02,AT-CAT-05,Unapproved candidate excluded from snapshot; source with forbidden collection handled manually or excluded.,LOCAL_TESTED,docs/engineering/G1.md
-0.1,CAT-06,backend,Immutable snapshot,"CAT-01,CAT-03,CAT-04,CAT-05",AT-CAT-06,Rebuild same inputs gives identical digest; corrupted digest rejected; previous snapshot retrievable.,BLOCKED,docs/engineering/G1.md
+0.1,CAT-06,backend,Immutable snapshot,"CAT-01,CAT-03,CAT-04,CAT-05",AT-CAT-06,Rebuild same inputs gives identical digest; corrupted digest rejected; previous snapshot retrievable.,LOCAL_TESTED,docs/engineering/G1.md
 0.1,CAT-07,backend,Discovery tools,CAT-06,AT-CAT-07,"Filters by capabilities, region and eligibility; unknown not labeled eligible; pagination pinned to snapshot; malformed input rejected.",LOCAL_TESTED,docs/engineering/G1.md
 0.1,ENG-01,engineering,Repository bootstrap,G0,AT-ENG-01,"Clean clone installs via lockfile and checks run; fork checks read-only, no paid runner or secret exposure.",LOCAL_TESTED,docs/engineering/G1.md
 0.1,OPS-01,finops,Hosting spike,ENG-01,AT-OPS-01,Benchmark and entitlement report meets HOSTING.md thresholds; owner selects eligible deployment or local-only; no paid spend.,LOCAL_TESTED,docs/engineering/G1.md
-0.1,QA-01,qa,Catalog evidence tests,"CAT-04,CAT-06,CAT-07",AT-QA-01,Every published fact traced; all missing/stale/invalid/ambiguous cases fail safe; review report accepted.,BLOCKED,docs/engineering/G1.md
+0.1,QA-01,qa,Catalog evidence tests,"CAT-04,CAT-06,CAT-07",AT-QA-01,Every published fact traced; all missing/stale/invalid/ambiguous cases fail safe; review report accepted.,LOCAL_TESTED,docs/engineering/G1.md
 0.2,VAL-01,backend,Workload contract,CAT-03,AT-VAL-01,Reject incompatible units and invalid quantities; missing daily peak stays unknown; user-provided assumptions explicit.,PROPOSED,NOT_EXECUTED
 0.2,VAL-02,backend,Exact math and units,VAL-01,AT-VAL-02,"Decimal equality, GB/GiB, CPU-ms vs wall duration, calendar vs rolling window and zero-cap cases pass independent fixtures.",PROPOSED,NOT_EXECUTED
 0.2,VAL-03,backend,Scope and pooling,VAL-02,AT-VAL-03,Two workloads 60+50 vs cap100 fail; unknown existing account usage prevents verified pass; no double count.,PROPOSED,NOT_EXECUTED

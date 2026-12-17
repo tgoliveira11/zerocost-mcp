@@ -4,7 +4,7 @@ All planned releases are sequential, no committed dates; G0 approves scope. v0.7
 
 | Version / gate | Deliverable | Exit criteria |
 |---|---|---|
-| v0.1 / G1 | 20 distinct organizations with approved recurring plans; local discovery tools; hosting spike | CAT/ENG/OPS/QA-01 all accepted; source evidence, snapshot, toolchain and host feasibility decision |
+| v0.1 / G1 | Local discovery tools, explicitly marked references and hosting spike | Local acceptance under the owner amendment below |
 | v0.2 / G2 | Deterministic quota validation, capacity, bottlenecks and cost thresholds | VAL/QA-02 accepted; proof, exact arithmetic and negative/unknown cases |
 | v0.3 / G3 | Architecture composition | DES/QA-03 accepted; bounded solver oracle and runtime limits |
 | v0.4 / G4 | Comparison, scenario sensitivity and deployment plan | CMP/QA-04 accepted; comparable inputs, DAG and verified examples |
@@ -23,3 +23,7 @@ Approved requirements and ADRs; updated contract/traceability; tests independent
 ## Release planning
 
 G0 review precedes bootstrap. G1 parallel tracks after approval: engineering bootstrap, provider evidence, hosting spike, security threat model revision. Contract and schema freeze before implementation. G2 engine before G3 solver; G4 comparison before G5 change impact; G5 acquisition may be prototyped during G1 but cannot bypass review; G6 static inspection consumes approved rules. G7 release gates depend on prior coverage. QA and security independently review each gate. Changes require traceable decision and impact assessment.
+
+### G1 owner amendment · 2026-12-17
+
+The owner accepted G1 locally with explicit confirmation warnings for unapproved references. This supersedes the G1 immediate admission requirement. Retain twenty independently approved organizations, real snapshot, rights and real-data QA as mandatory publication checks under REL-09. Never publish unapproved numeric facts. The owner handles correspondence later. Synthetic and user-supplied evidence can support local testing across subsequent gates.

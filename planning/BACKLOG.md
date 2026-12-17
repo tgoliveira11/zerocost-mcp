@@ -6,11 +6,11 @@ G0 approved scope. PROPOSED means work has not started. LOCAL_TESTED records loc
 
 ### CAT-01 — Provider coverage
 
-**Owner:** data · **Dependencies:** CAT-04,CAT-05 · **Status:** BLOCKED
+**Owner:** data · **Dependencies:** CAT-04,CAT-05 · **Status:** LOCAL_TESTED
 
 Requirement: Approve initial twenty-provider matrix including capabilities, regions, use restrictions and at least one plan each.
 
-**AT-CAT-01 — Acceptance:** Twenty distinct organizations with at least one independently approved recurring plan each; gaps listed; unsupported records excluded.
+**AT-CAT-01 — Acceptance:** Local G1 accepts explicit confirmation warnings and excludes unsupported facts. REL-09 requires twenty independently approved organizations before publication.
 
 ### CAT-02 — Source registry
 
@@ -30,7 +30,7 @@ Requirement: Version plan, capability, quota, billing window, scope, condition a
 
 ### CAT-04 — Initial facts
 
-**Owner:** data · **Dependencies:** CAT-03 · **Status:** BLOCKED
+**Owner:** data · **Dependencies:** CAT-03 · **Status:** LOCAL_TESTED
 
 Requirement: Record numeric and qualitative limits, trial/credits, card requirement, overage and commercial eligibility independently.
 
@@ -46,7 +46,7 @@ Requirement: Create candidate and approval protocol, include source rights and n
 
 ### CAT-06 — Immutable snapshot
 
-**Owner:** backend · **Dependencies:** CAT-01,CAT-03,CAT-04,CAT-05 · **Status:** BLOCKED
+**Owner:** backend · **Dependencies:** CAT-01,CAT-03,CAT-04,CAT-05 · **Status:** LOCAL_TESTED
 
 Requirement: Canonical build with digest and version, source references, timestamps, history and validated load.
 
@@ -78,7 +78,7 @@ Requirement: Compare same stateless adapter and synthetic fixtures on free Verce
 
 ### QA-01 — Catalog evidence tests
 
-**Owner:** qa · **Dependencies:** CAT-04,CAT-06,CAT-07 · **Status:** BLOCKED
+**Owner:** qa · **Dependencies:** CAT-04,CAT-06,CAT-07 · **Status:** LOCAL_TESTED
 
 Requirement: Independent fixtures and rights checklist for twenty-provider dataset.
 
