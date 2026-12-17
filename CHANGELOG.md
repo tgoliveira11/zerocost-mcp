@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.2 · Local provider admission
+
+The owner approved local functional evaluation. Enabled a private, digest-checked local snapshot for 31 providers and 33 rules. The quota tool matches dimensions and reports reference arithmetic with mandatory confirmation warnings. Unresolved balances remain null. No private data is included in Git or npm artifacts. Publication, hosting and remote tests are still on hold.
+
+[Evaluation](docs/engineering/CANDIDATE.md)
+
 ## 1.0.0-rc.1 · Release candidate for owner review
 
 Added an offline CLI package, stdio launcher, versioned OpenAPI, REST and Streamable HTTP on loopback only. Independent tests covered all 14 tools across REST and both SDK modes. The clean offline consumer installation reproduced the source workload. Tightened user counts and manifest path schemas after review. Isolated the staging symlink test cleanup. The local rate test rejected request 61. See docs/engineering/CANDIDATE.md for the walkthrough and docs/engineering/HARDENING.md for controls.

@@ -1,6 +1,6 @@
 {
 	"name": "zerocost-mcp",
-	"version": "1.0.0-rc.1",
+	"version": "1.0.0-rc.2",
 	"private": true,
 	"type": "module",
 	"license": "Apache-2.0",
@@ -11,12 +11,13 @@
 	"scripts": {
 		"check": "tsc --noEmit && biome check src test scripts/*.ts && node --test test/*.test.ts && python3 scripts/check-discovery.py",
 		"test": "node --test test/*.test.ts",
-		"cli": "node src/cli.ts",
-		"mcp": "node src/mcp.ts",
+		"cli": "node --import ./scripts/local.ts src/cli.ts",
+		"mcp": "node --import ./scripts/local.ts src/mcp.ts",
 		"review": "node scripts/review.ts",
 		"bench": "node scripts/bench.ts",
 		"build": "tsc -p tsconfig.build.json",
 		"http": "node src/http.ts",
+		"http:local": "node --import ./scripts/local.ts src/http.ts",
 		"contracts": "node scripts/openapi.ts"
 	},
 	"dependencies": {

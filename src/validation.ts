@@ -114,6 +114,8 @@ export function evaluate(
 	)
 		.toISOString()
 		.slice(0, 10);
+	if ("reference" in catalog)
+		unknown.push("reference-only-confirm-provider-information");
 	if (catalog.synthetic) conditional.push("synthetic-only");
 	if (w.snapshot && w.snapshot !== catalog.digest)
 		throw new RangeError("SNAPSHOT_NOT_FOUND");
@@ -268,7 +270,7 @@ export function evaluate(
 						: add(capacity, "1"),
 			status: exceed
 				? "EXCEEDS_LIMIT"
-				: known
+				: known && !("reference" in catalog)
 					? "VERIFIED_WITHIN_LIMITS"
 					: "UNKNOWN",
 			consequence:

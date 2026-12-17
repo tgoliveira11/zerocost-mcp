@@ -2,7 +2,7 @@
 
 **Architecture intelligence for zero-dollar infrastructure.**
 
-Status: **G7 · Release candidate for owner review**. Local use only. Synthetic catalog and caller references. No production deployment.
+Status: **G7 · Release candidate for owner review**. Local use only. Private local catalog enabled in the owner checkout. Distribution includes synthetic fixtures only. No production deployment.
 
 Public release requires at least **20 distinct organizations** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Periodic monitoring](agents/catalog-monitor.md) supports offline rehearsals and remains disabled on hosted runners.
 
@@ -23,6 +23,10 @@ See the [changelog](CHANGELOG.md) for implemented changes and [provider correspo
 - [G6 · Static repository inspection](docs/engineering/G6.md)
 
 - [G7 · Release candidate for owner review](docs/engineering/G7.md)
+
+## Owner checkout
+
+Use `npm run --silent cli -- catalog status` or `npm run --silent mcp` to load the pinned local catalog when present. The local review covers 31 providers and 33 rules. Confirm provider information before relying on any calculation. See [local data handling](docs/engineering/CANDIDATE.md). The direct commands below use the portable synthetic fixtures.
 
 ## Try the local prototype
 

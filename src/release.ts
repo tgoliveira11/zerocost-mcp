@@ -74,7 +74,15 @@ const published = PlanSchema.extend({
 	review: entry,
 });
 export const outputPlan = z.union([PlanSchema, published]);
+type ReferenceCatalog = {
+	synthetic: false;
+	reference: true;
+	digest: string;
+	version: string;
+	plans: z.infer<typeof PlanSchema>[];
+};
 export type DiscoveryCatalog =
+	| ReferenceCatalog
 	| ReturnType<typeof loadCatalog>
 	| {
 			synthetic: false;
@@ -176,7 +184,7 @@ export function verifyRelease(
 	input: unknown,
 	pin: string,
 	asOf: string,
-): DiscoveryCatalog {
+): Exclude<DiscoveryCatalog, ReferenceCatalog> {
 	const { payload, digest } = prepareRelease(input, asOf);
 	if (pin !== digest) throw new Error("INVALID_RELEASE_PIN");
 	const plans = payload.plans.map((p, i) =>
@@ -243,6 +251,36 @@ function readActive(pin: Pin | null): DiscoveryCatalog {
 	}
 	return result;
 }
-export function loadActiveCatalog() {
-	return readActive(active);
+let local: ReferenceCatalog | undefined;
+export function parseLocalCatalog(
+	bytes: Buffer,
+	digest: string,
+): ReferenceCatalog {
+	if (
+		bytes.length > 1048576 ||
+		createHash("sha256").update(bytes).digest("hex") !== digest
+	)
+		throw new Error("LOCAL_DIGEST_MISMATCH");
+	const { version, plans: raw } = z
+		.strictObject({ version: versionSchema, plans: z.array(PlanSchema) })
+		.parse(JSON.parse(bytes.toString("utf8")));
+	const plans = canonical(raw);
+	const providers = new Set(plans.map((p) => p.provider));
+	const queue = z.array(queueItem).parse(readPolicy("source-queue"));
+	if (
+		providers.size !== plans.length ||
+		queue.length !== plans.length ||
+		queue.some((q) => !providers.has(q.name)) ||
+		plans.some((p) => p.source.rights !== "pending") ||
+		["0.1.0", "0.1.1"].includes(version)
+	)
+		throw new Error("INVALID_LOCAL_CATALOG");
+	return { synthetic: false, reference: true, digest, version, plans };
+}
+export function useLocalCatalog(bytes: Buffer, digest: string) {
+	if (active || local) throw new Error("CATALOG_ALREADY_ACTIVE");
+	local = parseLocalCatalog(bytes, digest);
+}
+export function loadActiveCatalog(): DiscoveryCatalog {
+	return local ?? readActive(active);
 }
