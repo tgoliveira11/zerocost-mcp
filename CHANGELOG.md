@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 · Architecture comparison and manual migration
+
+Compare two to ten assignments using compare_architectures. All alternatives use the same snapshot, role capabilities and scenarios. Rank by worst scenario status then selected criteria and stable ID. Headroom is relative to baseline. Up to five additional scenarios can change total users or replace the measurements for every role. Each variant records changed proof keys. Run node src/cli.ts compare_architectures "$(cat examples/compare.json)". For a fresh manual plan use node src/cli.ts generate_deployment_plan "$(cat examples/workload.json)". Deployment edges run from dependency to consumer. Cycles fail validation. Verify prerequisites and sources before any manual action. Synthetic examples cannot authorize provisioning. Independent QA covers mixed windows, ordering and sensitivity.
+
+[Evidence](docs/engineering/G4.md)
+
 ## 0.3.0 · Bounded architecture design
 
 The design_zero_cost_stack tool filters capabilities, evaluates pooled workloads and scenario variants, and reports rejected choices. Run node src/cli.ts design_zero_cost_stack "$(cat examples/design.json)". Supported edges use http, sql or events with matching client and server capability tags. Missing integration evidence stays unknown. Status, total-user headroom, distinct plans, optional weakest portability score and stable identifiers determine ranking. Search retains ten options per role, explores 256 nodes by default and never exceeds 2000. TRUNCATED means the results are partial. Narrow capabilities or increase maxNodes locally and reduce limit for long reports. Independent tests compare a small exhaustive oracle and bounded fanout.

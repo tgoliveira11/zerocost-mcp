@@ -44,3 +44,16 @@ Owner amendment to G1-D05. Every provider in the source queue participates in `e
 - Pending aggregation or explicit unknown reset time returns a reviewed limit with null remaining and a warning. Otherwise remaining equals limit minus usage in identical units. Negative means over the assumed limit. Every row flags validation_required. Keep results separate by provider. Never total unrelated units, assume a missing price is zero or turn unused capacity into an invoice prediction.
 
 Reference calculations do not grant extraction rights or change the twenty-provider release gate. The CLI and MCP do not read private research files. Inputs are processed in memory. Do not place secrets in arguments. Future architecture comparisons must carry reference warnings through dependent results.
+
+## Local validation, design and comparison
+
+For the exact inputs and output fields use the typed [registry](../../src/tools.ts). The four validation tools return the complete proof, threshold and capacity envelope. Scenario quantities are decimal strings. Users are whole counts. Do not sum overlapping account scopes manually. The local examples use fictional plans and never certify commercial eligibility.
+
+| Operation | Example file | Interpretation |
+|---|---|---|
+| validate_architecture | [Workload](../../examples/workload.json) | Fixed usage plus per-user consumption, with prior usage counted once per pool |
+| design_zero_cost_stack | [Design](../../examples/design.json) | A complete search is distinct from a limited display of ranked results |
+| compare_architectures | [Comparison](../../examples/compare.json) | Same roles and snapshot for both alternatives. The unsupported alternative illustrates a capability rejection. |
+| generate_deployment_plan | [Workload](../../examples/workload.json) | Manual instructions only, no changes applied |
+
+Connections in design and comparison run from the calling client to its server. For a deployment dependency graph, reverse the connection so the dependency appears before its consumer. Confirm integration support and credentials outside the tool. Never submit credentials in workload JSON.

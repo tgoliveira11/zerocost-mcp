@@ -2,7 +2,7 @@
 
 **Architecture intelligence for zero-dollar infrastructure.**
 
-Status: **G3 · Bounded architecture design**. Local use only. Synthetic catalog and caller references. No production deployment.
+Status: **G4 · Architecture comparison and manual migration**. Local use only. Synthetic catalog and caller references. No production deployment.
 
 Public release requires at least **20 distinct organizations** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Periodic monitoring](agents/catalog-monitor.md) is planned for G5 and remains disabled.
 
@@ -15,6 +15,8 @@ See the [changelog](CHANGELOG.md) for implemented changes and [provider correspo
 - [G2 · Deterministic workload validation](docs/engineering/G2.md)
 
 - [G3 · Bounded architecture design](docs/engineering/G3.md)
+
+- [G4 · Architecture comparison and manual migration](docs/engineering/G4.md)
 
 ## Try the local prototype
 
