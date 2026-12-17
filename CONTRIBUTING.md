@@ -1,0 +1,3 @@
+# Contributing
+
+This is an owner-review discovery baseline. Do not start product implementation until G0 approval. Open an issue with requirement ID, evidence and scope. Use an isolated branch; follow AGENTS.md and engineering standards. Data PRs include official source, locator, effective/observed dates, terms/rights assessment, normalized facts and parser fixtures; avoid copying source text. No secrets, raw provider pages, personal data or arbitrary executable rules. Maintainers review independently and approve; no automated merge of facts. Code and data licensing are separate, see NOTICE. Report vulnerabilities privately via SECURITY.md. Documentation in English; examples synthetic unless clearly sourced.

@@ -1,0 +1,43 @@
+{
+  "schema_version": "0.1-draft",
+  "synthetic": true,
+  "sources": [
+    {
+      "id": "synthetic-source",
+      "url": "https://example.invalid/synthetic",
+      "locator": "Illustrative rules, not a real provider",
+      "status": "synthetic"
+    }
+  ],
+  "plans": [
+    {
+      "id": "synthetic-plan",
+      "provider": "synthetic-provider",
+      "capabilities": [
+        "api"
+      ],
+      "rules": [
+        {
+          "id": "synthetic-daily",
+          "metric": "requests",
+          "limit": "100",
+          "unit": "count",
+          "window": "calendar_day",
+          "scope": "account",
+          "operator": "lte",
+          "source_id": "synthetic-source"
+        },
+        {
+          "id": "synthetic-monthly",
+          "metric": "requests",
+          "limit": "1000",
+          "unit": "count",
+          "window": "calendar_month",
+          "scope": "account",
+          "operator": "lte",
+          "source_id": "synthetic-source"
+        }
+      ]
+    }
+  ]
+}

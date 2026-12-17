@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""Check discovery artifact structure; does not test product implementation."""
+from pathlib import Path
+import csv, re, json
+root=Path(__file__).resolve().parents[1]
+rows=list(csv.DictReader((root/'planning/TRACEABILITY.csv').open()))
+ids={r['requirement_id'] for r in rows}
+assert len(ids)==len(rows), 'duplicate requirement IDs'
+assert len({r['acceptance_test_id'] for r in rows})==len(rows), 'duplicate acceptance IDs'
+assert {r['release'] for r in rows}=={'0.1','0.2','0.3','0.4','0.5','0.6','1.0'}
+backlog=(root/'planning/BACKLOG.md').read_text()
+for row in rows:
+    assert '### '+row['requirement_id']+' —' in backlog
+    assert row['acceptance_test_id'] in backlog
+    assert (root/'agents'/f"{row['owner_role']}.md").is_file(), row
+    for dep in row['dependencies'].split(','):
+        assert dep=='G0' or dep in ids, (row,dep)
+    assert row['status']=='PROPOSED' and row['evidence']=='NOT_EXECUTED'
+for path in root.rglob('*.json'):
+    json.loads(path.read_text())
+for path in root.rglob('*.md'):
+    for target in re.findall(r'\[[^\]]+\]\(([^ )]+)\)',path.read_text()):
+        if target.startswith(('http:', 'https:', '#', 'mailto:')): continue
+        assert (path.parent/target.split('#')[0]).exists(), (path,target)
+print(f'PASS: {len(rows)} requirements / {len(ids)} unique IDs / 7 roadmap releases; owner roles, dependencies, acceptance IDs, JSON parsing and relative Markdown links checked.')
+print('No implementation, independent agent review, provider fact validation or deployment was tested.')
