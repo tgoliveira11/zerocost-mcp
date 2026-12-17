@@ -85,7 +85,7 @@
   },
   {
     "name": "Grafana Labs",
-    "url": "https://grafana.com/docs/grafana-cloud/learn-and-build/get-started/set-up-your-account/",
+    "url": "https://grafana.com/pricing/",
     "mode": "independent_factual_record",
     "status": "hold"
   },
@@ -103,7 +103,7 @@
   },
   {
     "name": "Cockroach Labs",
-    "url": "https://www.cockroachlabs.com/cockroachdb/pricing/",
+    "url": "https://www.cockroachlabs.com/docs/cockroachcloud/plan-your-cluster-basic",
     "mode": "licensed_source",
     "status": "conditional"
   },
@@ -157,13 +157,13 @@
   },
   {
     "name": "Resend",
-    "url": "https://resend.com/pricing",
+    "url": "https://resend.com/docs/knowledge-base/account-quotas-and-limits",
     "mode": "independent_factual_record",
     "status": "hold"
   },
   {
     "name": "Convex",
-    "url": "https://www.convex.dev/pricing",
+    "url": "https://docs.convex.dev/production/state/limits",
     "mode": "independent_factual_record",
     "status": "hold"
   },

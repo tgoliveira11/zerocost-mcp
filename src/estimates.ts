@@ -115,6 +115,11 @@ function warning(provider: string) {
 			return `${general} Check separately metered services and automatic billing.`;
 		case "Deno":
 			return `${general} Check service retirement before planning a new dependency.`;
+		case "DigitalOcean":
+			return (
+				general +
+				" Compare combined team allowances with team usage. One app contribution cannot establish the team balance."
+			);
 		case "Supabase":
 			return (
 				general +

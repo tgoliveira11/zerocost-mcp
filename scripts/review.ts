@@ -31,6 +31,7 @@ function run() {
 		if (
 			!pointer ||
 			pointer.mode === "reference_only" ||
+			pointer.url !== p.source.url ||
 			p.source.rights !== "pending"
 		)
 			throw new Error("Invalid source route");

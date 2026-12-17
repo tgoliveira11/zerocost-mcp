@@ -97,3 +97,22 @@ test("G1-D13 positive balances keep financial and lifecycle warnings", () => {
 		/retirement/,
 	);
 });
+
+test("AT-CAT-07 pooled transfer uses caller-supplied team totals and retains the warning", () => {
+	const rows = estimate([
+		{
+			...sample,
+			provider: "DigitalOcean",
+			metric: "outbound-transfer",
+			scope: "team",
+			unit: "GiB",
+			window: "month",
+			limit: "2",
+			usage: "1.75",
+		},
+	]);
+	const row = rows.find((r) => r.provider === "DigitalOcean");
+	assert.equal(row?.remaining, "0.25");
+	assert.equal(row?.basis, "REFERENCE_ONLY");
+	assert.match(row?.notice ?? "", /combined team allowances/);
+});
