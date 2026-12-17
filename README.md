@@ -4,7 +4,7 @@ The owner selected local CLI and stdio MCP for 1.0.0 under ZC-19. The remote ben
 
 **Architecture intelligence for zero-dollar infrastructure.**
 
-[Open the provider calculator](https://zerocost-mcp.vercel.app/) · [Usage and all 14 examples](docs/USAGE.md) · [REST contract](https://zerocost-mcp.vercel.app/openapi.json)
+[Open the provider calculator](https://zerocost-mcp.vercel.app/) · [Usage and examples](docs/USAGE.md) · [REST contract](https://zerocost-mcp.vercel.app/openapi.json)
 
 **Production MCP** · Connect a Streamable HTTP client to `https://zerocost-mcp.vercel.app/mcp`. The browser, REST and MCP read the reference snapshot packaged with the deployed release. Check [live coverage](https://zerocost-mcp.vercel.app/v1/catalog/status) and the snapshot digest before comparing results. The initial rollout covers 56 providers and 58 counters. Provider limits are estimates. Confirm terms and pricing before relying on them. Private evidence stays local. [Deployment procedure](docs/engineering/DEMO.md).
 
@@ -36,7 +36,7 @@ Use `npm run --silent cli -- catalog status` or `npm run --silent mcp` for the l
 
 ## Try the local prototype
 
-Follow the [release candidate walkthrough](docs/engineering/CANDIDATE.md) for the offline package, CLI exit codes, local HTTP, MCP clients and publication holds. The [versioned OpenAPI contract](contracts/openapi-v1.json) covers 14 operations and two probes.
+Follow the [release candidate walkthrough](docs/engineering/CANDIDATE.md) for the offline package, CLI exit codes, local HTTP, MCP clients and publication holds. The [versioned OpenAPI contract](contracts/openapi-v1.json) covers 18 local operations and two probes. See [provider discovery](docs/engineering/ZC-163.md), [coverage](docs/engineering/ZC-164.md), [optional instrumentation](docs/engineering/ZC-157.md) and [quality definitions](docs/engineering/ZC-158.md). Hosted availability requires a separately verified release.
 
 Use Node 26.14.0, npm 11.21.3 and Python 3.9+ from a Git checkout. Installation uses the npm registry unless the lockfile packages are cached. Discovery uses bundled examples. The quota calculator also accepts explicit scenario inputs.
 

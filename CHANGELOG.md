@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: ZC-163 ZC-164 Add provider and coverage discovery across CLI, REST and MCP.
+- feat: ZC-157 ZC-158 Add optional local measurements and quality indicators.
 - feat: ZC-155 Add opt-in local resource pressure safeguards and recovery.
 - docs: ZC-154 Defer metered distributed protection.
 - feat: ZC-162 Establish provider identity and plan grouping.

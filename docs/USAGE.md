@@ -87,9 +87,13 @@ node examples/client.mjs http://127.0.0.1:8787/mcp
 node examples/client.mjs https://zerocost-mcp.vercel.app/mcp
 ```
 
-## All 14 operations
+## Four additional local discovery operations
 
-The table shows local fixture inputs for direct Node commands. For **production**, use the [14 executable request examples](../scripts/verify-demo.mjs) with the public plan IDs, capabilities and quota dimensions. The same JSON arguments work in REST and MCP. Use previous and current for history. The REST changes route requires the ID in the path. Run `node scripts/check-hosted.mjs` for local verification or `node scripts/verify-demo.mjs` for a metered production check from the matching checkout.
+The local checkout has 18 operations. Production availability of these additions is unverified. With the synthetic snapshot, call list_providers with {}, get_provider or list_provider_plans with {"provider_id":"synthetic-api"}, and get_catalog_coverage with {}. The CLI accepts the tool name and a quoted JSON argument. REST equivalents are GET /v1/providers, /v1/providers/synthetic-api, /v1/providers/synthetic-api/plans and /v1/catalog/coverage. Pass the same limit, filter and snapshot when continuing with a cursor. Coverage measures rules, not entitlement. Review dated evidence before decisions.
+
+## Original 14 operations
+
+The table shows local fixture inputs for direct Node commands. For **production**, use the [version-specific request examples](../scripts/verify-demo.mjs) with the public plan IDs, capabilities and quota dimensions. The same JSON arguments work in REST and MCP. Use previous and current for history. The REST changes route requires the ID in the path. Run `node scripts/check-hosted.mjs` for local verification or `node scripts/verify-demo.mjs` for a metered production check from the matching checkout.
 
 | MCP tool | CLI suffix | REST |
 |---|---|---|

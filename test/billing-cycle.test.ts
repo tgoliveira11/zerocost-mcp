@@ -138,7 +138,7 @@ test("ZC-138 all five account rules use caller assumptions separately from meter
 				page_size: 1,
 				scenarios: [{ ...scenario, ...extra }],
 			});
-			assert.ok("providers" in report.result);
+			assert.ok("queue_sha256" in report.result);
 			return report.result.providers[0];
 		};
 		const row = run({ cycle });

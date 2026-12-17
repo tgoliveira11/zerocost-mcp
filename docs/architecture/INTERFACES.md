@@ -1,6 +1,6 @@
 # MCP, CLI and HTTP contracts · local release candidate
 
-The official SDK 2.5.0 passed legacy and pinned 2026-07-28 tests on stdio and loopback Streamable HTTP. All 14 tools are read-only. See the [client matrix](../engineering/CANDIDATE.md). Tool names are stable within this candidate. The [public demo](../USAGE.md) supports Streamable HTTP and REST for synthetic snapshots. The remote SDK test used the pinned revision.
+The official SDK 2.5.0 passed legacy and pinned 2026-07-28 tests on stdio and loopback Streamable HTTP. All 18 local tools are read-only. See the [client matrix](../engineering/CANDIDATE.md). Tool names are stable within this candidate. The [public demo](../USAGE.md) supports Streamable HTTP and REST for synthetic snapshots. The remote SDK test used the pinned revision.
 
 | Tool | Introduced | Required input | Output |
 |---|---|---|---|

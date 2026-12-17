@@ -3,6 +3,7 @@ import { closeSync, constants, fstatSync, openSync, readSync } from "node:fs";
 import { loadCatalog } from "./catalog.ts";
 import { callTool, DiscoveryError, inputs } from "./discovery.ts";
 import { loadActiveCatalog } from "./release.ts";
+import { observe } from "./telemetry.ts";
 import { today } from "./validation.ts";
 
 const aliases = new Map(
@@ -107,7 +108,7 @@ async function main(args: string[]) {
 	} catch {
 		invalid();
 	}
-	const result = callTool(catalog, name, input);
+	const result = observe("cli", name, () => callTool(catalog, name, input));
 	console.log(JSON.stringify(result));
 	if (
 		!raw &&

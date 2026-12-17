@@ -53,7 +53,7 @@ test("automatic references paginate all rows and match new providers without an 
 	let cursor: string | undefined;
 	do {
 		const result = callTool(c, "estimate_quota", { scenarios, cursor }).result;
-		assert.ok("providers" in result);
+		assert.ok("queue_sha256" in result);
 		for (const row of result.providers) {
 			assert.ok(!seen.has(row.provider));
 			seen.add(row.provider);
@@ -87,7 +87,7 @@ test("a current dashboard meter supports each fresh rule without inventing a res
 					scenarios: [input],
 					page_size: 1,
 				});
-				assert.ok("providers" in report.result);
+				assert.ok("queue_sha256" in report.result);
 				return report.result.providers[0];
 			};
 			const projection = run(scenario);

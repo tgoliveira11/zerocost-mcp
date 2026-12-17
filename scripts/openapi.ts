@@ -5,6 +5,11 @@ import { outputFor } from "../src/mcp.ts";
 import { examples } from "../test/examples.ts";
 
 const routes: Record<string, string> = {
+	list_providers: "providers",
+	get_provider: "providers/{id}",
+	list_provider_plans: "providers/{id}/plans",
+	get_catalog_coverage: "catalog/coverage",
+
 	get_catalog_status: "catalog/status",
 	find_free_services: "plans",
 	get_plan: "plans/{id}",
@@ -55,7 +60,10 @@ export function generate() {
 	for (const [name, input] of Object.entries(inputs)) {
 		const path = routes[name];
 		if (!path) throw new Error(name);
-		const get = path.startsWith("plans") || path === "catalog/status";
+		const get =
+			path.startsWith("plans") ||
+			path.startsWith("catalog/") ||
+			path.startsWith("providers");
 		const shape = z.toJSONSchema(input, { io: "input", reused: "inline" });
 		schemas[name + "Input"] = shape;
 		schemas[name + "Output"] = z.toJSONSchema(outputFor(name), {
@@ -63,7 +71,7 @@ export function generate() {
 		});
 		const parameters = Object.entries(shape.properties ?? {}).map(
 			([field, schema]) => {
-				const id = ["plan_id", "planId"].includes(field);
+				const id = ["plan_id", "planId", "provider_id"].includes(field);
 				return {
 					name: id ? "id" : field,
 					in: id ? "path" : "query",

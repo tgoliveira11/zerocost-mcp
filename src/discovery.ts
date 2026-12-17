@@ -113,6 +113,8 @@ function run(catalog: Catalog, name: string, input: unknown) {
 		try {
 			return ext.run(catalog, input);
 		} catch (error) {
+			if (error instanceof Error && error.message === "PROVIDER_NOT_FOUND")
+				throw new DiscoveryError("PROVIDER_NOT_FOUND");
 			if (error instanceof z.ZodError || error instanceof RangeError)
 				throw new DiscoveryError("INVALID_INPUT");
 			throw error;

@@ -4,6 +4,7 @@ import {
 	comparisonInput,
 	comparisonOutput,
 } from "./comparison.ts";
+import { catalogCoverage, coverageInput, coverageOutput } from "./coverage.ts";
 import { deployment, deploymentInput, deploymentOutput } from "./deployment.ts";
 import { design, designInput, designOutput } from "./design.ts";
 import {
@@ -15,6 +16,17 @@ import {
 	impactOutput,
 } from "./history.ts";
 import { inspect, inspectInput, inspectOutput } from "./inspect.ts";
+import {
+	getProvider,
+	getProviderInput,
+	getProviderOutput,
+	listProviders,
+	listProvidersInput,
+	listProvidersOutput,
+	providerPlans,
+	providerPlansInput,
+	providerPlansOutput,
+} from "./provider-api.ts";
 import type { DiscoveryCatalog } from "./release.ts";
 import { evaluate, evaluation, workload } from "./validation.ts";
 export function tool<I extends z.ZodObject, O extends z.ZodObject>(
@@ -32,6 +44,30 @@ export function tool<I extends z.ZodObject, O extends z.ZodObject>(
 	};
 }
 export const extensions = {
+	list_providers: tool(
+		listProvidersInput,
+		listProvidersOutput,
+		"List providers with bounded search, category and snapshot-aware pagination. Confirm terms independently.",
+		listProviders,
+	),
+	get_provider: tool(
+		getProviderInput,
+		getProviderOutput,
+		"Retrieve provider details by stable ID. No eligibility guarantee.",
+		getProvider,
+	),
+	list_provider_plans: tool(
+		providerPlansInput,
+		providerPlansOutput,
+		"List plans belonging to one provider with bounded pagination.",
+		providerPlans,
+	),
+	get_catalog_coverage: tool(
+		coverageInput,
+		coverageOutput,
+		"Compare dated catalog-only and historical rule coverage. No workload guarantee.",
+		catalogCoverage,
+	),
 	inspect_repository: tool(
 		inspectInput,
 		inspectOutput,

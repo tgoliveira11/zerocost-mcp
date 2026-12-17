@@ -150,6 +150,11 @@ test("AT-CAT-07 isolated CLI and stdio enforce independent admissions on every c
 		"field-evidence",
 		"billing-cycle",
 		"budgets",
+		"providers",
+		"provider-api",
+		"coverage",
+		"telemetry",
+		"telemetry-policy",
 		"windows",
 		"discovery",
 		"estimates",
@@ -372,7 +377,7 @@ test("G1-D09 matching rules cannot bypass source holds", () => {
 				],
 			},
 		);
-		assert.ok("providers" in result);
+		assert.ok("queue_sha256" in result);
 		const row = result.providers.find((x) => x.provider === provider);
 		assert.equal(
 			row?.basis,
@@ -440,7 +445,7 @@ test("G1-D20 explicit uncertainty preserves the reviewed limit and blocks balanc
 				],
 			},
 		);
-		assert.ok("providers" in result);
+		assert.ok("queue_sha256" in result);
 		const row = result.providers.find((x) => x.provider === provider);
 		assert.equal(row?.basis, "REVIEWED_LIMIT");
 		assert.equal(row?.limit, r.limit);
