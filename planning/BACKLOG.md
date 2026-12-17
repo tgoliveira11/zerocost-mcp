@@ -1,6 +1,6 @@
 # Consolidated backlog — approved scope
 
-G0 approved scope. PROPOSED denotes original delivery status. See the G1 report for execution evidence. Each requirement has one named acceptance test ID; implementation may expand to multiple test cases without losing traceability. Dependencies are requirement IDs or G0. No dates or estimates committed. Security/quality/data/zero-cost gates apply to every release. Roles are defined in `agents/`.
+G0 approved scope. PROPOSED denotes original delivery status. See the [G1 report](../docs/engineering/G1.md) for execution evidence. Each requirement has one named acceptance test ID; implementation may expand to multiple test cases without losing traceability. Dependencies are requirement IDs or G0. No dates or estimates committed. Security/quality/data/zero-cost gates apply to every release. Roles are defined in `agents/`.
 
 ## v0.1
 

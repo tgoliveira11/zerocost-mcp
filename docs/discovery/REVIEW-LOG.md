@@ -1,5 +1,7 @@
 # Review log
 
+G0 dispositions accepted. See the [owner decision](REVIEW-GATE.md) and [G1 evidence](../engineering/G1.md). Findings below preserve the original review state.
+
 Original package state before the review below. No approvals recorded.
 
 | Finding ID | Role | Severity | Evidence | Required change | Status |

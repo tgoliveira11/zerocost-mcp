@@ -1,6 +1,6 @@
 # Agent registry
 
-These portable role prompts are proposed operating contracts, not installed or executed agents. Use separate sessions/worktrees with an orchestrator; actual agent runtime mapping is a G1 decision. Agent review order and handoff defined in AGENTS.md.
+G1 uses separate Codex sessions coordinated by an orchestrator. Isolate parallel edits in worktrees. Record combined roles and actual execution in the [G1 report](../docs/engineering/G1.md). Agent review order and handoff defined in AGENTS.md.
 
 | Agent | Responsibility |
 |---|---|

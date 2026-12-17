@@ -4,6 +4,22 @@
 
 Status: **G0 approved. Local G1 prototype in review.** Synthetic fixtures only. No public service or approved provider plans.
 
+## Try the local prototype
+
+Use Node 26.14.0, npm 11.21.3 and Python 3.9+ from a Git checkout. Installation uses the npm registry unless the lockfile packages are cached. The tools read only bundled examples.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run check
+node src/cli.ts get_catalog_status '{}'
+node src/cli.ts find_free_services '{"capabilities":["api"],"limit":1}'
+node src/cli.ts get_plan '{"plan_id":"synthetic-api"}'
+```
+
+For an MCP client using stdio, launch `node` with the absolute path to `src/mcp.ts` as its only argument. Reserve stdout for protocol traffic. No API keys, server URL or cloud account are required. The SDK client tests use two protocol modes. Other clients remain unverified.
+
+The sample catalog has three synthetic plans. A successful query returns `UNKNOWN` for workload eligibility. See [G1 evidence and limitations](docs/engineering/G1.md) and the [source review queue](docs/data/G1-SOURCES.md).
+
 ## Start here
 
 1. [Review guide](docs/discovery/REVIEW-GATE.md) — approval questions and blockers.

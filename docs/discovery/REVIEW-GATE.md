@@ -28,7 +28,7 @@ On 2026-12-16 the owner explicitly approved D-01 through D-10 and every proposed
 - Independent product/specification, architecture, data, security, QA and cost reviews completed. Document decisions and dissent.
 - Approve license, catalog policy, hosting spike and initial workload; all release criteria accepted.
 - No provider quota promoted to verified based solely on this draft. Vercel inspected privately. Cloudflare capacity remains unknown.
-- Record sign-off (owner, date, commit, decision). Until then, only discovery edits and explicitly approved spikes.
+- Owner sign-off recorded above. Only local G1 work is authorized.
 
 ## Competitive discovery protocol
 
