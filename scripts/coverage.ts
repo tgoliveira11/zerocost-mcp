@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod";
-import { calendarWindow, type Plan, slug } from "../src/catalog.ts";
-import { unsupported } from "../src/field-evidence.ts";
+import { type Plan, slug } from "../src/catalog.ts";
+import { coverageStats } from "../src/coverage.ts";
 import { compare } from "../src/math.ts";
 import { parseReferenceCatalog } from "../src/release.ts";
 
@@ -32,13 +32,6 @@ const runSchema = z.strictObject({
 	discovered: z.int().nonnegative(),
 	temporalInputs: z.array(slug).max(10000).default([]),
 });
-const disputeSchema = z.array(
-	z.object({
-		field: slug.or(z.enum(["resetZone", "resetBasis"])),
-		from: z.iso.date().nullable(),
-		until: z.iso.date().nullable(),
-	}),
-);
 function monitorReport(
 	run: z.infer<typeof runSchema> | null,
 	date: string,
@@ -116,73 +109,9 @@ export function coverage(
 	const conditional = new Set(run?.temporalInputs);
 	for (const id of conditional)
 		if (!current.has(id)) throw new Error("UNKNOWN_RULE");
-	const rows = Array.from(current, ([id, { p, r }]) => {
-		const terms = [p.source, ...(r.termEvidence ? [r.termEvidence] : [])];
-		const gaps = unsupported(r, date);
-		const expired =
-			terms.some((t) => t.reviewDue <= date) ||
-			!!r.fieldEvidence?.citations.some((c) => c.reviewDue <= date);
-		const inactive =
-			terms.some((t) => t.checkedAt > date || t.reviewDue <= date) ||
-			!!(r.effectiveTo && r.effectiveTo <= date) ||
-			!!(r.effectiveFrom && r.effectiveFrom > date);
-		const disputes = disputeSchema
-			.parse(Reflect.get(r, "disputes") ?? [])
-			.filter(
-				(d) => (!d.from || d.from <= date) && (!d.until || date < d.until),
-			);
-		const missingAggregation =
-			!r.aggregation ||
-			r.aggregation === "pending" ||
-			gaps.includes("aggregation");
-		const missingReset =
-			r.resetZone === "unknown" ||
-			(calendarWindow(r.window) && !r.resetZone) ||
-			gaps.includes("resetZone") ||
-			gaps.includes("resetBasis");
-		const eligibilityGap =
-			[p.trial, p.card, p.commercial, p.overage].includes("unknown") ||
-			gaps.includes("eligibility");
-		const eligibilityConflict = disputes.some((d) => d.field === "eligibility");
-		const dashboard = !inactive && !disputes.length && !gaps.length;
-		const historical = dashboard && !missingAggregation && !missingReset;
-		const projection = historical && r.resetBasis !== "billing-cycle";
-		const customer =
-			dashboard &&
-			!projection &&
-			conditional.has(id) &&
-			r.window === "month" &&
-			r.aggregation === "sum" &&
-			!missingAggregation &&
-			r.resetBasis === "billing-cycle";
-		const category = projection
-			? "catalog"
-			: customer
-				? "customer-period"
-				: dashboard
-					? "dashboard-only"
-					: "reference-only";
-		return {
-			id,
-			historical,
-			accountAnchorRequired: r.resetBasis === "billing-cycle",
-			category,
-			dashboard,
-			missingAggregation,
-			missingReset,
-			eligibilityGap,
-			eligibilityConflict,
-			expired,
-			disputed: !!disputes.length,
-			gaps,
-		};
-	}).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-	const count = (category: string) =>
-		rows.filter((r) => r.category === category).length;
+	const { rows, ...stats } = coverageStats(current, date, conditional);
 	const providers = (s: Snapshot) => new Set(s.plans.map((p) => p.provider));
 	const known = providers(previous);
-	const total = rows.length,
-		projectable = rows.filter((r) => r.historical).length;
 	const ids = [...current.keys()].sort();
 	const prior = (id: string) => old.get(id);
 	const health = run
@@ -205,29 +134,7 @@ export function coverage(
 			rows.filter((r) => r.expired).length,
 			providers(now).size,
 		),
-		total,
-		projectable,
-		unresolved: total - projectable,
-		ratio: total ? projectable / total : null,
-		catalogOnly: count("catalog"),
-		currentUnresolved: total - count("catalog"),
-		customerPeriod: count("customer-period"),
-		dashboardOnly: count("dashboard-only"),
-		referenceOnly: count("reference-only"),
-		indicators: Object.fromEntries(
-			(
-				[
-					"accountAnchorRequired",
-					"dashboard",
-					"missingAggregation",
-					"missingReset",
-					"eligibilityGap",
-					"eligibilityConflict",
-					"expired",
-					"disputed",
-				] as const
-			).map((k) => [k, rows.filter((r) => r[k]).length]),
-		),
+		...stats,
 		health,
 		durationMs: run?.durationMs ?? null,
 		failures: run?.failures ?? null,

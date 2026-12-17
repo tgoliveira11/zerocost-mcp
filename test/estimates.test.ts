@@ -17,7 +17,7 @@ const sample = {
 function estimate(scenarios: unknown[]) {
 	const report = callTool(catalog, "estimate_quota", { scenarios });
 	assert.equal(report.status, "UNKNOWN");
-	assert.ok("providers" in report.result);
+	assert.ok("queue_sha256" in report.result);
 	return report.result.providers;
 }
 test("AT-CAT-07 all providers including link-only entries participate with explicit provenance", () => {
@@ -75,7 +75,7 @@ test("a reference provider never inherits reviewed status from a similarly named
 			],
 		},
 	);
-	assert.ok("providers" in result);
+	assert.ok("queue_sha256" in result);
 	const row = result.providers.find((r) => r.provider === "Netlify");
 	assert.equal(row?.basis, "UNKNOWN");
 	assert.equal(row?.remaining, null);

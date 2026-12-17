@@ -5,10 +5,10 @@ import {
 	Client,
 	StreamableHTTPClientTransport,
 } from "@modelcontextprotocol/client";
-import { callTool, inputs } from "../src/discovery.ts";
-import { parseReferenceCatalog } from "../src/release.ts";
 import spec from "../contracts/openapi-v1.json" with { type: "json" };
 import inspection from "../examples/inspect.json" with { type: "json" };
+import { callTool, inputs } from "../src/discovery.ts";
+import { parseReferenceCatalog } from "../src/release.ts";
 
 const production = "https://zerocost-mcp.vercel.app";
 const root = process.argv[2] ?? production;
@@ -40,6 +40,11 @@ const design = { users: "50", roles: [role] };
 const history = { from: "previous", to: "current" };
 const requests = {
 	get_catalog_status: {},
+	list_providers: { limit: 25 },
+	get_provider: { provider_id: "cloudflare" },
+	list_provider_plans: { provider_id: "cloudflare" },
+	get_catalog_coverage: {},
+
 	get_plan: { plan_id: id },
 	find_free_services: { limit: 25 },
 	estimate_quota: {
@@ -93,11 +98,12 @@ try {
 		const name = (methods.get ?? methods.post).operationId;
 		let args = requests[name];
 		const seen = [];
-		do {
-			const url = new URL(path.replace("{id}", id), root);
+		for (;;) {
+			const url = new URL(path.replace("{id}", args?.provider_id ?? id), root);
 			if (methods.get)
 				for (const [k, v] of Object.entries(args ?? {})) {
-					if (!["planId", "plan_id"].includes(k)) url.searchParams.set(k, v);
+					if (!["planId", "plan_id", "provider_id"].includes(k))
+						url.searchParams.set(k, v);
 				}
 			const res = await fetch(url, {
 				redirect: "error",
@@ -133,10 +139,14 @@ try {
 				seen.push(...data.result.plans.map((p) => p.id));
 			if (name === "estimate_quota")
 				seen.push(...data.result.providers.map((p) => p.provider));
+			if (name === "list_providers")
+				seen.push(...data.result.providers.map((p) => p.provider_id));
+			if (name === "list_provider_plans")
+				seen.push(...data.result.plans.map((p) => p.id));
 			if (!data.result.next_cursor) break;
 			assert(seen.length < catalog.plans.length);
 			args = { ...args, cursor: data.result.next_cursor };
-		} while (true);
+		}
 		if (name === "find_free_services" || name === "estimate_quota") {
 			assert.deepEqual(
 				seen.sort(),

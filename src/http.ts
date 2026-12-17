@@ -16,6 +16,7 @@ import { callTool, DiscoveryError } from "./discovery.ts";
 import { serverFor } from "./mcp.ts";
 import { loadActiveCatalog, publicCatalog } from "./release.ts";
 import type { resourcePolicy } from "./resources.ts";
+import { observe, observeRejection } from "./telemetry.ts";
 
 const host = "127.0.0.1";
 const bodyLimit = 65536;
@@ -37,6 +38,7 @@ function send(res: ServerResponse, status: number, result: unknown) {
 	res.end(JSON.stringify(result));
 }
 function fail(res: ServerResponse, status: number, error: string) {
+	observeRejection(res.req?.url === "/mcp" ? "mcp" : "rest", status);
 	if (status === 413) res.setHeader("Connection", "close");
 	send(res, status, { error });
 }
@@ -47,7 +49,10 @@ function query(params: URLSearchParams) {
 			args.capabilities ??= params.getAll(key);
 			continue;
 		}
-		if (Object.hasOwn(args, key) || ["plan_id", "planId"].includes(key))
+		if (
+			Object.hasOwn(args, key) ||
+			["plan_id", "planId", "provider_id"].includes(key)
+		)
 			throw new DiscoveryError("INVALID_INPUT");
 		if (key === "limit" && /^[1-9][0-9]*$/.test(value))
 			args[key] = Number(value);
@@ -116,13 +121,23 @@ async function handle(
 	const path = url.pathname;
 	const rpc = path === "/mcp";
 	const tool = postRoutes.get(path);
+	const provider = /^\/v1\/providers\/([a-z0-9-]+)(\/plans)?$/.exec(path);
+	const lookup = provider
+		? provider[2]
+			? "list_provider_plans"
+			: "get_provider"
+		: path === "/v1/providers"
+			? "list_providers"
+			: path === "/v1/catalog/coverage"
+				? "get_catalog_coverage"
+				: undefined;
 	const plan = /^\/v1\/plans\/([a-z0-9-]+)(\/changes)?$/.exec(path);
 	// Vercel rewrites can append the matched path parameter to the query.
 	if (
 		remote &&
-		plan &&
+		(plan || provider) &&
 		url.searchParams.getAll("id").length === 1 &&
-		url.searchParams.get("id") === plan[1]
+		url.searchParams.get("id") === (plan ?? provider)?.[1]
 	)
 		url.searchParams.delete("id");
 	const health = path === "/healthz" || path === "/readyz";
@@ -130,6 +145,7 @@ async function handle(
 		!rpc &&
 		!tool &&
 		!plan &&
+		!lookup &&
 		!health &&
 		path !== "/v1/catalog/status" &&
 		path !== "/v1/plans"
@@ -199,6 +215,7 @@ async function handle(
 		return;
 	}
 	const name =
+		lookup ??
 		tool ??
 		(plan
 			? plan[2]
@@ -208,8 +225,13 @@ async function handle(
 				? "find_free_services"
 				: "get_catalog_status");
 	const args = tool ? JSON.parse(body) : query(url.searchParams);
+	if (provider) args.provider_id = provider[1];
 	if (plan) args[plan[2] ? "planId" : "plan_id"] = plan[1];
-	send(res, 200, callTool(load(), name, args));
+	send(
+		res,
+		200,
+		observe("rest", name, () => callTool(load(), name, args)),
+	);
 }
 function makeHandler(
 	remote: boolean,
@@ -217,7 +239,7 @@ function makeHandler(
 	guard?: ReturnType<typeof resourcePolicy>,
 ) {
 	const mcp = createMcpHandler(
-		() => serverFor(remote ? publicCatalog : loadActiveCatalog),
+		() => serverFor(remote ? publicCatalog : loadActiveCatalog, "mcp"),
 		{
 			responseMode: "json",
 			maxSubscriptions: 0,
@@ -258,9 +280,11 @@ function makeHandler(
 			}
 			if (error instanceof SyntaxError) return fail(res, 400, "INVALID_INPUT");
 			if (error instanceof DiscoveryError) {
-				const status = ["PLAN_NOT_FOUND", "SNAPSHOT_NOT_FOUND"].includes(
-					error.message,
-				)
+				const status = [
+					"PLAN_NOT_FOUND",
+					"PROVIDER_NOT_FOUND",
+					"SNAPSHOT_NOT_FOUND",
+				].includes(error.message)
 					? 404
 					: error.message.endsWith("_TOO_LARGE")
 						? 413

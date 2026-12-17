@@ -11,6 +11,11 @@ import { examples } from "./examples.ts";
 
 const catalog = loadCatalog();
 const routes: Record<string, string> = {
+	list_providers: "/v1/providers",
+	get_provider: "/v1/providers/synthetic-api",
+	list_provider_plans: "/v1/providers/synthetic-api/plans",
+	get_catalog_coverage: "/v1/catalog/coverage",
+
 	get_catalog_status: "/v1/catalog/status",
 	get_plan: "/v1/plans/synthetic-api",
 	find_free_services: "/v1/plans?capabilities=api&region=global&limit=1",
@@ -27,6 +32,10 @@ const routes: Record<string, string> = {
 	inspect_repository: "/v1/inspect",
 };
 const gets = new Set([
+	"list_providers",
+	"get_provider",
+	"list_provider_plans",
+	"get_catalog_coverage",
 	"get_catalog_status",
 	"get_plan",
 	"find_free_services",
@@ -35,6 +44,11 @@ const gets = new Set([
 const cases: Record<string, Record<string, unknown>> = {
 	...examples,
 	get_catalog_status: {},
+	list_providers: {},
+	get_provider: { provider_id: "synthetic-api" },
+	list_provider_plans: { provider_id: "synthetic-api" },
+	get_catalog_coverage: {},
+
 	get_plan: { plan_id: "synthetic-api" },
 	find_free_services: { capabilities: ["api"], region: "global", limit: 1 },
 	get_plan_changes: { ...examples.get_plan_changes, planId: "synthetic-api" },
@@ -196,6 +210,9 @@ test("AT-REL-06 reject foreign origins and malformed or oversized requests witho
 		["/v1/validate", { ...post, body: secret.repeat(4000) }, 413],
 		["/v1/validate", { method: "POST", body: secret }, 415],
 		["/v1/plans/no-such-plan", {}, 404],
+		["/v1/providers/no-such-provider", {}, 404],
+		["/v1/providers/synthetic-api?provider_id=wrong", {}, 422],
+		["/v1/providers?cursor=fake", {}, 422],
 		["/v1/validate", {}, 405],
 	] as const) {
 		const response = await request(path, init);

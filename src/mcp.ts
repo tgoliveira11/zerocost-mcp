@@ -7,6 +7,7 @@ import { z } from "zod";
 import { callTool, DiscoveryError, inputs } from "./discovery.ts";
 import { estimatesOutput } from "./estimates.ts";
 import { loadActiveCatalog, outputPlan } from "./release.ts";
+import { observe } from "./telemetry.ts";
 import { extensions } from "./tools.ts";
 import { verdict } from "./validation.ts";
 
@@ -60,7 +61,10 @@ export function outputFor(key: string): z.ZodType<Record<string, unknown>> {
 export function createServer() {
 	return serverFor(loadActiveCatalog);
 }
-export function serverFor(load: typeof loadActiveCatalog) {
+export function serverFor(
+	load: typeof loadActiveCatalog,
+	protocol: "mcp" | "stdio" = "stdio",
+) {
 	const server = new McpServer({ name: "zerocost-mcp", version: "1.1.0-rc.1" });
 	for (const [key, inputSchema] of Object.entries(inputs)) {
 		const ext = Object.hasOwn(extensions, key)
@@ -84,7 +88,9 @@ export function serverFor(load: typeof loadActiveCatalog) {
 			},
 			async (args: unknown) => {
 				try {
-					const report = outputSchema.parse(callTool(load(), name, args));
+					const report = observe(protocol, name, () =>
+						outputSchema.parse(callTool(load(), name, args)),
+					);
 					const body = {
 						structuredContent: report,
 						content: [{ type: "text" as const, text: JSON.stringify(report) }],

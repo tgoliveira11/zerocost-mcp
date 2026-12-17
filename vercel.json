@@ -13,6 +13,22 @@
       "destination": "/api/index"
     },
     {
+      "source": "/v1/providers",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/v1/providers/:id",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/v1/providers/:id/plans",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/v1/catalog/coverage",
+      "destination": "/api/index"
+    },
+    {
       "source": "/v1/inspect",
       "destination": "/api/index"
     },

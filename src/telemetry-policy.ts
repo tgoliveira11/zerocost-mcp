@@ -4,6 +4,10 @@ import { z } from "zod";
 const event = z.strictObject({
 	tool: z.enum([
 		"transport",
+		"list_providers",
+		"get_provider",
+		"list_provider_plans",
+		"get_catalog_coverage",
 		"get_catalog_status",
 		"find_free_services",
 		"get_plan",

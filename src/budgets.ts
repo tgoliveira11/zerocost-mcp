@@ -1,6 +1,11 @@
 // ZC-153 v1. Transport limits and strict per-tool schemas still apply.
 export type OperationClass = "read" | "quota" | "validate" | "design";
 const classes = {
+	list_providers: "read",
+	get_provider: "read",
+	list_provider_plans: "read",
+	get_catalog_coverage: "read",
+
 	get_catalog_status: "read",
 	get_plan: "read",
 	find_free_services: "read",
