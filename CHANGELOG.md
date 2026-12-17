@@ -3,14 +3,11 @@
 ## Unreleased
 
 - docs: Reconcile delivery scope and open release gates across all 53 requirements (ZC-132, DISC-001).
-
 - feat: Track quota aggregation, reset calendars, timezones and independent evidence expiry. Propose term changes through the daily monitor.
 - feat: Calculate conditional balances from matching current-period dashboard readings in the calculator, REST and MCP.
 - fix: Correct Auth0, Codemagic and Mailazy allowances, Google recipient counting and CloudAMQP scope. Decode bounded compressed pricing responses.
-
 - feat: Serve all merged reference plans and quota rules in the browser, REST and MCP with visible uncertainty and licensing notices.
 - feat: Compare previous and current public catalogs and replay workloads across them. Keep private overrides isolated.
-
 - ci: Deploy the synthetic demo from main through Vercel Git integration.
 - feat: Prepare and publish GitHub Releases on explicit owner dispatch with a reviewed changelog and version.
 - feat: Mention the owner when the catalog monitor opens a proposal.

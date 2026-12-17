@@ -13,7 +13,7 @@ Monitor provider dashboard aggregate CPU/invocations/errors, catalog freshness, 
 ## Incident response
 
 1. Suspected wrong quota: mark rule disputed, quarantine, notify maintainer, publish reviewed corrected snapshot; document affected versions and effective dates.
-2. Collector blocked/stale: stop prohibited fetch, preserve last approved fact with stale flag, manual source check, update source strategy; no bypass. Scheduler failure: manually dispatch after checking permissions; status exposes last run.
+2. Collector blocked/stale: stop prohibited fetch, preserve last approved fact with stale flag, manual source check, update source strategy; no bypass. Scheduler failure: inspect GitHub Actions run history for the latest collector outcome. The public catalog status does not expose scheduler health. Check permissions and cost before any authorized manual dispatch.
 3. Quota/cost risk: disable expensive operations or remote endpoint via configuration, avoid paid changes, publish outage notice via docs; offline CLI fallback. Never upgrade automatically.
 4. Security incident: restrict/disable endpoint, revoke affected secret, review logs without exposing PII, rotate credentials, patch and independent review; coordinate disclosure privately. Data tampering: verify digest and rollback.
 5. Deployment failure: redeploy known reviewed commit/snapshot; verify contract smoke tests and health; preserve immutable prior versions. Rollback does not imply obsolete quota facts are current—freshness remains evaluated.
