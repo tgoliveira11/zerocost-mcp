@@ -1,4 +1,4 @@
-import { countSample, sampled } from "./pilot.ts";
+import { countSample, sampled } from "./hosted-metrics.ts";
 import {
 	type TelemetryAttributes,
 	telemetryAttributes,

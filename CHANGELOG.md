@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat: ZC-254 ZC-244 Support ongoing production-only sampled call counts with explicit opt-in and rollback.
 - feat: ZC-233 ZC-235 ZC-237 Use the verified custom MCP address in client setup and add on-demand domain checks.
 
 ## 1.4.0-rc.1 · 2026-12-17

@@ -1,18 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { countSample, withPilot } from "../src/pilot.ts";
+import { countSample, withMetrics } from "../src/hosted-metrics.ts";
 import { observe, observeRejection } from "../src/telemetry.ts";
 
-test("ZC-254 exact deployment and absolute expiry, fail closed across concurrent requests", async (t) => {
+test("ZC-254 hosted metrics require explicit consent and isolate concurrent requests", async (t) => {
 	const start = 1800000000000;
 	const sha = "b".repeat(40);
-	const token = `${sha}:${start}`;
+	const token = "sampled-calls-v1";
 	const env = {
 		VERCEL: "1",
 		VERCEL_ENV: "production",
 		VERCEL_GIT_COMMIT_REF: "vercel-production",
 		VERCEL_GIT_COMMIT_SHA: sha,
-		ZEROCOST_METRICS_PILOT: token,
+		ZEROCOST_METRICS: token,
 	};
 	const prior = process.env;
 	process.env = { ...env };
@@ -29,14 +29,14 @@ test("ZC-254 exact deployment and absolute expiry, fail closed across concurrent
 			secret: "never",
 			result: { status: "UNKNOWN" },
 		}));
-	const run = () => withPilot(emit, call, () => 0);
+	const run = () => withMetrics(emit, call, () => 0);
 	for (const [name, wrong] of Object.entries({
 		...env,
 		VERCEL: "0",
 		VERCEL_ENV: "preview",
 		VERCEL_GIT_COMMIT_REF: "main",
-		VERCEL_GIT_COMMIT_SHA: "a".repeat(40),
-		ZEROCOST_METRICS_PILOT: `${token}x`,
+		VERCEL_GIT_COMMIT_SHA: "A".repeat(40),
+		ZEROCOST_METRICS: `${token}x`,
 	})) {
 		process.env[name] = wrong;
 		run();
@@ -45,10 +45,28 @@ test("ZC-254 exact deployment and absolute expiry, fail closed across concurrent
 		run();
 		Object.assign(process.env, env);
 	}
-	clock.mock.mockImplementation(() => start - 1);
-	run();
-	clock.mock.mockImplementation(() => start);
-	withPilot(
+	for (const invalid of [
+		"",
+		sha.slice(1),
+		`${sha}0`,
+		"g".repeat(40),
+		`${sha}\n`,
+	]) {
+		process.env.VERCEL_GIT_COMMIT_SHA = invalid;
+		run();
+	}
+	Object.assign(process.env, env);
+	for (const invalid of ["", "1", "true", `${token} `, token.toUpperCase()]) {
+		process.env.ZEROCOST_METRICS = invalid;
+		run();
+	}
+	Object.assign(process.env, env);
+	for (const stale of ["", `${sha}:${start}`]) {
+		process.env.ZEROCOST_METRICS_PILOT = stale;
+		run();
+	}
+	delete process.env.ZEROCOST_METRICS_PILOT;
+	withMetrics(
 		emit,
 		() =>
 			countSample({
@@ -59,18 +77,18 @@ test("ZC-254 exact deployment and absolute expiry, fail closed across concurrent
 			}),
 		() => 0,
 	);
-	withPilot(
+	withMetrics(
 		emit,
 		() => observeRejection("cli", 429),
 		() => 0,
 	);
-	withPilot(emit, call, () => {
+	withMetrics(emit, call, () => {
 		throw Error();
 	});
 	assert.equal(events.length, 0);
 	await Promise.all(
 		Array.from({ length: 100 }, (_, i) =>
-			withPilot(
+			withMetrics(
 				emit,
 				async () => {
 					await Promise.resolve();
@@ -88,34 +106,42 @@ test("ZC-254 exact deployment and absolute expiry, fail closed across concurrent
 			{ protocol: "rest", tool: "get_catalog_status", outcome: "unknown" },
 		],
 	]);
-	withPilot(
+	withMetrics(
 		() => {
 			throw Error("offline");
 		},
 		call,
 		() => 0,
 	);
-	withPilot(
+	withMetrics(
 		emit,
 		() => {
-			delete process.env.ZEROCOST_METRICS_PILOT;
+			delete process.env.ZEROCOST_METRICS;
 			call();
 		},
 		() => 0,
 	);
 	Object.assign(process.env, env);
-	withPilot(
+	withMetrics(
 		emit,
 		() => {
-			clock.mock.mockImplementation(() => start + 86400000);
+			process.env.VERCEL_GIT_COMMIT_SHA = "a".repeat(40);
 			call();
 		},
 		() => 0,
 	);
-	run();
+	withMetrics(
+		emit,
+		() => {
+			process.env.ZEROCOST_METRICS_PILOT = "";
+			call();
+		},
+		() => 0,
+	);
+	delete process.env.ZEROCOST_METRICS_PILOT;
 	assert.equal(events.length, 1);
-	clock.mock.mockImplementation(() => start + 86399999);
-	withPilot(
+	clock.mock.mockImplementation(() => start + 365 * 86400000);
+	withMetrics(
 		emit,
 		() => observeRejection("mcp", 429),
 		() => 0,
