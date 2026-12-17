@@ -18,11 +18,11 @@ release,requirement_id,owner_role,title,dependencies,acceptance_test_id,acceptan
 0.2,VAL-07,backend,Capacity and bottlenecks,VAL-06,AT-VAL-07,Cap100 with 2 requests/user -> capacity50; at 51 exceeds; nonnumeric blockers separate; unknown formula gives unknown.,LOCAL_TESTED,docs/engineering/G2.md
 0.2,VAL-08,backend,Cost threshold,VAL-07,AT-VAL-08,Trial expiry and hard cap do not imply charge; unknown pricing yields unknown amount; no auto-upgrade.,LOCAL_TESTED,docs/engineering/G2.md
 0.2,QA-02,qa,Validation regression,VAL-08,AT-QA-02,"All VAL tests pass; monotonic scenario property, permutation invariance and reproducibility tested.",LOCAL_TESTED,docs/engineering/G2.md
-0.3,DES-01,architecture,Architecture graph,VAL-06,AT-DES-01,Unsupported edge rejected or unknown; required role cannot disappear; shared pool semantics preserved.,PROPOSED,NOT_EXECUTED
-0.3,DES-02,backend,Candidate generation,DES-01,AT-DES-02,Small fixture matches brute-force independent oracle; cap violation truncates with coverage flag; no false infeasible.,PROPOSED,NOT_EXECUTED
-0.3,DES-03,backend,Ranking,DES-02,AT-DES-03,Identical snapshot/input gives same ranking; score components returned; non-comparable data not invented.,PROPOSED,NOT_EXECUTED
-0.3,DES-04,backend,Design tool,DES-03,AT-DES-04,"Baseline/peak/growth scenario yields candidate report with assumptions, missing inputs and search completeness.",PROPOSED,NOT_EXECUTED
-0.3,QA-03,qa,Bounded solver tests,"DES-04,OPS-01",AT-QA-03,No explored-node cap overrun; truncated search explicitly marked; local fallback documented for larger workloads.,PROPOSED,NOT_EXECUTED
+0.3,DES-01,architecture,Architecture graph,VAL-06,AT-DES-01,Unsupported edge rejected or unknown; required role cannot disappear; shared pool semantics preserved.,LOCAL_TESTED,docs/engineering/G3.md
+0.3,DES-02,backend,Candidate generation,DES-01,AT-DES-02,Small fixture matches brute-force independent oracle; cap violation truncates with coverage flag; no false infeasible.,LOCAL_TESTED,docs/engineering/G3.md
+0.3,DES-03,backend,Ranking,DES-02,AT-DES-03,Identical snapshot/input gives same ranking; score components returned; non-comparable data not invented.,LOCAL_TESTED,docs/engineering/G3.md
+0.3,DES-04,backend,Design tool,DES-03,AT-DES-04,"Baseline/peak/growth scenario yields candidate report with assumptions, missing inputs and search completeness.",LOCAL_TESTED,docs/engineering/G3.md
+0.3,QA-03,qa,Bounded solver tests,"DES-04,OPS-01",AT-QA-03,No explored-node cap overrun; truncated search explicitly marked; local fallback documented for larger workloads.,LOCAL_TESTED,docs/engineering/G3.md
 0.4,CMP-01,backend,Consistent comparison,DES-04,AT-CMP-01,Disallow mismatched snapshots or re-evaluate; all dimensions and unknowns visible; rank deterministic.,PROPOSED,NOT_EXECUTED
 0.4,CMP-02,backend,Scenario sensitivity,CMP-01,AT-CMP-02,Daily peak can fail while monthly passes; one changed metric yields traceable changed constraints.,PROPOSED,NOT_EXECUTED
 0.4,CMP-03,backend,Deployment plan,CMP-01,AT-CMP-03,"DAG topological order; unmet prerequisites flagged; no command execution, no credentials, no auto-provisioning.",PROPOSED,NOT_EXECUTED

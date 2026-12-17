@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 · Bounded architecture design
+
+The design_zero_cost_stack tool filters capabilities, evaluates pooled workloads and scenario variants, and reports rejected choices. Run node src/cli.ts design_zero_cost_stack "$(cat examples/design.json)". Supported edges use http, sql or events with matching client and server capability tags. Missing integration evidence stays unknown. Status, total-user headroom, distinct plans, optional weakest portability score and stable identifiers determine ranking. Search retains ten options per role, explores 256 nodes by default and never exceeds 2000. TRUNCATED means the results are partial. Narrow capabilities or increase maxNodes locally and reduce limit for long reports. Independent tests compare a small exhaustive oracle and bounded fanout.
+
+[Evidence](docs/engineering/G3.md)
+
 ## 0.2.0 · Deterministic workload validation
 
 Added validate_architecture, estimate_free_capacity, find_bottlenecks and estimate_cost_threshold to CLI and MCP. Each returns the same complete evaluation with ordered constraints, nonnumeric blockers and exact decimal proofs. Try node src/cli.ts validate_architecture "$(cat examples/workload.json)". Use decimal strings for measurements and whole users. Base and perUser denote peak consumption in the stated window. Existing usage is counted once per pool. Give separate pool IDs to separate resources. Omitted windows and unaligned peaks remain unknown. Eligibility assumptions include trial horizon, commercial use, card, overage and prerequisites. Price stays null without a complete tariff. The bundled examples are simulations only. Independent QA exercised boundaries, monotonicity, stale evidence and permutation invariance. The unaligned peak finding has a regression test.
