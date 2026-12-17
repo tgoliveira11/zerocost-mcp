@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
+import { compatible, fieldEvidence, unsupported } from "./field-evidence.ts";
 
 export const slug = z
 	.string()
@@ -108,6 +109,7 @@ const Rule = z
 		resetBasis: z
 			.enum(["calendar-day", "calendar-month", "billing-cycle"])
 			.optional(),
+		fieldEvidence: fieldEvidence.optional(),
 		termEvidence: z
 			.strictObject({
 				urls: z
@@ -147,7 +149,7 @@ const Rule = z
 			!r.effectiveTo || (!!r.effectiveFrom && r.effectiveFrom < r.effectiveTo),
 		"Invalid effective interval",
 	);
-export const PlanSchema = z.strictObject({
+const PlanBase = z.strictObject({
 	id: slug,
 	provider: text,
 	name: text,
@@ -185,7 +187,11 @@ export const PlanSchema = z.strictObject({
 			);
 		}, "Conflicting rule definitions"),
 });
-export type Plan = z.infer<typeof PlanSchema>;
+export const PlanSchema = PlanBase.refine(
+	compatible,
+	"Incompatible field evidence",
+);
+export type Plan = z.infer<typeof PlanBase>;
 const Plans = z
 	.array(PlanSchema)
 	.min(1)
@@ -220,7 +226,14 @@ export function canonical(input: unknown) {
 			...p,
 			regions: p.regions.sort(),
 			capabilities: p.capabilities.sort(),
-			rules: p.rules.sort(compare),
+			rules: p.rules.sort(compare).map((r) => {
+				r.fieldEvidence?.citations.sort((a, b) => {
+					const x = JSON.stringify(a),
+						y = JSON.stringify(b);
+					return x < y ? -1 : x > y ? 1 : 0;
+				});
+				return r;
+			}),
 		}));
 }
 function current(p: Plan, asOf: string) {
@@ -229,6 +242,7 @@ function current(p: Plan, asOf: string) {
 		asOf < p.source.reviewDue &&
 		p.rules.every(
 			(r) =>
+				unsupported(r, asOf).length === 0 &&
 				(!r.effectiveFrom || r.effectiveFrom <= asOf) &&
 				(!r.effectiveTo || asOf < r.effectiveTo),
 		)

@@ -8022,6 +8022,202 @@
                         ]
                       }
                     },
+                    "fieldEvidence": {
+                      "type": "object",
+                      "properties": {
+                        "product": {
+                          "type": "string",
+                          "maxLength": 80,
+                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "edition": {
+                          "type": "string",
+                          "maxLength": 80,
+                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                        },
+                        "citations": {
+                          "maxItems": 21,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "provider": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "product": {
+                                "type": "string",
+                                "maxLength": 80,
+                                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "edition": {
+                                "type": "string",
+                                "maxLength": 80,
+                                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "plan": {
+                                "type": "string",
+                                "maxLength": 80,
+                                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "rule": {
+                                "type": "string",
+                                "maxLength": 80,
+                                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "meter": {
+                                "type": "string",
+                                "maxLength": 80,
+                                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "window": {
+                                "type": "string",
+                                "maxLength": 80,
+                                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "unit": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "scope": {
+                                "type": "string",
+                                "maxLength": 80,
+                                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                              },
+                              "field": {
+                                "type": "string",
+                                "enum": [
+                                  "limit",
+                                  "unit",
+                                  "scope",
+                                  "aggregation",
+                                  "resetBasis",
+                                  "resetZone",
+                                  "eligibility"
+                                ]
+                              },
+                              "value": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 512
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "direct",
+                                  "inference",
+                                  "secondary",
+                                  "caller"
+                                ]
+                              },
+                              "url": {
+                                "type": "string",
+                                "maxLength": 512,
+                                "format": "uri"
+                              },
+                              "locator": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "normalization": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 160
+                              },
+                              "uncertainty": {
+                                "type": "string",
+                                "enum": [
+                                  "none",
+                                  "unknown",
+                                  "conditional"
+                                ]
+                              },
+                              "observed": {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              "reviewDue": {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              "from": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "date",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "until": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "date",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "provider",
+                              "product",
+                              "edition",
+                              "plan",
+                              "rule",
+                              "meter",
+                              "window",
+                              "unit",
+                              "scope",
+                              "field",
+                              "value",
+                              "kind",
+                              "url",
+                              "locator",
+                              "normalization",
+                              "uncertainty",
+                              "observed",
+                              "reviewDue",
+                              "from",
+                              "until"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "product",
+                        "edition",
+                        "citations"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "unsupported": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "limit",
+                          "unit",
+                          "scope",
+                          "aggregation",
+                          "resetBasis",
+                          "resetZone",
+                          "eligibility"
+                        ]
+                      }
+                    },
                     "reference_difference": {
                       "type": "string"
                     },
@@ -8385,6 +8581,187 @@
                                   "billing-cycle"
                                 ]
                               },
+                              "fieldEvidence": {
+                                "type": "object",
+                                "properties": {
+                                  "product": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                  },
+                                  "edition": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                  },
+                                  "citations": {
+                                    "maxItems": 21,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "provider": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 160
+                                        },
+                                        "product": {
+                                          "type": "string",
+                                          "maxLength": 80,
+                                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                        },
+                                        "edition": {
+                                          "type": "string",
+                                          "maxLength": 80,
+                                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                        },
+                                        "plan": {
+                                          "type": "string",
+                                          "maxLength": 80,
+                                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                        },
+                                        "rule": {
+                                          "type": "string",
+                                          "maxLength": 80,
+                                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                        },
+                                        "meter": {
+                                          "type": "string",
+                                          "maxLength": 80,
+                                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                        },
+                                        "window": {
+                                          "type": "string",
+                                          "maxLength": 80,
+                                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                        },
+                                        "unit": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 160
+                                        },
+                                        "scope": {
+                                          "type": "string",
+                                          "maxLength": 80,
+                                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                        },
+                                        "field": {
+                                          "type": "string",
+                                          "enum": [
+                                            "limit",
+                                            "unit",
+                                            "scope",
+                                            "aggregation",
+                                            "resetBasis",
+                                            "resetZone",
+                                            "eligibility"
+                                          ]
+                                        },
+                                        "value": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 512
+                                        },
+                                        "kind": {
+                                          "type": "string",
+                                          "enum": [
+                                            "direct",
+                                            "inference",
+                                            "secondary",
+                                            "caller"
+                                          ]
+                                        },
+                                        "url": {
+                                          "type": "string",
+                                          "maxLength": 512,
+                                          "format": "uri"
+                                        },
+                                        "locator": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 160
+                                        },
+                                        "normalization": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 160
+                                        },
+                                        "uncertainty": {
+                                          "type": "string",
+                                          "enum": [
+                                            "none",
+                                            "unknown",
+                                            "conditional"
+                                          ]
+                                        },
+                                        "observed": {
+                                          "type": "string",
+                                          "format": "date",
+                                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                        },
+                                        "reviewDue": {
+                                          "type": "string",
+                                          "format": "date",
+                                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                        },
+                                        "from": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string",
+                                              "format": "date",
+                                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "until": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string",
+                                              "format": "date",
+                                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "provider",
+                                        "product",
+                                        "edition",
+                                        "plan",
+                                        "rule",
+                                        "meter",
+                                        "window",
+                                        "unit",
+                                        "scope",
+                                        "field",
+                                        "value",
+                                        "kind",
+                                        "url",
+                                        "locator",
+                                        "normalization",
+                                        "uncertainty",
+                                        "observed",
+                                        "reviewDue",
+                                        "from",
+                                        "until"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "product",
+                                  "edition",
+                                  "citations"
+                                ],
+                                "additionalProperties": false
+                              },
                               "termEvidence": {
                                 "type": "object",
                                 "properties": {
@@ -8699,6 +9076,187 @@
                                   "calendar-month",
                                   "billing-cycle"
                                 ]
+                              },
+                              "fieldEvidence": {
+                                "type": "object",
+                                "properties": {
+                                  "product": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                  },
+                                  "edition": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                  },
+                                  "citations": {
+                                    "maxItems": 21,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "provider": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 160
+                                        },
+                                        "product": {
+                                          "type": "string",
+                                          "maxLength": 80,
+                                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                        },
+                                        "edition": {
+                                          "type": "string",
+                                          "maxLength": 80,
+                                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                        },
+                                        "plan": {
+                                          "type": "string",
+                                          "maxLength": 80,
+                                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                        },
+                                        "rule": {
+                                          "type": "string",
+                                          "maxLength": 80,
+                                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                        },
+                                        "meter": {
+                                          "type": "string",
+                                          "maxLength": 80,
+                                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                        },
+                                        "window": {
+                                          "type": "string",
+                                          "maxLength": 80,
+                                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                        },
+                                        "unit": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 160
+                                        },
+                                        "scope": {
+                                          "type": "string",
+                                          "maxLength": 80,
+                                          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                        },
+                                        "field": {
+                                          "type": "string",
+                                          "enum": [
+                                            "limit",
+                                            "unit",
+                                            "scope",
+                                            "aggregation",
+                                            "resetBasis",
+                                            "resetZone",
+                                            "eligibility"
+                                          ]
+                                        },
+                                        "value": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 512
+                                        },
+                                        "kind": {
+                                          "type": "string",
+                                          "enum": [
+                                            "direct",
+                                            "inference",
+                                            "secondary",
+                                            "caller"
+                                          ]
+                                        },
+                                        "url": {
+                                          "type": "string",
+                                          "maxLength": 512,
+                                          "format": "uri"
+                                        },
+                                        "locator": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 160
+                                        },
+                                        "normalization": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 160
+                                        },
+                                        "uncertainty": {
+                                          "type": "string",
+                                          "enum": [
+                                            "none",
+                                            "unknown",
+                                            "conditional"
+                                          ]
+                                        },
+                                        "observed": {
+                                          "type": "string",
+                                          "format": "date",
+                                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                        },
+                                        "reviewDue": {
+                                          "type": "string",
+                                          "format": "date",
+                                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                        },
+                                        "from": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string",
+                                              "format": "date",
+                                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "until": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string",
+                                              "format": "date",
+                                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "provider",
+                                        "product",
+                                        "edition",
+                                        "plan",
+                                        "rule",
+                                        "meter",
+                                        "window",
+                                        "unit",
+                                        "scope",
+                                        "field",
+                                        "value",
+                                        "kind",
+                                        "url",
+                                        "locator",
+                                        "normalization",
+                                        "uncertainty",
+                                        "observed",
+                                        "reviewDue",
+                                        "from",
+                                        "until"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "product",
+                                  "edition",
+                                  "citations"
+                                ],
+                                "additionalProperties": false
                               },
                               "termEvidence": {
                                 "type": "object",
@@ -9287,6 +9845,187 @@
                                 "billing-cycle"
                               ]
                             },
+                            "fieldEvidence": {
+                              "type": "object",
+                              "properties": {
+                                "product": {
+                                  "type": "string",
+                                  "maxLength": 80,
+                                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "edition": {
+                                  "type": "string",
+                                  "maxLength": 80,
+                                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "citations": {
+                                  "maxItems": 21,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "provider": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 160
+                                      },
+                                      "product": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                      },
+                                      "edition": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                      },
+                                      "plan": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                      },
+                                      "rule": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                      },
+                                      "meter": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                      },
+                                      "window": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                      },
+                                      "unit": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 160
+                                      },
+                                      "scope": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                      },
+                                      "field": {
+                                        "type": "string",
+                                        "enum": [
+                                          "limit",
+                                          "unit",
+                                          "scope",
+                                          "aggregation",
+                                          "resetBasis",
+                                          "resetZone",
+                                          "eligibility"
+                                        ]
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 512
+                                      },
+                                      "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                          "direct",
+                                          "inference",
+                                          "secondary",
+                                          "caller"
+                                        ]
+                                      },
+                                      "url": {
+                                        "type": "string",
+                                        "maxLength": 512,
+                                        "format": "uri"
+                                      },
+                                      "locator": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 160
+                                      },
+                                      "normalization": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 160
+                                      },
+                                      "uncertainty": {
+                                        "type": "string",
+                                        "enum": [
+                                          "none",
+                                          "unknown",
+                                          "conditional"
+                                        ]
+                                      },
+                                      "observed": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                      },
+                                      "reviewDue": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                      },
+                                      "from": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "format": "date",
+                                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "until": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "format": "date",
+                                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "provider",
+                                      "product",
+                                      "edition",
+                                      "plan",
+                                      "rule",
+                                      "meter",
+                                      "window",
+                                      "unit",
+                                      "scope",
+                                      "field",
+                                      "value",
+                                      "kind",
+                                      "url",
+                                      "locator",
+                                      "normalization",
+                                      "uncertainty",
+                                      "observed",
+                                      "reviewDue",
+                                      "from",
+                                      "until"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "product",
+                                "edition",
+                                "citations"
+                              ],
+                              "additionalProperties": false
+                            },
                             "termEvidence": {
                               "type": "object",
                               "properties": {
@@ -9601,6 +10340,187 @@
                                 "calendar-month",
                                 "billing-cycle"
                               ]
+                            },
+                            "fieldEvidence": {
+                              "type": "object",
+                              "properties": {
+                                "product": {
+                                  "type": "string",
+                                  "maxLength": 80,
+                                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "edition": {
+                                  "type": "string",
+                                  "maxLength": 80,
+                                  "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                },
+                                "citations": {
+                                  "maxItems": 21,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "provider": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 160
+                                      },
+                                      "product": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                      },
+                                      "edition": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                      },
+                                      "plan": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                      },
+                                      "rule": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                      },
+                                      "meter": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                      },
+                                      "window": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                      },
+                                      "unit": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 160
+                                      },
+                                      "scope": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                                      },
+                                      "field": {
+                                        "type": "string",
+                                        "enum": [
+                                          "limit",
+                                          "unit",
+                                          "scope",
+                                          "aggregation",
+                                          "resetBasis",
+                                          "resetZone",
+                                          "eligibility"
+                                        ]
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 512
+                                      },
+                                      "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                          "direct",
+                                          "inference",
+                                          "secondary",
+                                          "caller"
+                                        ]
+                                      },
+                                      "url": {
+                                        "type": "string",
+                                        "maxLength": 512,
+                                        "format": "uri"
+                                      },
+                                      "locator": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 160
+                                      },
+                                      "normalization": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 160
+                                      },
+                                      "uncertainty": {
+                                        "type": "string",
+                                        "enum": [
+                                          "none",
+                                          "unknown",
+                                          "conditional"
+                                        ]
+                                      },
+                                      "observed": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                      },
+                                      "reviewDue": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                      },
+                                      "from": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "format": "date",
+                                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "until": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "format": "date",
+                                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "provider",
+                                      "product",
+                                      "edition",
+                                      "plan",
+                                      "rule",
+                                      "meter",
+                                      "window",
+                                      "unit",
+                                      "scope",
+                                      "field",
+                                      "value",
+                                      "kind",
+                                      "url",
+                                      "locator",
+                                      "normalization",
+                                      "uncertainty",
+                                      "observed",
+                                      "reviewDue",
+                                      "from",
+                                      "until"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "product",
+                                "edition",
+                                "citations"
+                              ],
+                              "additionalProperties": false
                             },
                             "termEvidence": {
                               "type": "object",

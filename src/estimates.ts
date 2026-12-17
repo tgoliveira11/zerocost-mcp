@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
+import { fieldEvidence, gaps, unsupported } from "./field-evidence.ts";
 
 function readQueue() {
 	const rows = z
@@ -102,6 +103,8 @@ export const estimatesOutput = z.strictObject({
 				]),
 			),
 
+			fieldEvidence: fieldEvidence.optional(),
+			unsupported: gaps.optional(),
 			reference_difference: z.string().optional(),
 			basis: z.enum(["REFERENCE_ONLY", "REVIEWED_LIMIT", "UNKNOWN"]),
 			validation_required: z.literal(true),
@@ -258,7 +261,11 @@ export function estimates(
 			...(stale ? ["expired_evidence" as const] : []),
 			...(s && !rule && s.limit === undefined ? ["matched_rule" as const] : []),
 		];
-		const blocked = stale || (!meter && (formulaPending || resetUnknown));
+		const absent = rule ? unsupported(rule, now) : [];
+		const blocked =
+			absent.length > 0 ||
+			stale ||
+			(!meter && (formulaPending || resetUnknown));
 		const limit = s?.limit ?? rule?.limit ?? null;
 		const basis =
 			s?.limit !== undefined || (local && rule)
@@ -268,6 +275,9 @@ export function estimates(
 					: "UNKNOWN";
 		return {
 			provider: q.name,
+			...(rule?.fieldEvidence
+				? { fieldEvidence: rule.fieldEvidence, unsupported: absent }
+				: {}),
 			verification_url:
 				rule && plan && rule.termEvidence?.fields.includes("limit")
 					? rule.termEvidence.urls[0]
@@ -305,6 +315,7 @@ export function estimates(
 				(local
 					? "Provider terms apply. Verify the source license before reuse. "
 					: "") +
+				(absent.length ? "Insufficient field evidence. " : "") +
 				(stale ? "Source outside review period. " : "") +
 				(local && rule
 					? "Reference difference is arithmetic only. Confirm the source and usage. "
