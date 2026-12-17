@@ -12,7 +12,7 @@ import { verdict } from "./validation.ts";
 
 const envelope = {
 	schema_version: z.literal("0.1"),
-	engine_version: z.literal("1.0.0-rc.4"),
+	engine_version: z.literal("1.1.0-rc.1"),
 	catalog_version: z.string(),
 	catalog_sha256: z.string().regex(/^[a-f0-9]{64}$/),
 	synthetic: z.boolean(),
@@ -61,7 +61,7 @@ export function createServer() {
 	return serverFor(loadActiveCatalog);
 }
 export function serverFor(load: typeof loadActiveCatalog) {
-	const server = new McpServer({ name: "zerocost-mcp", version: "1.0.0-rc.4" });
+	const server = new McpServer({ name: "zerocost-mcp", version: "1.1.0-rc.1" });
 	for (const [key, inputSchema] of Object.entries(inputs)) {
 		const ext = Object.hasOwn(extensions, key)
 			? extensions[key as keyof typeof extensions]

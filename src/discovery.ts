@@ -155,7 +155,7 @@ export function callTool(catalog: Catalog, name: string, input: unknown) {
 	const result = run(catalog, name, input);
 	const report = {
 		schema_version: "0.1",
-		engine_version: "1.0.0-rc.4",
+		engine_version: "1.1.0-rc.1",
 		catalog_version: catalog.version,
 		catalog_sha256: catalog.digest,
 		synthetic: catalog.synthetic,

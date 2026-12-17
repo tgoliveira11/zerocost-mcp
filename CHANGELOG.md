@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.1.0-rc.1 · 2026-12-17
+
 - ci: ZC-62 Restrict production delivery to verified owner-published GitHub Releases, including release candidates.
 - docs: ZC-145 DISC-014 Prepare 39 unsent technical clarification packets and an evidence intake register.
 - docs: ZC-143 DISC-012 Record active-series sampling gaps and bounded offline statistical comparisons.
@@ -29,6 +31,9 @@
 - feat: Mention the owner when the catalog monitor opens a proposal.
 - chore: Standardize feature branches and validate names in CI.
 - feat: Add 25 reference providers in [#12](https://github.com/tgoliveira11/zerocost-mcp/pull/12), bringing the total to 56.
+- Catalog plans added 0, updated 23, removed 0.
+
+[Compare source changes](https://github.com/tgoliveira11/zerocost-mcp/compare/45a2ffb5e61f21f6721a9ca577162169aa64bb47...6558e55c6b82334eb925fcaa396c51b211f19064)
 
 ## 1.0.0-rc.4 · Automated reference proposals
 
