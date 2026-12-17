@@ -1,6 +1,8 @@
-# ZC-254 · One production metrics pilot
+# ZC-254 · Historical 24-hour pilot
 
-[ZC-254](https://tgoliveira11.atlassian.net/browse/ZC-254) · [ZC-244](https://tgoliveira11.atlassian.net/browse/ZC-244) · [Policy](ZC-156.md) · [Adapter](../../src/pilot.ts) · [Tests](../../test/pilot.test.ts)
+Archived procedure for v1.3.0-rc.1 only. Do not use these instructions to activate metrics. See the [ongoing call counting notice and current operator controls](ZC-254.md).
+
+[ZC-254](https://tgoliveira11.atlassian.net/browse/ZC-254) · [ZC-244](https://tgoliveira11.atlassian.net/browse/ZC-244) · [Policy](ZC-156.md) · [Adapter](https://github.com/tgoliveira11/zerocost-mcp/blob/v1.3.0-rc.1/src/pilot.ts) · [Tests](https://github.com/tgoliveira11/zerocost-mcp/blob/v1.3.0-rc.1/test/pilot.test.ts)
 
 ## Public notice
 
@@ -18,4 +20,4 @@ For emergency withdrawal [pause this project](https://vercel.com/docs/projects/m
 
 ## Verification
 
-The pinned Apache-2.0 @vercel/functions 4.0.3 metric API writes via Vercel runtime IPC or nonblocking FIFO. No custom endpoint, retries, app queue or SDK credentials. The lock adds Apache-2.0, MIT and ISC dependencies. The isolated [staging check](../../scripts/check-pilot.mjs) runs through node scripts/check-hosted.mjs using synthetic IPC, stripped environment and loopback. Run npm run check for concurrent isolation, sampling, policy and clock boundaries. These checks establish dispatch only. Record actual deployment, ingestion, spend and withdrawal separately.
+The pinned Apache-2.0 @vercel/functions 4.0.3 metric API writes via Vercel runtime IPC or nonblocking FIFO. No custom endpoint, retries, app queue or SDK credentials. The lock adds Apache-2.0, MIT and ISC dependencies. The isolated [staging check](https://github.com/tgoliveira11/zerocost-mcp/blob/v1.3.0-rc.1/scripts/check-pilot.mjs) runs through node scripts/check-hosted.mjs using synthetic IPC, stripped environment and loopback. Run npm run check for concurrent isolation, sampling, policy and clock boundaries. These checks establish dispatch only. Record actual deployment, ingestion, spend and withdrawal separately.

@@ -26,7 +26,7 @@ const other = new Set([
 	"http://127.0.0.1:8787",
 	"http://127.0.0.1:8787/mcp",
 	"https://github.com/tgoliveira11/zerocost-mcp",
-	"https://github.com/tgoliveira11/zerocost-mcp/blob/main/docs/engineering/ZC-254-pilot.md",
+	"https://github.com/tgoliveira11/zerocost-mcp/blob/main/docs/engineering/ZC-254.md",
 	"https://tgoliveira11.atlassian.net/browse/ZC-138",
 ]);
 const fallback =

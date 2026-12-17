@@ -53,7 +53,11 @@ function send(res: ServerResponse, status: number, result: unknown) {
 	res.end(JSON.stringify(result));
 }
 function fail(res: ServerResponse, status: number, error: string) {
-	observeRejection(res.req?.url === "/mcp" ? "mcp" : "rest", status);
+	const target = res.req?.url;
+	observeRejection(
+		target === "/mcp" || target?.startsWith("/mcp?") ? "mcp" : "rest",
+		status,
+	);
 	if (status === 413) res.setHeader("Connection", "close");
 	send(res, status, { error });
 }

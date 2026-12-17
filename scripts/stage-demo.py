@@ -25,7 +25,7 @@ def copy(name, dest=None):
 def write(name,obj):
     (target/name).write_text(json.dumps(obj,indent=2)+"\n")
 
-for name in "admission budgets concurrency providers provider-api coverage telemetry telemetry-policy validators pilot billing-cycle catalog comparison deployment design discovery eligibility estimates field-evidence history http inspect math mcp rank release tools validation windows".split():
+for name in "admission budgets concurrency providers provider-api coverage telemetry telemetry-policy validators hosted-metrics billing-cycle catalog comparison deployment design discovery eligibility estimates field-evidence history http inspect math mcp rank release tools validation windows".split():
     copy("dist/"+name+".js")
 for name in ("source-queue","admissions","references","references-previous"):
     copy("data/"+name+".json")

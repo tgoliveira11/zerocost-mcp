@@ -1,4 +1,4 @@
-import { countSample, sampled } from "./pilot.ts";
+import { canCountCall, countCall } from "./hosted-metrics.ts";
 import {
 	type TelemetryAttributes,
 	telemetryAttributes,
@@ -38,8 +38,8 @@ function submit(
 	outcome: TelemetryAttributes["outcome"],
 	extras: Partial<Pick<Event, "durationMs" | "responseBytes" | "status">>,
 ) {
-	if (sampled()) {
-		countSample(telemetryAttributes({ protocol, tool, outcome }));
+	if (canCountCall()) {
+		countCall(telemetryAttributes({ protocol, tool, outcome }));
 		return;
 	}
 	const config = active;
@@ -77,7 +77,7 @@ function submit(
 }
 
 export function observeRejection(protocol: Protocol, status: number) {
-	if (!sampled() && (!active || busy)) return;
+	if (!canCountCall() && (!active || busy)) return;
 	const outcome =
 		status === 429
 			? "limited"
@@ -92,8 +92,8 @@ export function observeRejection(protocol: Protocol, status: number) {
 }
 
 export function observe<T>(protocol: Protocol, tool: string, fn: () => T): T {
-	if (!sampled() && (!active || busy)) return fn();
-	const start = sampled() ? 0 : performance.now();
+	if (!canCountCall() && (!active || busy)) return fn();
+	const start = canCountCall() ? 0 : performance.now();
 	let result: T;
 	try {
 		result = fn();
@@ -111,7 +111,7 @@ export function observe<T>(protocol: Protocol, tool: string, fn: () => T): T {
 								? "timeout"
 								: "error";
 			submit(protocol, tool, outcome, {
-				durationMs: sampled()
+				durationMs: canCountCall()
 					? undefined
 					: Math.round(performance.now() - start),
 			});
@@ -131,8 +131,10 @@ export function observe<T>(protocol: Protocol, tool: string, fn: () => T): T {
 				? "unknown"
 				: "success";
 		submit(protocol, tool, outcome, {
-			durationMs: sampled() ? undefined : Math.round(performance.now() - start),
-			responseBytes: sampled()
+			durationMs: canCountCall()
+				? undefined
+				: Math.round(performance.now() - start),
+			responseBytes: canCountCall()
 				? undefined
 				: Buffer.byteLength(JSON.stringify(result)),
 		});
