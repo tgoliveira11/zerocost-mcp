@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { fleetConfigured, reserve } from "./fleet.ts";
 import { telemetryAttributes } from "./telemetry-policy.ts";
 
 type Emit = (name: string, value: number, tags: Record<string, string>) => void;
@@ -49,4 +50,24 @@ export function countCall(value: unknown) {
 	} catch {
 		/* Never log, retry or affect dispatch. */
 	}
+}
+
+// The observation hook runs after service admission. Rejections before
+// dispatch are independently charged to the export allowance only.
+export function withReservedMetrics<T>(
+	emit: Emit,
+	run: () => T,
+	keepAlive: (task: Promise<void>) => void,
+) {
+	if (!fleetConfigured()) return withMetrics(emit, run);
+	const sha = process.env.VERCEL_GIT_COMMIT_SHA;
+	if (!sha || !allowed(sha)) return run();
+	return withMetrics((name, value, tags) => {
+		const task = reserve("export")
+			.then((granted) => {
+				if (granted && allowed(sha)) emit(name, value, tags);
+			})
+			.catch(() => {});
+		keepAlive(task);
+	}, run);
 }

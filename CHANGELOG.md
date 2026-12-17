@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: ZC-155 ZC-244 Add dormant transactional fleet admission and separate export reservations.
+
 ## 1.5.0-rc.1 · 2026-12-17
 
 - feat: ZC-254 ZC-244 Count every eligible production invocation once with explicit opt-in and rollback.

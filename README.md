@@ -1,5 +1,7 @@
 # ZeroCost MCP
 
+[Distributed financial controls and activation prerequisites](docs/engineering/FLEET.md) · Inactive by default.
+
 **Hosted privacy** · [Vercel counts every eligible hosted call when enabled, data fields and local alternatives](docs/engineering/ZC-254.md).
 
 See the [candidate directory, status page and offline dashboard](docs/USAGE.md#candidate-pages-and-operator-report) for their availability and limits.

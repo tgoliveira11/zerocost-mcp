@@ -9,7 +9,7 @@
 	},
 	"packageManager": "npm@11.21.3",
 	"scripts": {
-		"check": "tsc --noEmit && biome check src test scripts/*.ts && node --test test/*.test.ts test/*.test.mjs && python3 scripts/check-discovery.py",
+		"check": "tsc --noEmit && biome check src test scripts/*.ts && node --test test/*.test.ts test/*.test.mjs coordinator/*.test.mjs && python3 scripts/check-discovery.py",
 		"test": "node --test test/*.test.ts test/*.test.mjs",
 		"cli": "node --import ./scripts/local.ts src/cli.ts",
 		"mcp": "node --import ./scripts/local.ts src/mcp.ts",
