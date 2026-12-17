@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { billingCycle, cyclePeriod, periodFor } from "./billing-cycle.ts";
-import { calendarWindow, slug } from "./catalog.ts";
+import { calendarWindow, populationPolicy, slug } from "./catalog.ts";
 import { eligibility, requirements } from "./eligibility.ts";
 import { activeDisputes, unsupported } from "./field-evidence.ts";
 import {
@@ -15,7 +15,30 @@ import {
 import type { DiscoveryCatalog } from "./release.ts";
 import { distribution, windowBounds, windowProof } from "./windows.ts";
 
+const count = z
+	.string()
+	.max(38)
+	.regex(/^(0|[1-9][0-9]*)$/);
+export const population = populationPolicy
+	.extend({
+		counts: z.array(count).min(1).max(2),
+		overlap: count.optional(),
+	})
+	.refine(
+		(p) =>
+			p.overlap === undefined ||
+			(p.counts.length === 2 &&
+				p.counts.every((n) => compare(n, p.overlap ?? "0") >= 0)),
+	);
+export function distinct(p: z.infer<typeof population>) {
+	const [a, b] = p.counts;
+	if (b === undefined) return a;
+	if (p.overlap === undefined) return;
+	return subtract(add(a, b), p.overlap);
+}
+
 export const measurement = z.strictObject({
+	population: population.optional(),
 	metric: slug,
 	unit: z.string().regex(/^[a-zA-Z][a-zA-Z0-9-]{0,31}$/),
 	window: slug,
@@ -250,6 +273,40 @@ export function evaluate(
 			}
 			if (!catalog.synthetic && w.needs?.prerequisitesMet !== true)
 				unknown.push(`${label}:confirm-conditions`);
+			if (m.population || r.population) {
+				const x = m.population;
+				if (
+					!x ||
+					!r.population ||
+					b.ids.length !== 1 ||
+					x.kind !== r.population.kind ||
+					x.boundary !== r.population.boundary ||
+					m.scope !== x.boundary ||
+					m.unit !== "count" ||
+					m.base !== "0" ||
+					m.existing !== "0" ||
+					(m.perUser ?? "0") !== "0"
+				) {
+					b.incomplete = true;
+					unknown.push(label + ":incompatible-population");
+					continue;
+				}
+				const total = distinct(x);
+				if (total === undefined) {
+					b.incomplete = true;
+					unknown.push(label + ":unknown-overlap");
+					continue;
+				}
+				b.fixed = total;
+				b.existing = "0";
+				conditional.push(label + ":caller-population");
+				assumptions.push(
+					[label, m.pool, x.kind, x.boundary, "inclusive-total", total].join(
+						"|",
+					),
+				);
+				continue;
+			}
 			const norm = (v: string) => convert(v, m.unit, r.unit);
 			b.fixed = add(b.fixed, norm(m.base));
 			b.slope = add(b.slope, norm(m.perUser ?? "0"));
@@ -363,7 +420,7 @@ export function evaluate(
 						: add(capacity, "1"),
 			status: exceed
 				? "EXCEEDS_LIMIT"
-				: (period || bounds) && known
+				: (period || bounds || r.population) && known
 					? "CONDITIONAL"
 					: known && !("reference" in catalog)
 						? "VERIFIED_WITHIN_LIMITS"

@@ -2522,6 +2522,50 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "population": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "monthly-active",
+                                  "registered",
+                                  "retained",
+                                  "qualified"
+                                ]
+                              },
+                              "boundary": {
+                                "type": "string",
+                                "enum": [
+                                  "tenant",
+                                  "application",
+                                  "account",
+                                  "organization"
+                                ]
+                              },
+                              "counts": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "maxLength": 38,
+                                  "pattern": "^(0|[1-9][0-9]*)$"
+                                }
+                              },
+                              "overlap": {
+                                "type": "string",
+                                "maxLength": 38,
+                                "pattern": "^(0|[1-9][0-9]*)$"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "boundary",
+                              "counts"
+                            ],
+                            "additionalProperties": false
+                          },
                           "metric": {
                             "type": "string",
                             "maxLength": 80,
@@ -3559,6 +3603,50 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "population": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "monthly-active",
+                                  "registered",
+                                  "retained",
+                                  "qualified"
+                                ]
+                              },
+                              "boundary": {
+                                "type": "string",
+                                "enum": [
+                                  "tenant",
+                                  "application",
+                                  "account",
+                                  "organization"
+                                ]
+                              },
+                              "counts": {
+                                "minItems": 1,
+                                "maxItems": 2,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "maxLength": 38,
+                                  "pattern": "^(0|[1-9][0-9]*)$"
+                                }
+                              },
+                              "overlap": {
+                                "type": "string",
+                                "maxLength": 38,
+                                "pattern": "^(0|[1-9][0-9]*)$"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "boundary",
+                              "counts"
+                            ],
+                            "additionalProperties": false
+                          },
                           "metric": {
                             "type": "string",
                             "maxLength": 80,
@@ -4651,6 +4739,50 @@
                   "items": {
                     "type": "object",
                     "properties": {
+                      "population": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "monthly-active",
+                              "registered",
+                              "retained",
+                              "qualified"
+                            ]
+                          },
+                          "boundary": {
+                            "type": "string",
+                            "enum": [
+                              "tenant",
+                              "application",
+                              "account",
+                              "organization"
+                            ]
+                          },
+                          "counts": {
+                            "minItems": 1,
+                            "maxItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 38,
+                              "pattern": "^(0|[1-9][0-9]*)$"
+                            }
+                          },
+                          "overlap": {
+                            "type": "string",
+                            "maxLength": 38,
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "boundary",
+                          "counts"
+                        ],
+                        "additionalProperties": false
+                      },
                       "metric": {
                         "type": "string",
                         "maxLength": 80,
@@ -4890,6 +5022,50 @@
                         "items": {
                           "type": "object",
                           "properties": {
+                            "population": {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "monthly-active",
+                                    "registered",
+                                    "retained",
+                                    "qualified"
+                                  ]
+                                },
+                                "boundary": {
+                                  "type": "string",
+                                  "enum": [
+                                    "tenant",
+                                    "application",
+                                    "account",
+                                    "organization"
+                                  ]
+                                },
+                                "counts": {
+                                  "minItems": 1,
+                                  "maxItems": 2,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 38,
+                                    "pattern": "^(0|[1-9][0-9]*)$"
+                                  }
+                                },
+                                "overlap": {
+                                  "type": "string",
+                                  "maxLength": 38,
+                                  "pattern": "^(0|[1-9][0-9]*)$"
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "boundary",
+                                "counts"
+                              ],
+                              "additionalProperties": false
+                            },
                             "metric": {
                               "type": "string",
                               "maxLength": 80,
@@ -5895,6 +6071,50 @@
                   "items": {
                     "type": "object",
                     "properties": {
+                      "population": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "monthly-active",
+                              "registered",
+                              "retained",
+                              "qualified"
+                            ]
+                          },
+                          "boundary": {
+                            "type": "string",
+                            "enum": [
+                              "tenant",
+                              "application",
+                              "account",
+                              "organization"
+                            ]
+                          },
+                          "counts": {
+                            "minItems": 1,
+                            "maxItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 38,
+                              "pattern": "^(0|[1-9][0-9]*)$"
+                            }
+                          },
+                          "overlap": {
+                            "type": "string",
+                            "maxLength": 38,
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "boundary",
+                          "counts"
+                        ],
+                        "additionalProperties": false
+                      },
                       "metric": {
                         "type": "string",
                         "maxLength": 80,
@@ -6720,6 +6940,50 @@
                   "items": {
                     "type": "object",
                     "properties": {
+                      "population": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "monthly-active",
+                              "registered",
+                              "retained",
+                              "qualified"
+                            ]
+                          },
+                          "boundary": {
+                            "type": "string",
+                            "enum": [
+                              "tenant",
+                              "application",
+                              "account",
+                              "organization"
+                            ]
+                          },
+                          "counts": {
+                            "minItems": 1,
+                            "maxItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 38,
+                              "pattern": "^(0|[1-9][0-9]*)$"
+                            }
+                          },
+                          "overlap": {
+                            "type": "string",
+                            "maxLength": 38,
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "boundary",
+                          "counts"
+                        ],
+                        "additionalProperties": false
+                      },
                       "metric": {
                         "type": "string",
                         "maxLength": 80,
@@ -7650,6 +7914,50 @@
                   "items": {
                     "type": "object",
                     "properties": {
+                      "population": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "monthly-active",
+                              "registered",
+                              "retained",
+                              "qualified"
+                            ]
+                          },
+                          "boundary": {
+                            "type": "string",
+                            "enum": [
+                              "tenant",
+                              "application",
+                              "account",
+                              "organization"
+                            ]
+                          },
+                          "counts": {
+                            "minItems": 1,
+                            "maxItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 38,
+                              "pattern": "^(0|[1-9][0-9]*)$"
+                            }
+                          },
+                          "overlap": {
+                            "type": "string",
+                            "maxLength": 38,
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "boundary",
+                          "counts"
+                        ],
+                        "additionalProperties": false
+                      },
                       "metric": {
                         "type": "string",
                         "maxLength": 80,
@@ -8306,6 +8614,50 @@
                   "items": {
                     "type": "object",
                     "properties": {
+                      "population": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "monthly-active",
+                              "registered",
+                              "retained",
+                              "qualified"
+                            ]
+                          },
+                          "boundary": {
+                            "type": "string",
+                            "enum": [
+                              "tenant",
+                              "application",
+                              "account",
+                              "organization"
+                            ]
+                          },
+                          "counts": {
+                            "minItems": 1,
+                            "maxItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 38,
+                              "pattern": "^(0|[1-9][0-9]*)$"
+                            }
+                          },
+                          "overlap": {
+                            "type": "string",
+                            "maxLength": 38,
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "boundary",
+                          "counts"
+                        ],
+                        "additionalProperties": false
+                      },
                       "metric": {
                         "type": "string",
                         "maxLength": 80,
@@ -8962,6 +9314,50 @@
                   "items": {
                     "type": "object",
                     "properties": {
+                      "population": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "monthly-active",
+                              "registered",
+                              "retained",
+                              "qualified"
+                            ]
+                          },
+                          "boundary": {
+                            "type": "string",
+                            "enum": [
+                              "tenant",
+                              "application",
+                              "account",
+                              "organization"
+                            ]
+                          },
+                          "counts": {
+                            "minItems": 1,
+                            "maxItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 38,
+                              "pattern": "^(0|[1-9][0-9]*)$"
+                            }
+                          },
+                          "overlap": {
+                            "type": "string",
+                            "maxLength": 38,
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "boundary",
+                          "counts"
+                        ],
+                        "additionalProperties": false
+                      },
                       "metric": {
                         "type": "string",
                         "maxLength": 80,
@@ -9618,6 +10014,50 @@
                   "items": {
                     "type": "object",
                     "properties": {
+                      "population": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "monthly-active",
+                              "registered",
+                              "retained",
+                              "qualified"
+                            ]
+                          },
+                          "boundary": {
+                            "type": "string",
+                            "enum": [
+                              "tenant",
+                              "application",
+                              "account",
+                              "organization"
+                            ]
+                          },
+                          "counts": {
+                            "minItems": 1,
+                            "maxItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 38,
+                              "pattern": "^(0|[1-9][0-9]*)$"
+                            }
+                          },
+                          "overlap": {
+                            "type": "string",
+                            "maxLength": 38,
+                            "pattern": "^(0|[1-9][0-9]*)$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "boundary",
+                          "counts"
+                        ],
+                        "additionalProperties": false
+                      },
                       "metric": {
                         "type": "string",
                         "maxLength": 80,
@@ -11406,6 +11846,34 @@
                                 "type": "string",
                                 "maxLength": 80
                               },
+                              "population": {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "monthly-active",
+                                      "registered",
+                                      "retained",
+                                      "qualified"
+                                    ]
+                                  },
+                                  "boundary": {
+                                    "type": "string",
+                                    "enum": [
+                                      "tenant",
+                                      "application",
+                                      "account",
+                                      "organization"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "boundary"
+                                ],
+                                "additionalProperties": false
+                              },
                               "aggregation": {
                                 "type": "string",
                                 "enum": [
@@ -11984,6 +12452,34 @@
                               "resetZone": {
                                 "type": "string",
                                 "maxLength": 80
+                              },
+                              "population": {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": [
+                                      "monthly-active",
+                                      "registered",
+                                      "retained",
+                                      "qualified"
+                                    ]
+                                  },
+                                  "boundary": {
+                                    "type": "string",
+                                    "enum": [
+                                      "tenant",
+                                      "application",
+                                      "account",
+                                      "organization"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "boundary"
+                                ],
+                                "additionalProperties": false
                               },
                               "aggregation": {
                                 "type": "string",
@@ -12836,6 +13332,34 @@
                               "type": "string",
                               "maxLength": 80
                             },
+                            "population": {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "monthly-active",
+                                    "registered",
+                                    "retained",
+                                    "qualified"
+                                  ]
+                                },
+                                "boundary": {
+                                  "type": "string",
+                                  "enum": [
+                                    "tenant",
+                                    "application",
+                                    "account",
+                                    "organization"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "boundary"
+                              ],
+                              "additionalProperties": false
+                            },
                             "aggregation": {
                               "type": "string",
                               "enum": [
@@ -13414,6 +13938,34 @@
                             "resetZone": {
                               "type": "string",
                               "maxLength": 80
+                            },
+                            "population": {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "monthly-active",
+                                    "registered",
+                                    "retained",
+                                    "qualified"
+                                  ]
+                                },
+                                "boundary": {
+                                  "type": "string",
+                                  "enum": [
+                                    "tenant",
+                                    "application",
+                                    "account",
+                                    "organization"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "boundary"
+                              ],
+                              "additionalProperties": false
                             },
                             "aggregation": {
                               "type": "string",

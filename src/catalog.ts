@@ -51,6 +51,10 @@ export function isRegionMarker(value: string) {
 export function calendarWindow(window: string) {
 	return ["day", "week", "month", "year"].includes(window);
 }
+export const populationPolicy = z.strictObject({
+	kind: z.enum(["monthly-active", "registered", "retained", "qualified"]),
+	boundary: z.enum(["tenant", "application", "account", "organization"]),
+});
 const Rule = z
 	.strictObject({
 		id: slug,
@@ -153,6 +157,7 @@ const Rule = z
 				}
 			})
 			.optional(),
+		population: populationPolicy.optional(),
 		aggregation: z
 			.enum(["sum", "peak", "current", "per-event", "pending"])
 			.optional(),
@@ -174,7 +179,13 @@ const Rule = z
 	)
 	.refine(
 		(r) =>
-			!r.effectiveTo || (!!r.effectiveFrom && r.effectiveFrom < r.effectiveTo),
+			(!r.effectiveTo ||
+				(!!r.effectiveFrom && r.effectiveFrom < r.effectiveTo)) &&
+			(!r.population ||
+				(r.unit === "count" &&
+					r.aggregation === "current" &&
+					r.scope === r.population.boundary &&
+					(r.population.kind !== "monthly-active" || r.window === "month"))),
 		"Invalid effective interval",
 	);
 const PlanBase = z.strictObject({
