@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- docs: ZC-143 DISC-012 Record active-series sampling gaps and bounded offline statistical comparisons.
 - docs: ZC-141 DISC-010 investigate exact storage integration and prorated shared allowances.
 - docs: ZC-140 DISC-009 Record twelve temporal evidence gaps and exercise independent daily and monthly limits.
 - docs: ZC-144 DISC-013 Audit eleven commercially uncertain indexed offers and replay trial and metric boundaries.
