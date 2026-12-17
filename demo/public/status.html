@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Service status · ZeroCost MCP</title>
+<style>
+*{box-sizing:border-box}
+body{font:1rem/1.55 system-ui,sans-serif;color:#112e29;background:#f5f6f0;margin:0 auto;padding:1.5rem;max-width:52rem}
+a{color:inherit;text-underline-offset:.25em}
+header{padding-bottom:1rem;border-bottom:1px solid #b8c6bc;font-weight:bold}
+h1{font-size:clamp(2.25rem,6vw,4rem);line-height:1.08;letter-spacing:-.045em;margin-bottom:1rem}
+h2{font-size:1.3rem}
+button{background:#112e29;color:#bdfa8b;border:0;border-radius:.65rem;padding:.85rem 1.25rem;font:inherit;font-weight:700;cursor:pointer}
+button:disabled{opacity:.7;cursor:wait}
+:focus-visible{outline:3px solid #1860ae;outline-offset:4px}
+dl{padding:.5rem 1.25rem;background:white;border:1px solid #d3dbd2;border-radius:1.25rem}
+dl div{display:flex;gap:.35rem 1rem;flex-wrap:wrap;justify-content:space-between;padding:1rem 0}
+dl div+div{border-top:1px solid #d3dbd2}
+dd{margin:0;font-weight:650}
+#stamp{overflow-wrap:anywhere;color:#445952}
+#notice{border-left:4px solid #39784d;padding-left:1rem}
+</style>
+</head>
+<body>
+<header><a href="/">ZeroCost MCP</a> / Service status</header>
+<main>
+<h1>Service status</h1>
+<p>Check this host from your browser. Three requests test the MCP handshake, REST coverage and catalog readiness. No automatic polling. A successful check cannot confirm every tool or region.</p>
+<p id="notice">No current incident information.</p>
+<button id="check" type="button">Check now</button>
+<section aria-label="Point-in-time observations" role="status" aria-atomic="true">
+<p id="stamp">No observations yet.</p>
+<dl>
+<div><dt>MCP handshake</dt><dd id="mcp">Unknown</dd></div>
+<div><dt>REST coverage</dt><dd id="rest">Unknown</dd></div>
+<div><dt>Catalog readiness</dt><dd id="ready">Unknown</dd></div>
+<div><dt>Evidence freshness</dt><dd id="fresh">Unknown</dd></div>
+<div><dt>Catalog monitor</dt><dd>Unknown · no public feed</dd></div>
+</dl>
+</section>
+<h2>If the service is unavailable</h2>
+<p>Wait before retrying. This page shares the service host and may disappear during a full outage. For offline access, use the <a href="https://github.com/tgoliveira11/zerocost-mcp/blob/main/docs/USAGE.md">local CLI or stdio setup</a>. Verify the selected catalog and its dates before relying on results.</p>
+<noscript>Enable JavaScript for a manual check. All observations remain unknown without it.</noscript>
+</main>
+<script>
+const element = id => document.getElementById(id);
+const put = (id, text) => { element(id).textContent = text; };
+const notice = null;
+const messages = new Map([
+  ["Restricted", "Only discovery is advertised. Use local tools for calculations."],
+  ["Suspended", "Hosted operations are paused. Use local tools."],
+  ["Maintenance", "Planned maintenance may interrupt requests. Use local tools."],
+  ["Degraded", "Some requests may fail. Check individual services or use local tools."]
+]);
+function showNotice(n, now) {
+  const start = Date.parse(n?.start), end = Date.parse(n?.end);
+  if (messages.has(n?.state) && start <= now && now < end && end-start <= 86400000) {
+    put("notice", n.state+" · "+messages.get(n.state)+" Until "+new Date(end).toISOString());
+    return true;
+  }
+  put("notice", "No current incident information.");
+  return false;
+}
+function refreshNotice() {
+  if (showNotice(notice, Date.now())) setTimeout(refreshNotice, Date.parse(notice.end)-Date.now()+1);
+}
+refreshNotice();
+let expiry;
+function reset() {
+  for (const id of ["mcp","rest","ready","fresh"]) put(id,"Unknown");
+}
+async function probe(path, options = {}) {
+  try {
+    const response = await fetch(path, {credentials:"omit",cache:"no-store",mode:"same-origin",redirect:"error",signal:AbortSignal.timeout(6000),...options});
+    if (response.status===429) return {state:"Restricted"};
+    if (response.status===503) {
+      const issue=await response.json();
+      return {state:issue?.error==="RESOURCE_LIMIT_USE_OFFLINE_CLI"?"Restricted":"Degraded"};
+    }
+    if (response.status>=500) return {state:"Degraded"};
+    if (response.status===200) {
+      const stream=path==="/mcp" && response.headers.get("content-type")?.startsWith("text/event-stream");
+      const body=stream?JSON.parse((await response.text()).split(/\r?\n/).find(line=>line.startsWith("data:")).slice(5)):await response.json();
+      if (body?.error) return {state:"Unknown"};
+      return {state:"Unknown",body};
+    }
+  } catch {}
+  return {state:"Unknown"};
+}
+const button=element("check");
+button.addEventListener("click",async()=>{
+  if(button.disabled) return;
+  button.disabled=true;
+  clearTimeout(expiry);
+  reset();
+  put("stamp","Checking this host…");
+  try {
+    const [rpc,api,ready]=await Promise.all([
+      probe("/mcp",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json, text/event-stream"},
+        body:JSON.stringify({jsonrpc:"2.0",id:1,method:"initialize",params:{protocolVersion:"2025-11-25",capabilities:{},clientInfo:{name:"status",version:"1"}}})}),
+      probe("/v1/catalog/coverage"),probe("/readyz")
+    ]);
+    const now=new Date().toISOString();
+    const reply=rpc.body;
+    const result=api.body?.result;
+    const valid=result?.methodology==="account-anchor-v1" && Number.isSafeInteger(result.rule_count) && result.rule_count>0;
+    put("mcp",reply?.jsonrpc==="2.0" && reply.id===1 && !reply.error && reply.result?.serverInfo?.name==="zerocost-mcp" && reply.result.protocolVersion==="2025-11-25"?"Operational":rpc.state);
+    put("ready",ready.body?.ok===true?"Operational":ready.state);
+    put("rest",valid?"Operational":api.state);
+    const expired=result?.indicators?.expired;
+    if(valid && api.body.synthetic===false && result.as_of===now.slice(0,10) && Number.isSafeInteger(expired) && expired>=0 && expired<=result.rule_count)
+      put("fresh",expired===0?"No expired rules":"Degraded · expired rules");
+    put("stamp","Last attempt · "+now+" (browser time). Results expire after 60 seconds.");
+    expiry=setTimeout(()=>{reset();put("stamp","Stale · last attempt "+now+". Check again.");},60000);
+  } finally {button.disabled=false;}
+});
+</script>
+</body>
+</html>
