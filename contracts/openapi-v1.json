@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ZeroCost local API",
-    "version": "1.0.0-rc.3"
+    "version": "1.0.0-rc.4"
   },
   "servers": [
     {
@@ -2454,7 +2454,7 @@
           },
           "engine_version": {
             "type": "string",
-            "const": "1.0.0-rc.3"
+            "const": "1.0.0-rc.4"
           },
           "catalog_version": {
             "type": "string"
@@ -2825,7 +2825,7 @@
           },
           "engine_version": {
             "type": "string",
-            "const": "1.0.0-rc.3"
+            "const": "1.0.0-rc.4"
           },
           "catalog_version": {
             "type": "string"
@@ -3229,7 +3229,7 @@
           },
           "engine_version": {
             "type": "string",
-            "const": "1.0.0-rc.3"
+            "const": "1.0.0-rc.4"
           },
           "catalog_version": {
             "type": "string"
@@ -4215,7 +4215,7 @@
           },
           "engine_version": {
             "type": "string",
-            "const": "1.0.0-rc.3"
+            "const": "1.0.0-rc.4"
           },
           "catalog_version": {
             "type": "string"
@@ -4979,7 +4979,7 @@
           },
           "engine_version": {
             "type": "string",
-            "const": "1.0.0-rc.3"
+            "const": "1.0.0-rc.4"
           },
           "catalog_version": {
             "type": "string"
@@ -5612,7 +5612,7 @@
           },
           "engine_version": {
             "type": "string",
-            "const": "1.0.0-rc.3"
+            "const": "1.0.0-rc.4"
           },
           "catalog_version": {
             "type": "string"
@@ -6203,7 +6203,7 @@
           },
           "engine_version": {
             "type": "string",
-            "const": "1.0.0-rc.3"
+            "const": "1.0.0-rc.4"
           },
           "catalog_version": {
             "type": "string"
@@ -6610,7 +6610,7 @@
           },
           "engine_version": {
             "type": "string",
-            "const": "1.0.0-rc.3"
+            "const": "1.0.0-rc.4"
           },
           "catalog_version": {
             "type": "string"
@@ -7017,7 +7017,7 @@
           },
           "engine_version": {
             "type": "string",
-            "const": "1.0.0-rc.3"
+            "const": "1.0.0-rc.4"
           },
           "catalog_version": {
             "type": "string"
@@ -7424,7 +7424,7 @@
           },
           "engine_version": {
             "type": "string",
-            "const": "1.0.0-rc.3"
+            "const": "1.0.0-rc.4"
           },
           "catalog_version": {
             "type": "string"
@@ -7733,6 +7733,15 @@
               ],
               "additionalProperties": false
             }
+          },
+          "page_size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 100
           }
         },
         "additionalProperties": false
@@ -7747,7 +7756,7 @@
           },
           "engine_version": {
             "type": "string",
-            "const": "1.0.0-rc.3"
+            "const": "1.0.0-rc.4"
           },
           "catalog_version": {
             "type": "string"
@@ -7772,6 +7781,17 @@
           "result": {
             "type": "object",
             "properties": {
+              "next_cursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
               "queue_sha256": {
                 "type": "string",
                 "pattern": "^[a-f0-9]{64}$"
@@ -7789,6 +7809,9 @@
                     "verification_url": {
                       "type": "string",
                       "format": "uri"
+                    },
+                    "license_notice": {
+                      "type": "string"
                     },
                     "limit_origin": {
                       "type": "string",
@@ -7918,6 +7941,7 @@
                   "required": [
                     "provider",
                     "verification_url",
+                    "license_notice",
                     "limit_origin",
                     "mode",
                     "scenario",
@@ -7932,6 +7956,8 @@
               }
             },
             "required": [
+              "next_cursor",
+              "total",
               "queue_sha256",
               "providers"
             ],
@@ -8007,7 +8033,7 @@
           },
           "engine_version": {
             "type": "string",
-            "const": "1.0.0-rc.3"
+            "const": "1.0.0-rc.4"
           },
           "catalog_version": {
             "type": "string"
@@ -8132,7 +8158,10 @@
                             },
                             "method": {
                               "type": "string",
-                              "const": "manual"
+                              "enum": [
+                                "manual",
+                                "automatic"
+                              ]
                             },
                             "rights": {
                               "type": "string",
@@ -8391,7 +8420,10 @@
                             },
                             "method": {
                               "type": "string",
-                              "const": "manual"
+                              "enum": [
+                                "manual",
+                                "automatic"
+                              ]
                             },
                             "rights": {
                               "type": "string",
@@ -8798,7 +8830,7 @@
           },
           "engine_version": {
             "type": "string",
-            "const": "1.0.0-rc.3"
+            "const": "1.0.0-rc.4"
           },
           "catalog_version": {
             "type": "string"
@@ -8920,7 +8952,10 @@
                           },
                           "method": {
                             "type": "string",
-                            "const": "manual"
+                            "enum": [
+                              "manual",
+                              "automatic"
+                            ]
                           },
                           "rights": {
                             "type": "string",
@@ -9179,7 +9214,10 @@
                           },
                           "method": {
                             "type": "string",
-                            "const": "manual"
+                            "enum": [
+                              "manual",
+                              "automatic"
+                            ]
                           },
                           "rights": {
                             "type": "string",
@@ -9565,7 +9603,7 @@
           },
           "engine_version": {
             "type": "string",
-            "const": "1.0.0-rc.3"
+            "const": "1.0.0-rc.4"
           },
           "catalog_version": {
             "type": "string"

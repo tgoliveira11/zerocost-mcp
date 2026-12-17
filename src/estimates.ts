@@ -54,25 +54,28 @@ export const estimatesInput = z
 			.regex(/^[a-f0-9]{64}$/)
 			.optional(),
 		scenarios: z.array(scenario).max(50).optional(),
+		page_size: z.int().min(1).max(50).optional(),
+		cursor: z.string().max(100).optional(),
 	})
 	.refine(({ scenarios = [] }) => {
-		const names = new Set(readQueue().map((q) => q.name));
 		return (
 			new Set(scenarios.map((s) => s.provider)).size === scenarios.length &&
 			scenarios.every(
 				(s) =>
-					names.has(s.provider) &&
 					Boolean(s.rule_id) === Boolean(s.plan_id) &&
 					!(s.limit !== undefined && s.rule_id),
 			)
 		);
 	}, "Use one scenario per listed provider and one limit source");
 export const estimatesOutput = z.strictObject({
+	next_cursor: z.string().nullable(),
+	total: z.int().nonnegative(),
 	queue_sha256: z.string().regex(/^[a-f0-9]{64}$/),
 	providers: z.array(
 		z.strictObject({
 			provider: text,
 			verification_url: z.url(),
+			license_notice: z.string(),
 			limit_origin: z.enum(["caller", "catalog", "none"]),
 			mode: acquisitionMode.nullable(),
 			scenario: scenario.nullable(),
@@ -140,9 +143,42 @@ export function estimates(
 	catalog: DiscoveryCatalog,
 	input: z.infer<typeof estimatesInput>,
 ) {
-	const queue = readQueue();
+	const base = readQueue();
+	const meta = new Map(base.map((q) => [q.name, q]));
+	const queue =
+		"reference" in catalog
+			? catalog.plans.map((p) => ({
+					name: p.provider,
+					url: p.source.url,
+					mode: meta.get(p.provider)?.mode ?? ("reference_only" as const),
+					status: "reference",
+				}))
+			: base;
+	const known = new Set(queue.map((q) => q.name));
+	if (input.scenarios?.some((x) => !known.has(x.provider)))
+		throw new RangeError("INVALID_INPUT");
+	const hash = createHash("sha256").update(JSON.stringify(queue)).digest("hex");
+	const size = input.page_size ?? 50;
+	const key = createHash("sha256")
+		.update(JSON.stringify([hash, catalog.digest, size, input.scenarios ?? []]))
+		.digest("hex");
+	const start =
+		input.cursor === undefined ? 0 : Number(input.cursor.split(".")[0]);
+	if (
+		input.cursor !== undefined &&
+		(!Number.isSafeInteger(start) ||
+			start < 1 ||
+			start >= queue.length ||
+			start % size !== 0 ||
+			input.cursor !== start + "." + key)
+	)
+		throw new RangeError("INVALID_INPUT");
+	const end = start + size;
 	const byProvider = new Map(input.scenarios?.map((s) => [s.provider, s]));
-	const providers = queue.map((q) => {
+	const ordered = queue
+		.filter((q) => byProvider.has(q.name))
+		.concat(queue.filter((q) => !byProvider.has(q.name)));
+	const providers = ordered.slice(start, end).map((q) => {
 		const s = byProvider.get(q.name);
 		const local = "reference" in catalog;
 		const plan =
@@ -194,6 +230,10 @@ export function estimates(
 		return {
 			provider: q.name,
 			verification_url: rule && plan ? plan.source.url : q.url,
+			license_notice:
+				local && plan?.id.startsWith("index-")
+					? "Index-derived estimate. Check the index license and the provider terms separately."
+					: "Provider terms apply. No permission to reuse documentation is implied.",
 			limit_origin:
 				s?.limit !== undefined ? "caller" : rule ? "catalog" : "none",
 			mode: q.mode,
@@ -207,6 +247,9 @@ export function estimates(
 			basis,
 			validation_required: true,
 			notice:
+				(local
+					? "Provider terms apply. Verify the source license before reuse. "
+					: "") +
 				(stale ? "Source outside review period. " : "") +
 				(local && rule
 					? "Reference difference is arithmetic only. Confirm the source and usage. "
@@ -226,9 +269,9 @@ export function estimates(
 		};
 	});
 	return estimatesOutput.parse({
-		queue_sha256: createHash("sha256")
-			.update(JSON.stringify(queue))
-			.digest("hex"),
+		queue_sha256: hash,
+		total: queue.length,
+		next_cursor: end < queue.length ? end + "." + key : null,
 		providers,
 	});
 }

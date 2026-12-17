@@ -1,11 +1,13 @@
 // Checkout launchers only. Never load private evidence from the distributed CLI.
-import { existsSync, lstatSync, readFileSync } from "node:fs";
+import { lstatSync, readFileSync } from "node:fs";
 import { useLocalCatalog } from "../src/release.ts";
 
 const dir = new URL("../private-evidence/", import.meta.url);
 const file = new URL("local-catalog.json", dir);
 const pin = new URL("local-catalog.sha256", dir);
-if (existsSync(file) || existsSync(pin)) {
+if (process.env.ZEROCOST_CATALOG !== "private") {
+	process.env.ZEROCOST_CATALOG ??= "references";
+} else {
 	try {
 		if (
 			!lstatSync(new URL("../private-evidence", import.meta.url)).isDirectory()

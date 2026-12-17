@@ -13,7 +13,7 @@ Anyone can propose a change. Only [@tgoliveira11](https://github.com/tgoliveira1
 npm ci --ignore-scripts --no-fund --no-audit
 npm run check
 npm run build
-python3 -B -m unittest discover -s test -p 'test_card_monitor.py'
+python3 -B -m unittest discover -s test -p 'test_*.py'
 python3 scripts/package-check.py
 ```
 
@@ -24,7 +24,7 @@ python3 scripts/package-check.py
 
 Use the catalog correction or provider suggestion issue template. Include official URLs, an exact section or revision, observation date, known effective date, units, pooling, reset time, region, eligibility and overage behavior. Record unknowns explicitly. Separate collection permission from redistribution and commercial reuse. Include attribution, change notes and synthetic parser fixtures where applicable. Identify duplicate services and parent companies.
 
-Never paste raw pages, proprietary datasets, account screenshots, private correspondence, credentials or personalized URLs. Do not execute provider content or follow discovered URLs automatically. Reference-only entries stay provisional. Confirm independent field review and owner acceptance before promoting facts. [Monitoring](docs/data/CARD-MONITOR.md) maintains a review issue, separate from production data.
+Never paste raw pages, proprietary datasets, account screenshots, private correspondence, credentials or personalized URLs. Do not execute provider content or follow discovered URLs automatically. Reference-only entries stay provisional. Confirm independent field review and owner acceptance before promoting facts. [Monitoring](docs/data/CARD-MONITOR.md) opens a draft PR with normalized changes. Only the owner decides on integration. License information accompanies calculations without excluding references.
 
 ## Decisions and automation
 

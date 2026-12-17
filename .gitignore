@@ -21,3 +21,5 @@ private-evidence/
 .wrangler/
 
 data/candidates.json
+
+__pycache__/
