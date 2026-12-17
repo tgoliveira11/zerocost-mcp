@@ -10,6 +10,8 @@ import os
 from pathlib import Path
 import re
 import sys
+import subprocess
+import time
 
 from evidence_conflicts import classify, bound
 from source_candidates import candidates
@@ -173,11 +175,21 @@ def main():
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     original = json.loads(TARGET.read_text())
-    data, counts, failures = refresh(original, dt.datetime.now(dt.timezone.utc).date(), terms=observe_terms)
+    today = dt.datetime.now(dt.timezone.utc).date()
+    started = time.monotonic()
+    data, counts, failures = refresh(original, today, terms=observe_terms)
+    health = dict(durationMs=int((time.monotonic()-started)*1000),
+                  failed=not any(counts[k] for k in ("observed_rules", "added", "term_updates")),
+                  failures=len(failures), termFailures=len(counts["term_fetch_failures"]),
+                  discovered=counts["added"])
     report = json.dumps({**counts, "retry_next_run": failures}, sort_keys=True)
     print(report)
     if os.getenv("GITHUB_STEP_SUMMARY"):
+        coverage = subprocess.run(
+            ["node", str(TARGET.parents[1]/"scripts/coverage.ts"), today.isoformat(), "monitor"],
+            input=json.dumps(health), capture_output=True, text=True, check=True, timeout=15)
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+            summary.write(coverage.stdout + "\n")
             summary.write("### Catalog observations\n\n```json\n" + report + "\n```\n")
     if not counts["observed_rules"] and not counts["added"] and not counts["term_updates"] and not counts["dispute_updates"]:
         sys.exit("No usable observations")
