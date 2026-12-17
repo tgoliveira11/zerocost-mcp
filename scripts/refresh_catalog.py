@@ -102,7 +102,7 @@ def refresh(original, today, scan=observe, search=discover, terms=None, evidence
                 key = rule["id"]
                 incoming = [row for row in rows if row["rule"] == key]
                 if key in facts and len(urls) == 1:
-                    incoming.extend(bound(plan, rule, facts[key], urls[0]))
+                    incoming.extend(bound(plan, rule, {k: v for k, v in facts[key].items() if k != "resetAt"}, urls[0]))
                 if values and key in values and not direct and not plan["id"].startswith("index-") and rule.get("fieldEvidence"):
                     incoming.extend(bound(plan, rule, {"limit": values[key]}, plan["source"]["url"]))
                 disputes = classify(plan, rule, incoming, today.isoformat())

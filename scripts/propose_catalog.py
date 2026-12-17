@@ -108,7 +108,7 @@ def summary(original, candidate):
             next_terms = right.pop("termEvidence", None)
             if next_terms:
                 fields = next_terms["fields"]
-                check(set(fields) <= {"aggregation", "resetZone", "resetBasis", "limit"}
+                check(set(fields) <= {"aggregation", "resetZone", "resetBasis", "resetAt", "limit"}
                       and fields and all(k in right for k in fields)
                       and set((prior_terms or {}).get("fields", [])) <= set(fields)
                       and next_terms["urls"] and all(url.startswith("https://") for url in next_terms["urls"]))

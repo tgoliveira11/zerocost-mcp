@@ -7,7 +7,7 @@ from public_source import read_page
 import primary_terms
 import index_terms
 
-FIELDS = {"aggregation", "resetZone", "resetBasis", "limit"}
+FIELDS = {"aggregation", "resetZone", "resetBasis", "resetAt", "limit"}
 
 
 # Fixed sites reviewed during the initial gap audit. Do not add discovered URLs dynamically.
@@ -32,6 +32,48 @@ WATCH = {
     "SendGrid": "https://support.sendgrid.com/hc/en-us/articles/35270136965403-Overview-of-60-Day-Free-Trial-Plans-for-New-SendGrid-Accounts",
     "SparkPost": "https://developers.sparkpost.com/api/"
 }
+
+
+MONTHLY = {
+    "CloudAMQP": ("index-cloudamqp-com", "index-cloudamqp-com-quota", "messages", "resource", "count"),
+    "Fly.io": ("fly-io-sample", "fly-io-quota", "included-usage", "organization", "USD"),
+    "GitLab": ("gitlab-sample", "gitlab-quota", "compute-minutes", "namespace", "minutes"),
+    "Render": ("render-free-web", "render-free-web-running-instance-hours", "running-instance-hours", "workspace", "hours"),
+}
+
+
+def scoped_month(plan, facts, pages, claims):
+    """Require the reviewed base selector plus an exact scoped reset sentence."""
+    from extract_facts import visible
+    from evidence_conflicts import bound
+    pid, key, metric, scope, unit = MONTHLY[plan["provider"]]
+    row = facts.get(key, {})
+    if plan["id"] != pid or row.get("resetBasis") != "calendar-month":
+        return {}
+    rule = next((r for r in plan["rules"] if r["id"] == key), None)
+    if not rule or (rule["metric"], rule["scope"], rule["unit"], rule["window"]) != (metric, scope, unit, "month"):
+        return {}
+    zones = {"utc": "UTC", "pacific time": "America/Los_Angeles"}
+    prefix = "free " + metric.replace("-", " ") + " quota per " + scope + " resets "
+    schedule = r"on the first day of each month at (?:midnight|00:00) (utc|pacific time)"
+    found = set()
+    for url, page in pages.items():
+        text = visible(page).lower()
+        for sentence in re.split(r"[.!?] +", text):
+            if not sentence.startswith(prefix):
+                continue
+            match = re.fullmatch(schedule + r"[.]?", sentence[len(prefix):])
+            if not match:
+                return {}
+            zone = zones[match[1]]
+            found.add(zone)
+            if claims is not None:
+                claims.extend(bound(plan, rule, {"resetZone": zone}, url))
+    if len(found) == 1:
+        row.update(resetZone=found.pop(), resetAt="first-day-midnight")
+    elif len(found) > 1:
+        return {}
+    return facts
 
 
 def explicit_reset(plan, html):
@@ -75,6 +117,8 @@ def observe_terms(plan, fetch=read_page, claims=None):
         except Exception:
             continue
     facts = module.detect(plan, pages)
+    if plan["provider"] in MONTHLY:
+        return scoped_month(plan, facts, pages, claims), list(pages)
     if claims is not None:
         from evidence_conflicts import bound
         for url, page in pages.items():
@@ -97,6 +141,9 @@ def validate(values, rule):
         raise ValueError("Unexpected quota fields")
     if values.get("aggregation", "sum") not in {"sum", "current", "peak", "per-event"}:
         raise ValueError("Invalid aggregation")
+    if "resetAt" in values and (values["resetAt"] != "first-day-midnight" or
+            values.get("resetBasis") != "calendar-month" or "resetZone" not in values):
+        raise ValueError("Incomplete calendar evidence")
     if "resetZone" in values:
         ZoneInfo(values["resetZone"])
     if "resetBasis" in values:

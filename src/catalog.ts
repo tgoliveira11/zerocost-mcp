@@ -114,6 +114,7 @@ const Rule = z
 		resetBasis: z
 			.enum(["calendar-day", "calendar-month", "billing-cycle"])
 			.optional(),
+		resetAt: z.literal("first-day-midnight").optional(),
 		fieldEvidence: fieldEvidence.optional(),
 		disputes: disputes.optional(),
 		termEvidence: z
@@ -123,9 +124,17 @@ const Rule = z
 					.min(1)
 					.max(8),
 				fields: z
-					.array(z.enum(["aggregation", "resetZone", "resetBasis", "limit"]))
+					.array(
+						z.enum([
+							"aggregation",
+							"resetZone",
+							"resetBasis",
+							"resetAt",
+							"limit",
+						]),
+					)
 					.min(1)
-					.max(4),
+					.max(5),
 				checkedAt: date,
 				reviewDue: date,
 			})
@@ -150,6 +159,19 @@ const Rule = z
 		effectiveFrom: date.optional(),
 		effectiveTo: date.optional(),
 	})
+	.refine(
+		(r) =>
+			r.resetAt
+				? r.window === "month" &&
+					r.resetBasis === "calendar-month" &&
+					!!r.resetZone &&
+					r.resetZone !== "unknown" &&
+					r.termEvidence?.fields.includes("resetAt") &&
+					r.termEvidence.fields.includes("resetZone") &&
+					r.termEvidence.fields.includes("resetBasis")
+				: !r.termEvidence?.fields.includes("resetAt"),
+		"Incomplete monthly reset evidence",
+	)
 	.refine(
 		(r) =>
 			!r.effectiveTo || (!!r.effectiveFrom && r.effectiveFrom < r.effectiveTo),

@@ -9578,6 +9578,10 @@
                                   "billing-cycle"
                                 ]
                               },
+                              "resetAt": {
+                                "type": "string",
+                                "const": "first-day-midnight"
+                              },
                               "fieldEvidence": {
                                 "type": "object",
                                 "properties": {
@@ -9852,7 +9856,7 @@
                                   },
                                   "fields": {
                                     "minItems": 1,
-                                    "maxItems": 4,
+                                    "maxItems": 5,
                                     "type": "array",
                                     "items": {
                                       "type": "string",
@@ -9860,6 +9864,7 @@
                                         "aggregation",
                                         "resetZone",
                                         "resetBasis",
+                                        "resetAt",
                                         "limit"
                                       ]
                                     }
@@ -10152,6 +10157,10 @@
                                   "billing-cycle"
                                 ]
                               },
+                              "resetAt": {
+                                "type": "string",
+                                "const": "first-day-midnight"
+                              },
                               "fieldEvidence": {
                                 "type": "object",
                                 "properties": {
@@ -10426,7 +10435,7 @@
                                   },
                                   "fields": {
                                     "minItems": 1,
-                                    "maxItems": 4,
+                                    "maxItems": 5,
                                     "type": "array",
                                     "items": {
                                       "type": "string",
@@ -10434,6 +10443,7 @@
                                         "aggregation",
                                         "resetZone",
                                         "resetBasis",
+                                        "resetAt",
                                         "limit"
                                       ]
                                     }
@@ -10998,6 +11008,10 @@
                                 "billing-cycle"
                               ]
                             },
+                            "resetAt": {
+                              "type": "string",
+                              "const": "first-day-midnight"
+                            },
                             "fieldEvidence": {
                               "type": "object",
                               "properties": {
@@ -11272,7 +11286,7 @@
                                 },
                                 "fields": {
                                   "minItems": 1,
-                                  "maxItems": 4,
+                                  "maxItems": 5,
                                   "type": "array",
                                   "items": {
                                     "type": "string",
@@ -11280,6 +11294,7 @@
                                       "aggregation",
                                       "resetZone",
                                       "resetBasis",
+                                      "resetAt",
                                       "limit"
                                     ]
                                   }
@@ -11572,6 +11587,10 @@
                                 "billing-cycle"
                               ]
                             },
+                            "resetAt": {
+                              "type": "string",
+                              "const": "first-day-midnight"
+                            },
                             "fieldEvidence": {
                               "type": "object",
                               "properties": {
@@ -11846,7 +11865,7 @@
                                 },
                                 "fields": {
                                   "minItems": 1,
-                                  "maxItems": 4,
+                                  "maxItems": 5,
                                   "type": "array",
                                   "items": {
                                     "type": "string",
@@ -11854,6 +11873,7 @@
                                       "aggregation",
                                       "resetZone",
                                       "resetBasis",
+                                      "resetAt",
                                       "limit"
                                     ]
                                   }
