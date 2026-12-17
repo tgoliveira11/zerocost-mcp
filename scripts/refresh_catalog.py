@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import sys
 
+from source_candidates import candidates
 from discover_providers import discover
 from extract_facts import extract
 from public_source import read_page
@@ -21,7 +22,7 @@ def observe(plan):
     return extract(plan, read_page(plan["source"]["url"]))
 
 
-def refresh(original, today, scan=observe, search=discover, terms=None):
+def refresh(original, today, scan=observe, search=discover, terms=None, known_candidates=frozenset()):
     result = deepcopy(original)
     plans = result["plans"]
     primary = [p for p in plans if not p["id"].startswith("index-")]
@@ -35,8 +36,13 @@ def refresh(original, today, scan=observe, search=discover, terms=None):
         failures.append("discovery")
 
     counts.update(term_observations=0, term_updates=0, term_fetch_failures=[])
+    counts["source_candidates"] = []
     def observations(plan):
         pages = {}
+        values = collect(plan, pages)
+        return values, candidates(plan, pages, today, known_candidates)
+
+    def collect(plan, pages):
         failed = set()
         def fetch(url):
             if url not in pages:
@@ -79,7 +85,8 @@ def refresh(original, today, scan=observe, search=discover, terms=None):
             return {}
 
     with ThreadPoolExecutor(max_workers=5) as pool:
-        for plan, (values, facts, urls, direct) in zip(plans, pool.map(observations, plans)):
+        for plan, ((values, facts, urls, direct), links) in zip(plans, pool.map(observations, plans)):
+            counts["source_candidates"].extend(links[:max(0, 128 - len(counts["source_candidates"]))])
             updates = 0
             old_limits = {r["id"]: r["limit"] for r in plan["rules"]}
             if terms:

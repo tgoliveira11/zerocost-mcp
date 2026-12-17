@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: ZC-133 DISC-002 Surface bounded source suggestions from existing monitor observations.
+
 - docs: ZC-136 DISC-005 audit temporal eligibility and document an ambiguous cycle forecast.
 - feat: ZC-134 DISC-003 Correlate bounded field citations and withhold projections with insufficient evidence.
 - docs: Reconcile delivery scope and open release gates across all 53 requirements (ZC-132, DISC-001).
