@@ -16,6 +16,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 FILE = "data/references.json"
+PREVIOUS = "data/references-previous.json"
 MAX_BYTES = 16 * 1024 * 1024
 REPO = "tgoliveira11/zerocost-mcp"
 PREFIX = "codex/catalog-auto-"
@@ -174,7 +175,7 @@ def publish(call, base, raw, proposal):
             return "pending-owner-review"
         comparison = call(f"compare/{base}...{parent}")
         if (comparison["status"] != "ahead" or
-                [f["filename"] for f in comparison["files"]] != [FILE]):
+                sorted(f["filename"] for f in comparison["files"]) != sorted([FILE, PREVIOUS])):
             return "pending-owner-review"
     else:
         # A rejected or closed proposal must not be reopened by a later scan.
@@ -182,7 +183,11 @@ def publish(call, base, raw, proposal):
             return "previously-reviewed"
     tree = call(f"git/commits/{base}")["tree"]["sha"]
     check(SHA.fullmatch(tree))
+    # Preserve the merged snapshot, never an intermediate bot draft.
+    previous = call(f"contents/{FILE}?ref={base}")["sha"]
+    check(SHA.fullmatch(previous))
     change = call("git/trees", {"base_tree": tree, "tree": [
+        {"path": PREVIOUS, "mode": "100644", "type": "blob", "sha": previous},
         {"path": FILE, "mode": "100644", "type": "blob", "content": raw.decode("utf-8")}
     ]})["sha"]
     check(SHA.fullmatch(change))

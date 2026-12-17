@@ -45,6 +45,8 @@ class MockAPI:
         if body is not None:
             self.writes.append((method, path, body))
             return {"sha": COMMIT}
+        if path == f"contents/{m.FILE}?ref={BASE}":
+            return {"sha": PRIOR}
         if path == "git/ref/heads/main":
             return {"object": {"sha": self.main}}
         if path.startswith("pulls?state=all&base="):
@@ -56,7 +58,7 @@ class MockAPI:
         if path == "commits/" + PRIOR:
             return {"author": {"login": self.author}, "commit": {"message": CHANGE[1].splitlines()[0]}}
         if path == f"compare/{BASE}...{PRIOR}":
-            return {"status": "ahead", "files": [{"filename": m.FILE}]}
+            return {"status": "ahead", "files": [{"filename": m.FILE}, {"filename": m.PREVIOUS}]}
         if path == "pulls/3":
             return self.open[0]
         raise AssertionError(path)
@@ -116,6 +118,7 @@ class Proposal(unittest.TestCase):
         self.assertEqual([w[1] for w in api.writes], ["git/trees", "git/commits", "git/refs", "pulls"])
         tree, commit, ref, pr = [w[2] for w in api.writes]
         self.assertEqual(tree, {"base_tree": TREE, "tree": [
+            {"path": m.PREVIOUS, "mode": "100644", "type": "blob", "sha": PRIOR},
             {"path": "data/references.json", "mode": "100644", "type": "blob", "content": NEW.decode()}]})
         self.assertEqual(commit["parents"], [BASE])
         self.assertEqual(ref["ref"], "refs/heads/" + m.PREFIX + CHANGE[0])

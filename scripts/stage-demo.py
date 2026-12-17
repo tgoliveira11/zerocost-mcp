@@ -26,7 +26,7 @@ def write(name,obj):
 
 for name in "catalog comparison deployment design discovery eligibility estimates history http inspect math mcp rank release tools validation".split():
     copy("dist/"+name+".js")
-for name in ("source-queue","admissions","synthetic-0.1.0","synthetic-0.1.1"):
+for name in ("source-queue","admissions","references","references-previous"):
     copy("data/"+name+".json")
 if json.loads((target/"data/admissions.json").read_text()):
     raise ValueError("Demo requires empty public grants")
@@ -36,7 +36,7 @@ copy("LICENSE","public/LICENSE.txt")
 copy("NOTICE","public/NOTICE.txt")
 api=json.loads((root/"contracts/openapi-v1.json").read_text())
 api["servers"]=[{"url":"/"}]
-api["info"]["title"]="ZeroCost MCP synthetic demo"
+api["info"]["title"]="ZeroCost MCP reference API"
 write("public/openapi.json",api)
 package=json.loads((root/"package.json").read_text())
 manifest={k:package[k] for k in ["name","version","type","private","dependencies","license"]}

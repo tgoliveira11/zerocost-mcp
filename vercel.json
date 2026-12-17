@@ -2,9 +2,9 @@
   "installCommand": "npm ci --include=dev --ignore-scripts --no-fund --no-audit",
   "functions": {
     "api/index.js": {
-      "includeFiles": "data/{synthetic-*,admissions,source-queue}.json",
+      "includeFiles": "data/{references*,admissions,source-queue}.json",
       "maxDuration": 10,
-      "excludeFiles": "{private-evidence/**,data/references.json,data/candidates.json,dist/repo-local.js}"
+      "excludeFiles": "{private-evidence/**,data/synthetic-*.json,data/candidates.json,dist/repo-local.js}"
     }
   },
   "rewrites": [
@@ -83,7 +83,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; connect-src 'self'; img-src 'self' data:; script-src 'sha256-vqdJWuEOcbNAO/lyqDrEZDFNwDHDsmkDJekf2DFLrPc='; style-src 'sha256-Ias/iLCPt9B//sYr75Q5rRJOfUrMLSWpUnMIMUFBeXo='"
+          "value": "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; connect-src 'self'; img-src 'self' data:; script-src 'sha256-+o81BMyxcD5j/qUW7Ch9Vdi+2/wv5qwbTQ1Zvl06hCc='; style-src 'sha256-stypHAuEwiFQrIjC0OCPWzRk+YfFtB+P3us+k7B1q8A='"
         },
         {
           "key": "X-Content-Type-Options",

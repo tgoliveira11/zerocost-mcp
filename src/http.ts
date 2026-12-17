@@ -6,8 +6,8 @@ import {
 } from "node:http";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { callTool, DiscoveryError } from "./discovery.ts";
-import { createServer } from "./mcp.ts";
-import { loadActiveCatalog } from "./release.ts";
+import { serverFor } from "./mcp.ts";
+import { loadActiveCatalog, publicCatalog } from "./release.ts";
 
 const host = "127.0.0.1";
 const bodyLimit = 65536;
@@ -87,8 +87,7 @@ async function handle(
 			].includes(authority))
 	)
 		return fail(res, 403, "FORBIDDEN");
-	if (remote && !loadActiveCatalog().synthetic)
-		return fail(res, 503, "SERVICE_UNAVAILABLE");
+	const load = remote ? publicCatalog : loadActiveCatalog;
 	const headers = req.headers;
 	if (
 		(!remote && req.socket.remoteAddress !== host) ||
@@ -142,7 +141,7 @@ async function handle(
 	)
 		return fail(res, 400, "INVALID_INPUT");
 	if (health) {
-		if (path === "/readyz") loadActiveCatalog();
+		if (path === "/readyz") load();
 		return send(res, 200, { ok: true });
 	}
 	if (
@@ -192,15 +191,18 @@ async function handle(
 				: "get_catalog_status");
 	const args = tool ? JSON.parse(body) : query(url.searchParams);
 	if (plan) args[plan[2] ? "planId" : "plan_id"] = plan[1];
-	send(res, 200, callTool(loadActiveCatalog(), name, args));
+	send(res, 200, callTool(load(), name, args));
 }
 function makeHandler(remote: boolean) {
-	const mcp = createMcpHandler(createServer, {
-		responseMode: "json",
-		maxSubscriptions: 0,
-		maxRequestBodySize: bodyLimit,
-		logger: {},
-	});
+	const mcp = createMcpHandler(
+		() => serverFor(remote ? publicCatalog : loadActiveCatalog),
+		{
+			responseMode: "json",
+			maxSubscriptions: 0,
+			maxRequestBodySize: bodyLimit,
+			logger: {},
+		},
+	);
 	let until = 0,
 		count = 0;
 	const serve = async (req: IncomingMessage, res: ServerResponse) => {

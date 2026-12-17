@@ -151,7 +151,9 @@
               "type": "string",
               "enum": [
                 "0.1.0",
-                "0.1.1"
+                "0.1.1",
+                "previous",
+                "current"
               ]
             }
           },
@@ -163,7 +165,9 @@
               "type": "string",
               "enum": [
                 "0.1.0",
-                "0.1.1"
+                "0.1.1",
+                "previous",
+                "current"
               ]
             }
           },
@@ -2789,14 +2793,18 @@
             "type": "string",
             "enum": [
               "0.1.0",
-              "0.1.1"
+              "0.1.1",
+              "previous",
+              "current"
             ]
           },
           "to": {
             "type": "string",
             "enum": [
               "0.1.0",
-              "0.1.1"
+              "0.1.1",
+              "previous",
+              "current"
             ]
           },
           "planId": {
@@ -2872,14 +2880,18 @@
                 "type": "string",
                 "enum": [
                   "0.1.0",
-                  "0.1.1"
+                  "0.1.1",
+                  "previous",
+                  "current"
                 ]
               },
               "to": {
                 "type": "string",
                 "enum": [
                   "0.1.0",
-                  "0.1.1"
+                  "0.1.1",
+                  "previous",
+                  "current"
                 ]
               },
               "fromDigest": {
@@ -2979,7 +2991,10 @@
               },
               "scheduler": {
                 "type": "string",
-                "const": "disabled"
+                "enum": [
+                  "disabled",
+                  "external"
+                ]
               },
               "lastSuccess": {
                 "type": "null"
@@ -3041,14 +3056,18 @@
             "type": "string",
             "enum": [
               "0.1.0",
-              "0.1.1"
+              "0.1.1",
+              "previous",
+              "current"
             ]
           },
           "to": {
             "type": "string",
             "enum": [
               "0.1.0",
-              "0.1.1"
+              "0.1.1",
+              "previous",
+              "current"
             ]
           },
           "snapshot": {
@@ -3276,14 +3295,18 @@
                 "type": "string",
                 "enum": [
                   "0.1.0",
-                  "0.1.1"
+                  "0.1.1",
+                  "previous",
+                  "current"
                 ]
               },
               "to": {
                 "type": "string",
                 "enum": [
                   "0.1.0",
-                  "0.1.1"
+                  "0.1.1",
+                  "previous",
+                  "current"
                 ]
               },
               "fromDigest": {
@@ -3383,7 +3406,10 @@
               },
               "scheduler": {
                 "type": "string",
-                "const": "disabled"
+                "enum": [
+                  "disabled",
+                  "external"
+                ]
               },
               "lastSuccess": {
                 "type": "null"

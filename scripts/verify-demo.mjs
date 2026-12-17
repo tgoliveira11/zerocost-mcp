@@ -1,32 +1,154 @@
-// Explicit manual verification. Never run as part of offline tests.
+// Explicit verification of the public deployment or an isolated loopback instance.
 import assert from "node:assert/strict";
-import {Client,StreamableHTTPClientTransport} from "@modelcontextprotocol/client";
-import {examples} from "../test/examples.ts";
-import {callTool,inputs} from "../src/discovery.ts";
-import {loadCatalog} from "../src/catalog.ts";
-import spec from "../contracts/openapi-v1.json" with {type:"json"};
-const root="https://zerocost-mcp.vercel.app";
-const catalog=loadCatalog();
-const requests={...examples,get_plan:{plan_id:"synthetic-api"},get_catalog_status:{},estimate_quota:{},find_free_services:{limit:1},get_plan_changes:{...examples.get_plan_changes,planId:"synthetic-api"}};
-const client=new Client({name:"zerocost-public-test",version:"1.0.0"},{versionNegotiation:{mode:{pin:"2026-07-28"}}});
+import { readFileSync } from "node:fs";
+import {
+	Client,
+	StreamableHTTPClientTransport,
+} from "@modelcontextprotocol/client";
+import { callTool, inputs } from "../src/discovery.ts";
+import { parseReferenceCatalog } from "../src/release.ts";
+import spec from "../contracts/openapi-v1.json" with { type: "json" };
+import inspection from "../examples/inspect.json" with { type: "json" };
+
+const production = "https://zerocost-mcp.vercel.app";
+const root = process.argv[2] ?? production;
+assert(
+	root === production || /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(root),
+	"Expected production or http://127.0.0.1:PORT",
+);
+const catalog = parseReferenceCatalog(
+	readFileSync(new URL("../data/references.json", import.meta.url)),
+);
+const id = "cloudflare-workers-free";
+const role = {
+	id: "backend",
+	capabilities: ["serverless"],
+	usage: [
+		{
+			metric: "requests",
+			unit: "count",
+			window: "day",
+			pool: "account-a",
+			base: "0",
+			existing: "0",
+			perUser: "2",
+		},
+	],
+};
+const workload = { users: "50", roles: [{ ...role, planId: id }] };
+const design = { users: "50", roles: [role] };
+const history = { from: "previous", to: "current" };
+const requests = {
+	get_catalog_status: {},
+	get_plan: { plan_id: id },
+	find_free_services: { limit: 25 },
+	estimate_quota: {
+		page_size: 25,
+		scenarios: [
+			{
+				provider: "Cloudflare",
+				metric: "requests",
+				unit: "count",
+				window: "day",
+				scope: "account",
+				usage: "100",
+			},
+		],
+	},
+	inspect_repository: inspection,
+	generate_deployment_plan: workload,
+	validate_architecture: workload,
+	estimate_free_capacity: workload,
+	estimate_cost_threshold: workload,
+	find_bottlenecks: workload,
+	design_zero_cost_stack: design,
+	compare_architectures: {
+		...design,
+		designs: [id, "aws-sample"].map((planId, i) => ({
+			id: i ? "alternative" : "primary",
+			assignments: [{ role: "backend", planId }],
+		})),
+	},
+	get_plan_changes: { ...history, planId: id },
+	assess_change_impact: { ...history, workload },
+};
+const client = new Client(
+	{ name: "zerocost-public-test", version: "1.0.0" },
+	{
+		versionNegotiation: { mode: { pin: "2026-07-28" } },
+	},
+);
+const names = Object.keys(inputs).sort();
+assert.deepEqual(Object.keys(requests).sort(), names);
+const checked = [];
 try {
- await client.connect(new StreamableHTTPClientTransport(new URL("/mcp",root),{requestInit:{redirect:"error"}}));
- const {tools}=await client.listTools();
- assert.deepEqual(tools.map(t=>t.name).sort(),Object.keys(inputs).sort());
- for(const [p,methods] of Object.entries(spec.paths)){
- const name=(methods.get??methods.post).operationId;
- const args=requests[name];
- const url=new URL(p.replace("{id}","synthetic-api"),root);
- if(methods.get)for(const [k,v] of Object.entries(args??{}))if(!["planId","plan_id"].includes(k))url.searchParams.set(k,v);
- const res=await fetch(url,{redirect:"error",...methods.post?{method:"POST",headers:{"content-type":"application/json",origin:root},body:JSON.stringify(args)}:{}});
- console.log(name,res.status);
- assert.equal(res.status,200);
- const data=await res.json();
- if(!args){assert.equal(data.ok,true);continue}
- const expected=JSON.parse(JSON.stringify(callTool(catalog,name,args)));
- assert.equal(data.synthetic,true);
- assert.deepEqual(data,expected);
- const rpc=await client.callTool({name,arguments:args});
- assert.deepEqual(rpc.structuredContent,expected);
- }
-}finally{await client.close()}
+	await client.connect(
+		new StreamableHTTPClientTransport(new URL("/mcp", root), {
+			requestInit: { redirect: "error" },
+		}),
+	);
+	const { tools } = await client.listTools();
+	assert.deepEqual(tools.map((t) => t.name).sort(), names);
+	for (const [path, methods] of Object.entries(spec.paths)) {
+		const name = (methods.get ?? methods.post).operationId;
+		let args = requests[name];
+		const seen = [];
+		do {
+			const url = new URL(path.replace("{id}", id), root);
+			if (methods.get)
+				for (const [k, v] of Object.entries(args ?? {})) {
+					if (!["planId", "plan_id"].includes(k)) url.searchParams.set(k, v);
+				}
+			const res = await fetch(url, {
+				redirect: "error",
+				signal: AbortSignal.timeout(20000),
+				...(methods.post
+					? {
+							method: "POST",
+							headers: {
+								"content-type": "application/json",
+								origin: root.replace("http:", "https:"),
+							},
+							body: JSON.stringify(args),
+						}
+					: {}),
+			});
+			assert.equal(res.status, 200, name + " HTTP " + res.status);
+			const data = await res.json();
+			if (!args) {
+				assert(["/readyz", "/healthz"].includes(path));
+				assert.equal(data.ok, true);
+				break;
+			}
+			assert.equal(data.synthetic, false);
+			assert.equal(data.catalog_sha256, catalog.digest);
+			const expected = JSON.parse(
+				JSON.stringify(callTool(catalog, name, args)),
+			);
+			assert.deepEqual(data, expected);
+			const rpc = await client.callTool({ name, arguments: args });
+			assert(!rpc.isError, name);
+			assert.deepEqual(rpc.structuredContent, expected);
+			if (name === "find_free_services")
+				seen.push(...data.result.plans.map((p) => p.id));
+			if (name === "estimate_quota")
+				seen.push(...data.result.providers.map((p) => p.provider));
+			if (!data.result.next_cursor) break;
+			assert(seen.length < catalog.plans.length);
+			args = { ...args, cursor: data.result.next_cursor };
+		} while (true);
+		if (name === "find_free_services" || name === "estimate_quota") {
+			assert.deepEqual(
+				seen.sort(),
+				catalog.plans
+					.map((p) => (name === "find_free_services" ? p.id : p.provider))
+					.sort(),
+			);
+		}
+		if (args) checked.push(name);
+		console.log(name, "OK", seen.length || "");
+	}
+	assert.deepEqual(checked.sort(), names);
+} finally {
+	await client.close();
+}

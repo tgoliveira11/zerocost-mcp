@@ -1,4 +1,10 @@
-# G7 public demonstration · 1.0.0-rc.3
+# Production reference service
+
+The hosted adapter reads data/references.json independently of local overrides. The prior merged snapshot powers previous/current history and impact analysis. Synthetic IDs remain local fixtures. The browser uses the same paginated discovery and quota endpoints as clients. A missing public snapshot fails closed. Treat all values as estimates. A null balance means arithmetic alone is insufficient. No private evidence is deployed.
+
+Before merge run `node scripts/check-hosted.mjs` against the staged application. After merge verify the production alias commit and run `node scripts/verify-demo.mjs` to compare all operations and paginated coverage to the merged checkout. If verification fails, restore the previous tested deployment and prepare a corrective PR.
+
+## Historical authorization
 
 The owner authorized a public synthetic demonstration with project-specific automatic pausing and accepted possible additional charges. This supersedes the local-only restriction solely for this demonstration. Commercial terms, separately reviewed provider data, publishing credentials, registry listing and a stable release are outside this authorization.
 
