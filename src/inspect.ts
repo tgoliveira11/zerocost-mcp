@@ -3,7 +3,7 @@ import { slug } from "./catalog.ts";
 import type { DiscoveryCatalog } from "./release.ts";
 import { evaluate, evaluation, snapshot, workload } from "./validation.ts";
 
-const allowed = new Set([
+const allowed = z.enum([
 	"package.json",
 	"package-lock.json",
 	"vercel.json",
@@ -16,7 +16,7 @@ const allowed = new Set([
 	"cdk.json",
 ]);
 export function safePath(path: string) {
-	return allowed.has(path);
+	return allowed.safeParse(path).success;
 }
 function parseJson(text: string): Record<string, unknown> {
 	let data: unknown;
@@ -47,7 +47,7 @@ function parseJson(text: string): Record<string, unknown> {
 }
 const file = z.strictObject(
 	{
-		path: z.string().max(64).refine(safePath),
+		path: allowed,
 		content: z
 			.string()
 			.max(16384)

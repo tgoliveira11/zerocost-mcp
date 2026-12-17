@@ -1,5 +1,7 @@
 # Operations and zero-cost runbook
 
+The [G7 candidate review](../engineering/CANDIDATE.md) records the implemented local scope. The authorized [synthetic demo](../engineering/DEMO.md) is live. Follow the scoped pause and recovery procedure there.
+
 ## Pre-release
 
 Check host account plan and quotas, owner-approved terms, no paid add-ons, secrets stored only in platform/CI, rate/size limits, fail-closed mode, snapshot digest, rollback artifact, telemetry redaction, client compatibility and docs. Record current measured quota baseline. Deploy manually after owner approval; later CI deploy from trusted reviewed refs with scoped credentials only. No deploy by untrusted PR. Static docs may use existing Vercel if eligible or GitHub Pages subject to applicable policy.

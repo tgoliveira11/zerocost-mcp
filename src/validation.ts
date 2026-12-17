@@ -36,7 +36,10 @@ export const workload = z.strictObject({
 	snapshot,
 	roles: z.array(role).min(1).max(20),
 	needs: requirements.optional(),
-	users: amount,
+	users: z
+		.string()
+		.max(40)
+		.regex(/^(0|[1-9][0-9]*)$/),
 	horizonDays: z.int().min(1).max(3650).optional(),
 });
 export type Workload = z.infer<typeof workload>;
@@ -111,6 +114,8 @@ export function evaluate(
 	)
 		.toISOString()
 		.slice(0, 10);
+	if ("reference" in catalog)
+		unknown.push("reference-only-confirm-provider-information");
 	if (catalog.synthetic) conditional.push("synthetic-only");
 	if (w.snapshot && w.snapshot !== catalog.digest)
 		throw new RangeError("SNAPSHOT_NOT_FOUND");
@@ -265,7 +270,7 @@ export function evaluate(
 						: add(capacity, "1"),
 			status: exceed
 				? "EXCEEDS_LIMIT"
-				: known
+				: known && !("reference" in catalog)
 					? "VERIFIED_WITHIN_LIMITS"
 					: "UNKNOWN",
 			consequence:

@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.0.0-rc.3 · Public synthetic demo
+
+Added a browser calculator, a Vercel adapter with exact route rewrites, a synthetic-only catalog guard and an isolated staging build. Verified every operation against the deployed REST and MCP interfaces. Added a Node client, CLI and REST examples and an operator procedure. The private catalog remains local.
+
+[Usage](docs/USAGE.md) · [Deployment evidence](docs/engineering/DEMO.md)
+
+## 1.0.0-rc.2 · Local provider admission
+
+The owner approved local functional evaluation. Enabled a private, digest-checked local snapshot for 31 providers and 33 rules. The quota tool matches dimensions and reports reference arithmetic with mandatory confirmation warnings. Unresolved balances remain null. No private data is included in Git or npm artifacts. Publication, hosting and remote tests are still on hold.
+
+[Evaluation](docs/engineering/CANDIDATE.md)
+
+## 1.0.0-rc.1 · Release candidate for owner review
+
+Added an offline CLI package, stdio launcher, versioned OpenAPI, REST and Streamable HTTP on loopback only. Independent tests covered all 14 tools across REST and both SDK modes. The clean offline consumer installation reproduced the source workload. Tightened user counts and manifest path schemas after review. Isolated the staging symlink test cleanup. The local rate test rejected request 61. See docs/engineering/CANDIDATE.md for the walkthrough and docs/engineering/HARDENING.md for controls.
+
+Public release remains on hold. No deployment, hosted billing proof, recurring live collection, real catalog admission, tag, signed release, npm publication or registry listing. The owner retains provider correspondence and final review.
+
+[Evidence](docs/engineering/G7.md)
+
 ## 0.6.0 · Static repository inspection
 
 Use `node src/cli.ts inspect --root . package.json` for a trusted, stationary directory. Select only explicit top-level files. For a public repository use `inspect --github owner/name FULL_LOWERCASE_COMMIT_SHA package.json`. This opt-in CLI path contacts only the GitHub API without credentials or redirects. Pinned tree and blob checks reject unsupported entries. Only mocked upstream fixtures were exercised.

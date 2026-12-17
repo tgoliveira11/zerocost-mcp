@@ -21,7 +21,7 @@ for row in rows:
     for dep in row['dependencies'].split(','):
         assert dep=='G0' or dep in ids, (row,dep)
     status=row['status']
-    assert status in {'PROPOSED','LOCAL_TESTED','BLOCKED','ACCEPTED'},row
+    assert status in {'PROPOSED','LOCAL_TESTED','DEMO_TESTED','BLOCKED','ACCEPTED'},row
     section=backlog.split('### '+row['requirement_id']+' —',1)[1].split('### ',1)[0]
     assert '**Status:** '+status in section and row['acceptance_test_id'] in section,row
     if status=='PROPOSED':

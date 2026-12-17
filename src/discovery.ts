@@ -132,10 +132,12 @@ function run(catalog: Catalog, name: string, input: unknown) {
 			parse(inputs.get_catalog_status, input, catalog);
 			return {
 				plan_count: catalog.plans.length,
-				provider_count: catalog.synthetic
-					? new Set(catalog.plans.map((p) => p.provider)).size
-					: new Set(catalog.plans.map((p) => p.review.decision.organizationId))
-							.size,
+				provider_count:
+					catalog.synthetic || "reference" in catalog
+						? new Set(catalog.plans.map((p) => p.provider)).size
+						: new Set(
+								catalog.plans.map((p) => p.review.decision.organizationId),
+							).size,
 			};
 		}
 		default:
@@ -147,25 +149,35 @@ export function callTool(catalog: Catalog, name: string, input: unknown) {
 	const result = run(catalog, name, input);
 	const report = {
 		schema_version: "0.1",
-		engine_version: "0.1.0",
+		engine_version: "1.0.0-rc.3",
 		catalog_version: catalog.version,
 		catalog_sha256: catalog.digest,
 		synthetic: catalog.synthetic,
 		status: "status" in result ? result.status : ("UNKNOWN" as const),
 		warnings:
-			name === "estimate_quota"
+			"reference" in catalog
 				? [
-						"Validate all reference inputs. Remaining quota is not a cost estimate or eligibility decision.",
+						"Local reference only. Confirm all provider information, usage, eligibility and pricing before use. Redistribution is not approved.",
+						...(catalog.plans.some(
+							(p) =>
+								p.source.reviewDue <= new Date().toISOString().slice(0, 10),
+						)
+							? ["Review overdue. Recheck dated sources."]
+							: []),
 					]
-				: catalog.synthetic
+				: name === "estimate_quota"
 					? [
-							"Synthetic examples only. No real provider eligibility is established.",
+							"Validate all reference inputs. Remaining quota is not a cost estimate or eligibility decision.",
 						]
-					: [
-							Object.hasOwn(extensions, name)
-								? "Confirm assumptions and all provider conditions before use."
-								: "Discovery does not assess workload eligibility.",
-						],
+					: catalog.synthetic
+						? [
+								"Synthetic examples only. No real provider eligibility is established.",
+							]
+						: [
+								Object.hasOwn(extensions, name)
+									? "Confirm assumptions and all provider conditions before use."
+									: "Discovery does not assess workload eligibility.",
+							],
 		result,
 	};
 	if (Buffer.byteLength(JSON.stringify(report)) > 65536)

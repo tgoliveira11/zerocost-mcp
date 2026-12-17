@@ -1,5 +1,7 @@
 # D-03 · Incremental cost review · 2026-12-16
 
+The [G7 synthetic demo](../engineering/DEMO.md) supersedes earlier deployment status below. Stable release remains on hold.
+
 **Public deployment blocked.** The existing account could absorb the two smaller scenarios under linear extrapolation. The largest exceeds projected credit. No reservation, account change, deployment or benchmark. Prefer offline CLI and stdio for the first milestone. Recheck entitlements before any decision.
 
 ## Comparable workload

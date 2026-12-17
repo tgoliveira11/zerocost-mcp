@@ -1,3 +1,7 @@
-# Contracts (draft examples)
+# Local release contracts
 
-`catalog-synthetic.schema.json` and example are a deliberately bounded synthetic proof-of-concept for numeric rules only, not production catalog schema. They must never be served as provider data. Full schemas for source rights, dates, conditions, workload, tool-specific DTOs and error envelope are required before relevant release implementation; see architecture interfaces and CAT-03/REL-01. The schema checks shape; semantic references, uniqueness, units and rule applicability need separate validators. Draft contracts may change at G0/G1.
+The [G7 synthetic demo](../docs/engineering/DEMO.md) supersedes earlier deployment status below. Stable release remains on hold.
+
+[OpenAPI v1](openapi-v1.json) describes the loopback REST API. Regenerate with npm run contracts. npm run check compares it with runtime schemas. Read the [interface notes](../docs/architecture/INTERFACES.md) for semantic constraints and mapping to MCP and CLI.
+
+The original catalog-synthetic example and schema are retained as historical design fixtures. The runtime verifies its own pinned synthetic snapshots and separate admission records.

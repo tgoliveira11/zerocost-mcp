@@ -2,9 +2,11 @@
 
 **Architecture intelligence for zero-dollar infrastructure.**
 
-Status: **G6 · Static repository inspection**. Local use only. Synthetic catalog and caller references. No production deployment.
+[Open the interactive demo](https://zerocost-mcp.vercel.app/) · [Usage and all 14 examples](docs/USAGE.md) · [REST contract](https://zerocost-mcp.vercel.app/openapi.json)
 
-Public release requires at least **20 distinct organizations** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Periodic monitoring](agents/catalog-monitor.md) supports offline rehearsals and remains disabled on hosted runners.
+**G7 public demo · 1.0.0-rc.3**. Connect a Streamable HTTP MCP client to `https://zerocost-mcp.vercel.app/mcp`. The public deployment uses three synthetic plans and caller assumptions. Keep sensitive data local. The owner's 31 reference plans remain private. [Deployment evidence and stable release holds](docs/engineering/DEMO.md).
+
+Stable release requires at least **20 distinct organizations** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Periodic monitoring](agents/catalog-monitor.md) supports offline rehearsals and remains disabled on hosted runners.
 
 See the [research audit](docs/data/G1-AUDIT.md) and [offline approval procedure](docs/engineering/RELEASE-REVIEW.md).
 
@@ -22,7 +24,15 @@ See the [changelog](CHANGELOG.md) for implemented changes and [provider correspo
 
 - [G6 · Static repository inspection](docs/engineering/G6.md)
 
+- [G7 · Release candidate for owner review](docs/engineering/G7.md)
+
+## Owner checkout
+
+Use `npm run --silent cli -- catalog status` or `npm run --silent mcp` to load the pinned local catalog when present. The local review covers 31 providers and 33 rules. Confirm provider information before relying on any calculation. See [local data handling](docs/engineering/CANDIDATE.md). The direct commands below use the portable synthetic fixtures.
+
 ## Try the local prototype
+
+Follow the [release candidate walkthrough](docs/engineering/CANDIDATE.md) for the offline package, CLI exit codes, local HTTP, MCP clients and publication holds. The [versioned OpenAPI contract](contracts/openapi-v1.json) covers 14 operations and two probes.
 
 Use Node 26.14.0, npm 11.21.3 and Python 3.9+ from a Git checkout. Installation uses the npm registry unless the lockfile packages are cached. Discovery uses bundled examples. The quota calculator also accepts explicit scenario inputs.
 

@@ -12,7 +12,7 @@ import { verdict } from "./validation.ts";
 
 const envelope = {
 	schema_version: z.literal("0.1"),
-	engine_version: z.literal("0.1.0"),
+	engine_version: z.literal("1.0.0-rc.3"),
 	catalog_version: z.string(),
 	catalog_sha256: z.string().regex(/^[a-f0-9]{64}$/),
 	synthetic: z.boolean(),
@@ -49,17 +49,23 @@ const descriptions = {
 	find_free_services:
 		"Filter local plans by exact flags and region and all requested capabilities. Card means a payment card is required. Unknown flags never match a requested value.",
 };
-function createServer() {
-	const server = new McpServer({ name: "zerocost-mcp", version: "0.1.0-dev" });
+export function outputFor(key: string): z.ZodType<Record<string, unknown>> {
+	const ext = Object.hasOwn(extensions, key)
+		? extensions[key as keyof typeof extensions]
+		: undefined;
+	return ext
+		? z.strictObject({ ...envelope, status: verdict, result: ext.output })
+		: outputs[key as keyof typeof outputs];
+}
+export function createServer() {
+	const server = new McpServer({ name: "zerocost-mcp", version: "1.0.0-rc.3" });
 	for (const [key, inputSchema] of Object.entries(inputs)) {
 		const ext = Object.hasOwn(extensions, key)
 			? extensions[key as keyof typeof extensions]
 			: undefined;
 		const name = key as keyof typeof outputs;
 
-		const outputSchema = ext
-			? z.strictObject({ ...envelope, status: verdict, result: ext.output })
-			: outputs[name];
+		const outputSchema = outputFor(key);
 		server.registerTool(
 			name,
 			{
@@ -104,8 +110,11 @@ function createServer() {
 	}
 	return server;
 }
-serveStdio(createServer, {
-	transport: new StdioServerTransport(process.stdin, process.stdout, {
-		maxBufferSize: 65536,
-	}),
-});
+export function startStdio() {
+	serveStdio(createServer, {
+		transport: new StdioServerTransport(process.stdin, process.stdout, {
+			maxBufferSize: 65536,
+		}),
+	});
+}
+if (import.meta.main) startStdio();

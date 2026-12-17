@@ -78,6 +78,7 @@ export const estimatesOutput = z.strictObject({
 			scenario: scenario.nullable(),
 			limit: amount.nullable(),
 			remaining: z.string().nullable(),
+			reference_difference: z.string().optional(),
 			basis: z.enum(["REFERENCE_ONLY", "REVIEWED_LIMIT", "UNKNOWN"]),
 			validation_required: z.literal(true),
 			notice: z.string(),
@@ -143,32 +144,49 @@ export function estimates(
 	const byProvider = new Map(input.scenarios?.map((s) => [s.provider, s]));
 	const providers = queue.map((q) => {
 		const s = byProvider.get(q.name);
+		const local = "reference" in catalog;
 		const plan =
-			s?.rule_id &&
-			!catalog.synthetic &&
-			q.status === "source_approved" &&
-			q.mode !== null &&
-			q.mode !== "reference_only"
-				? catalog.plans.find((p) => p.provider === q.name && p.id === s.plan_id)
+			s &&
+			(local ||
+				(s.rule_id &&
+					!catalog.synthetic &&
+					q.status === "source_approved" &&
+					q.mode !== null &&
+					q.mode !== "reference_only"))
+				? catalog.plans.find(
+						(p) => p.provider === q.name && (!s.plan_id || p.id === s.plan_id),
+					)
 				: undefined;
-		const rule = plan?.rules.find(
+		const candidates = plan?.rules.filter(
 			(r) =>
-				r.id === s?.rule_id &&
+				s &&
+				s.limit === undefined &&
+				(!s.rule_id || r.id === s.rule_id) &&
 				r.metric === s.metric &&
 				r.unit === s.unit &&
 				r.window === s.window &&
 				r.scope === s.scope,
 		);
+		const rule = candidates?.length === 1 ? candidates[0] : undefined;
+		const now = new Date().toISOString().slice(0, 10);
+		const stale =
+			local &&
+			plan &&
+			rule &&
+			(plan.source.reviewDue <= now ||
+				plan.source.checkedAt > now ||
+				(rule.effectiveFrom && rule.effectiveFrom > now) ||
+				(rule.effectiveTo && rule.effectiveTo <= now));
 		const formulaPending =
 			rule && (!rule.aggregation || rule.aggregation === "pending");
 		const resetUnknown =
 			rule &&
 			(rule.resetZone === "unknown" ||
 				(calendarWindow(rule.window) && !rule.resetZone));
-		const blocked = formulaPending || resetUnknown;
+		const blocked = formulaPending || resetUnknown || stale;
 		const limit = s?.limit ?? rule?.limit ?? null;
 		const basis =
-			s?.limit !== undefined
+			s?.limit !== undefined || (local && rule)
 				? "REFERENCE_ONLY"
 				: rule
 					? "REVIEWED_LIMIT"
@@ -181,11 +199,18 @@ export function estimates(
 			mode: q.mode,
 			scenario: s ?? null,
 			limit,
+			...(local && rule && s
+				? { reference_difference: difference(rule.limit, s.usage) }
+				: {}),
 			remaining:
 				s && limit !== null && !blocked ? difference(limit, s.usage) : null,
 			basis,
 			validation_required: true,
 			notice:
+				(stale ? "Source outside review period. " : "") +
+				(local && rule
+					? "Reference difference is arithmetic only. Confirm the source and usage. "
+					: "") +
 				(formulaPending
 					? "Aggregation pending. No capacity conclusion. "
 					: "") +
