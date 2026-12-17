@@ -10,3 +10,9 @@ Status: structural checks passed; G0 not approved.
 - No secret scan executed in this environment; script requires Gitleaks before committing and publishing. Review staged contents before publication.
 
 Remaining G0 blockers: competitive research, independent review, owner approval, provider collection rights, host eligibility/benchmark, protocol compatibility. See REVIEW-GATE.md and REVIEW-LOG.md.
+
+Historical package report above. See [subsequent reviews](REVIEW-LOG.md). The legacy publication script and operator handoff are retained privately.
+
+## G0 follow-up · 2026-12-16
+
+Orchestrator reproduced the structural PASS on a git archive of cd94110. A malformed JSON file added to a temporary export failed parsing as expected. Python graphlib sorted 53 nodes including G0 and confirmed the nine missing ancestors listed in finding 007. Gitleaks reported no leaks across all three commits through cd94110. No jsonschema module available in the checked Python environments, so the package author's full schema test above was not independently reproduced. No product tests, account changes or deployments.

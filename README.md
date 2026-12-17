@@ -29,3 +29,7 @@ No server-side LLM, paid data source, customer credentials, automatic provisioni
 All decisions are proposed, not accepted. Approve G0 before implementing. Contributions require traceable requirements, tests and independent review. See [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md). The proposed license is Apache-2.0; the owner should approve it before public release. Synthetic examples are not statements about real providers.
 
 **Licensing pending.** [Draft terms](docs/adr/Apache-2.0.DRAFT.txt) await owner approval. No license is granted by this draft.
+
+## G0 follow-up
+
+See the [review log](docs/discovery/REVIEW-LOG.md), [traceability overlay](planning/G0-TRACE.md) and [updated hosting model](docs/architecture/HOSTING-G0.md). Public deployment remains blocked.
