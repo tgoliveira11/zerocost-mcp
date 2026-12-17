@@ -44,3 +44,11 @@ Every high item blocks G0. Medium items require owner disposition. The original 
 | G0-012 | Medium | D-02/09, CONTRIBUTING | Require inbound provenance and separate code/data permissions. Reject unclear contributions pending review. |
 | G0-013 | Medium | ENG-01, checker recursive JSON scan | Concurrent private capture caused JSONDecodeError. Use tracked archive validation. Check malformed tracked JSON fails, ignored files excluded. |
 | G0-014 | Medium | VAL-04/08, SPECIFICATION §§3,7 | Explicit card opt-in. Separate total from marginal costs. Reject temporary credit as recurring eligibility and retain unknown pricing. |
+
+### Independent review · 6a2c249..57b02d1
+
+Separate independent-review session requested changes. Git diff whitespace check passed. Independent arithmetic confirmed the cost table and nine missing ancestors. No private records or runtime checks reviewed. Proposed responses pending owner approval:
+
+- High, 002/005/006/007. Separate G0 design closure from runtime evidence in the [gate ballot](REVIEW-GATE.md) and [trace overlay](../../planning/G0-TRACE.md). Walk the gates with no runtime evidence. G0 design review must remain possible while public routing remains blocked.
+- Medium, 003. Require ten distinct providers. Ten plans spanning nine providers must fail coverage.
+- Medium, 006. Historical as-of is replay only. A current deployment plan must revalidate with trusted current time. A rule valid yesterday and expired today cannot authorize a current recommendation.

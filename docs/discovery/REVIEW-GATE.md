@@ -37,7 +37,11 @@ Product/specification → architecture/contracts → data/rights → security �
 ## Owner ballot · proposed amendments, no sign-off
 
 - [ ] D-01/05/06 · Web SaaS and APIs, commercial and personal scenarios assessed separately. Brazil and US initial region examples. Prioritize pooled limits, reproducible decisions and change impact. Require explicit permission for card-dependent scenarios.
-- [ ] D-02/04/09 · Apache-2.0 code proposal, separate normalized data rights. Approve ten candidates for investigation at G0 and require ten independently approved plans at G1. No raw page distribution.
+- [ ] D-02/04/09 · Apache-2.0 code proposal, separate normalized data rights. Approve ten candidates for investigation at G0 and require at least one independently approved plan for each of ten distinct providers at G1. No raw page distribution.
 - [ ] D-07 and ADR-001–010 · Portable TypeScript core, immutable snapshots, exact arithmetic, bounded search, CLI and stdio first. Adopt review remedies as specification changes for re-review. Pin MCP only after compatibility tests.
 - [ ] D-03/08/10 · [Revised hosting proposal](../architecture/HOSTING-G0.md). Local only initially. Best-effort capped anonymous read-only access deferred. Workers Free conditional. No deployment, paid usage or shared control changes.
 - [ ] Resolve high findings, record medium dispositions, repeat independent review and obtain owner sign-off with date and SHA. A direction vote alone cannot open implementation.
+
+### Proposed gate sequencing · owner decision required
+
+For this ballot, G0 closes design findings through approved specification amendments, written acceptance cases, independent review and explicit remote disablement. G0 requires no implementation or runtime tests. The original evidence requirements above remain binding at their target gates under this proposal. Resolve competitive positioning by documented comparison at G0. At G1 verify distinct provider coverage, rights and safe local operation. A failed or unavailable hosting proof means local-only. Require runtime evidence at each [mapped gate](../../planning/G0-TRACE.md) before acceptance. Require separate owner authorization before any remote experiment, exposure or publication.
