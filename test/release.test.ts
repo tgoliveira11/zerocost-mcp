@@ -258,12 +258,41 @@ test("AT-CAT-02 reject credential-shaped evidence URLs", () => {
 		assert.throws(() => prepareRelease(data, today));
 	}
 });
-test("AT-ENG-01 local-only gate keeps workflows and publication disabled", () => {
+test("AT-ENG-01 only scoped verification and review workflows, no release permissions", () => {
 	const paths = spawnSync("git", ["ls-files", ".github/workflows"], {
 		encoding: "utf8",
 	});
 	assert.equal(paths.status, 0);
-	assert.equal(paths.stdout, "");
+	const files = paths.stdout.trim().split("\n");
+	assert.deepEqual(files, [
+		".github/workflows/catalog-monitor.yml",
+		".github/workflows/verify.yml",
+	]);
+	for (const file of files) {
+		const yaml = readFileSync(file, "utf8");
+		assert.doesNotMatch(
+			yaml,
+			/pull_request_target|workflow_run|write-all|secrets\.|self-hosted|contents: write|pull-requests: write|id-token: write|packages: write|persist-credentials: true/,
+		);
+		for (const step of yaml.matchAll(/uses:\s+(\S+)/g))
+			assert.match(step[1], /^actions\/(checkout|setup-node)@[a-f0-9]{40}$/);
+		assert.match(yaml, /persist-credentials: false/);
+		if (file.endsWith("verify.yml")) assert.doesNotMatch(yaml, /: write/);
+		else {
+			assert.match(yaml, /github.ref == 'refs\/heads\/main'/);
+			assert.match(yaml, /issues: write/);
+			assert.match(yaml, /github.event.repository.private == false/);
+			assert.doesNotMatch(yaml, /pull_request|issues: *\[/);
+		}
+	}
+	assert.equal(
+		readFileSync(".github/CODEOWNERS", "utf8")
+			.split("\n")
+			.filter((x) => x && !x.startsWith("#"))
+			.join(""),
+		"* @tgoliveira11",
+	);
+
 	const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 	assert.equal(pkg.private, true);
 	for (const hook of [

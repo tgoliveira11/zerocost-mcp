@@ -147,4 +147,4 @@ node --input-type=module -e 'import {loadCatalog} from "./src/catalog.ts"; impor
 - 404 can mean an unknown plan or stale snapshot pin. Fetch status and repeat discovery. Use the demo IDs for the public service.
 - 413 indicates an oversized request or result. Keep JSON below 64 KiB and reduce the page size. Use JSON content type to avoid 415. Check required fields and units on 422.
 - 429 indicates a local instance limit of 60 requests per minute. Respect Retry-After. If the public demo is paused or unavailable, use the offline CLI. A local counter cannot cap aggregate cloud usage.
-- The [monitoring pipeline](data/DATA-PIPELINE.md) is an offline maintainer workflow. There is no scheduled live collection or automatic publication.
+- [Review cards](data/CARD-MONITOR.md) track GitHub metadata daily after merge. Direct provider collection and snapshot publication remain manual.

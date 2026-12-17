@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased · Collaboration and review automation
+
+Retained Apache-2.0 for code. Added sole-owner review rules, mandatory PR verification, fork safeguards, private vulnerability reporting guidance and contribution templates. Daily GitHub metadata checks maintain a review issue and screen discovery leads. Provider facts, private records, approvals and deployments remain outside automation. Package verification now uses the locked runtime graph in an offline consumer installation.
+
 ## 1.0.0-rc.3 · Public synthetic demo
 
 Added a browser calculator, a Vercel adapter with exact route rewrites, a synthetic-only catalog guard and an isolated staging build. Verified every operation against the deployed REST and MCP interfaces. Added a Node client, CLI and REST examples and an operator procedure. The private catalog remains local.
