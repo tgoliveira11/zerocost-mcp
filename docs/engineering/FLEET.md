@@ -2,6 +2,8 @@
 
 Status: dormant. No fleet settings are required for the existing service. The [private Worker](../../coordinator/README.md) and the local operator CLI use the same [policy](../../scripts/fleet-policy.ts). Only a single authoritative ledger may be used for a deployment. Never use a local file in a serverless function, or run two ledgers for the same budget.
 
+See [billing source reconciliation](FINANCIAL-SOURCE.md) for the private operator command and limits of current provider evidence.
+
 ## Evidence and recovery
 
 An authenticated reader submits a strict fleet observation with scope fleet, approved and measured true, positive increasing epoch, observedAt, expiresAt and periodEnd (all times Unix milliseconds). Use the oldest underlying measurement time. The window must be positive, no longer than 300,000 ms and contained within the allocation period. A newly fetched billing page does not establish measurement freshness. A trusted collector must verify the sources and conservative bounds independently of the schema.
