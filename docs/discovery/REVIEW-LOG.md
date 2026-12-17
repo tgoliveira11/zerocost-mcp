@@ -52,3 +52,5 @@ Separate independent-review session requested changes. Git diff whitespace check
 - High, 002/005/006/007. Separate G0 design closure from runtime evidence in the [gate ballot](REVIEW-GATE.md) and [trace overlay](../../planning/G0-TRACE.md). Walk the gates with no runtime evidence. G0 design review must remain possible while public routing remains blocked.
 - Medium, 003. Require ten distinct providers. Ten plans spanning nine providers must fail coverage.
 - Medium, 006. Historical as-of is replay only. A current deployment plan must revalidate with trusted current time. A rule valid yesterday and expired today cannot authorize a current recommendation.
+
+Follow-up on 57b02d1..cd94110 from the same independent reviewer passed for documentation only. All three proposed responses addressed. Owner approval, feature acceptance and remote authorization remain outstanding.
