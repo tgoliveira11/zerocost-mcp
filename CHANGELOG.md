@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0-rc.1 · Release candidate for owner review
+
+Added an offline CLI package, stdio launcher, versioned OpenAPI, REST and Streamable HTTP on loopback only. Independent tests covered all 14 tools across REST and both SDK modes. The clean offline consumer installation reproduced the source workload. Tightened user counts and manifest path schemas after review. Isolated the staging symlink test cleanup. The local rate test rejected request 61. See docs/engineering/CANDIDATE.md for the walkthrough and docs/engineering/HARDENING.md for controls.
+
+Public release remains on hold. No deployment, hosted billing proof, recurring live collection, real catalog admission, tag, signed release, npm publication or registry listing. The owner retains provider correspondence and final review.
+
+[Evidence](docs/engineering/G7.md)
+
 ## 0.6.0 · Static repository inspection
 
 Use `node src/cli.ts inspect --root . package.json` for a trusted, stationary directory. Select only explicit top-level files. For a public repository use `inspect --github owner/name FULL_LOWERCASE_COMMIT_SHA package.json`. This opt-in CLI path contacts only the GitHub API without credentials or redirects. Pinned tree and blob checks reject unsupported entries. Only mocked upstream fixtures were exercised.

@@ -1,5 +1,7 @@
 # Release roadmap and gates
 
+The [G7 candidate review](../docs/engineering/CANDIDATE.md) records the implemented local scope. Hosted procedures remain inactive pending separate owner approval.
+
 All planned releases are sequential, no committed dates; G0 approves scope. v0.7–v0.9 were not in original roadmap and are not planned; no skipped functionality. Release gates may produce smaller patch releases. Each version requires requirements, tests, security/cost review, docs, source provenance and owner release decision. Backlog is canonical; no acceptance criteria silently removed.
 
 | Version / gate | Deliverable | Exit criteria |

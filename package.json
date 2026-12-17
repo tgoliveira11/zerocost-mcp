@@ -1,6 +1,6 @@
 {
 	"name": "zerocost-mcp",
-	"version": "0.6.0",
+	"version": "1.0.0-rc.1",
 	"private": true,
 	"type": "module",
 	"license": "Apache-2.0",
@@ -14,7 +14,10 @@
 		"cli": "node src/cli.ts",
 		"mcp": "node src/mcp.ts",
 		"review": "node scripts/review.ts",
-		"bench": "node scripts/bench.ts"
+		"bench": "node scripts/bench.ts",
+		"build": "tsc -p tsconfig.build.json",
+		"http": "node src/http.ts",
+		"contracts": "node scripts/openapi.ts"
 	},
 	"dependencies": {
 		"@modelcontextprotocol/server": "2.5.0",
@@ -25,5 +28,17 @@
 		"@types/node": "26.6.12",
 		"@biomejs/biome": "2.6.11",
 		"typescript": "7.0.2"
-	}
+	},
+	"bin": {
+		"zerocost": "dist/cli.js"
+	},
+	"files": [
+		"dist",
+		"data/*.json",
+		"!data/candidates.json",
+		"examples",
+		"contracts",
+		"NOTICE",
+		"CHANGELOG.md"
+	]
 }

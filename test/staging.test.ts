@@ -25,7 +25,9 @@ const row = {
 function sandbox(t: TestContext) {
 	const workspace = `staging-${randomUUID()}`;
 	const dir = new URL(`../.tmp/${workspace}/`, import.meta.url);
-	t.after(() => rmSync(dir, { recursive: true, force: true }));
+	t.after(() =>
+		rmSync(new URL(dir.href.slice(0, -1)), { recursive: true, force: true }),
+	);
 	return { workspace, dir };
 }
 
@@ -94,7 +96,12 @@ test("AT-MON-08 malformed, stale, oversized or credential-bearing feeds cannot s
 test("AT-MON-04 avoid staging through directory symlinks", (t) => {
 	const { workspace, dir } = sandbox(t);
 	mkdirSync(new URL("../.tmp/", import.meta.url), { recursive: true });
-	symlinkSync(".", new URL(dir.href.slice(0, -1)));
+	const target = sandbox(t).dir;
+	mkdirSync(target);
+	symlinkSync(
+		new URL(target.href.slice(0, -1)),
+		new URL(dir.href.slice(0, -1)),
+	);
 	assert.throws(
 		() => stageSuggestions(JSON.stringify([row]), asOf, workspace),
 		/UNSAFE_STAGING_DIRECTORY/,

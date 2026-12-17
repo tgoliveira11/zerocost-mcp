@@ -1,0 +1,237 @@
+import { once } from "node:events";
+import {
+	createServer as httpServer,
+	type IncomingMessage,
+	type ServerResponse,
+} from "node:http";
+import { createMcpHandler } from "@modelcontextprotocol/server";
+import { callTool, DiscoveryError } from "./discovery.ts";
+import { createServer } from "./mcp.ts";
+import { loadActiveCatalog } from "./release.ts";
+
+const host = "127.0.0.1";
+const bodyLimit = 65536;
+export const postRoutes = new Map([
+	["/v1/quota", "estimate_quota"],
+	["/v1/validate", "validate_architecture"],
+	["/v1/capacity", "estimate_free_capacity"],
+	["/v1/bottlenecks", "find_bottlenecks"],
+	["/v1/threshold", "estimate_cost_threshold"],
+	["/v1/design", "design_zero_cost_stack"],
+	["/v1/compare", "compare_architectures"],
+	["/v1/deployment-plan", "generate_deployment_plan"],
+	["/v1/change-impact", "assess_change_impact"],
+	["/v1/inspect", "inspect_repository"],
+]);
+
+function send(res: ServerResponse, status: number, result: unknown) {
+	res.writeHead(status, { "Content-Type": "application/json; charset=utf-8" });
+	res.end(JSON.stringify(result));
+}
+function fail(res: ServerResponse, status: number, error: string) {
+	if (status === 413) res.setHeader("Connection", "close");
+	send(res, status, { error });
+}
+function query(params: URLSearchParams) {
+	const args: Record<string, unknown> = Object.create(null);
+	for (const [key, value] of params) {
+		if (key === "capabilities") {
+			args.capabilities ??= params.getAll(key);
+			continue;
+		}
+		if (Object.hasOwn(args, key) || ["plan_id", "planId"].includes(key))
+			throw new DiscoveryError("INVALID_INPUT");
+		if (key === "limit" && /^[1-9][0-9]*$/.test(value))
+			args[key] = Number(value);
+		else if (
+			["commercial", "card", "trial", "overage"].includes(key) &&
+			["true", "false"].includes(value)
+		)
+			args[key] = value === "true";
+		else args[key] = value;
+	}
+	return args;
+}
+async function receive(req: IncomingMessage) {
+	let size = 0;
+	const parts: Buffer[] = [];
+	for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+		size += chunk.length;
+		if (size > bodyLimit) throw new DiscoveryError("REQUEST_TOO_LARGE");
+		parts.push(chunk);
+	}
+	try {
+		return new TextDecoder("utf-8", { fatal: true }).decode(
+			Buffer.concat(parts),
+		);
+	} catch {
+		throw new SyntaxError();
+	}
+}
+async function handle(
+	req: IncomingMessage,
+	res: ServerResponse,
+	mcp: ReturnType<typeof createMcpHandler>,
+) {
+	const authority = `${host}:${req.socket.localPort}`;
+	const origin = `http://${authority}`;
+	const headers = req.headers;
+	if (
+		req.socket.remoteAddress !== host ||
+		headers.host !== authority ||
+		req.headersDistinct.host?.length !== 1 ||
+		(headers.origin !== undefined && headers.origin !== origin) ||
+		headers.authorization !== undefined ||
+		headers["proxy-authorization"] !== undefined ||
+		headers.cookie !== undefined
+	)
+		return fail(res, 403, "FORBIDDEN");
+	const raw = req.url ?? "";
+	if (!/^\/[a-zA-Z0-9/-]*(?:\?[^#]*)?$/.test(raw) || raw.startsWith("//"))
+		return fail(res, 400, "INVALID_INPUT");
+	const url = new URL(origin + raw);
+	const path = url.pathname;
+	const rpc = path === "/mcp";
+	const tool = postRoutes.get(path);
+	const plan = /^\/v1\/plans\/([a-z0-9-]+)(\/changes)?$/.exec(path);
+	const health = path === "/healthz" || path === "/readyz";
+	if (
+		!rpc &&
+		!tool &&
+		!plan &&
+		!health &&
+		path !== "/v1/catalog/status" &&
+		path !== "/v1/plans"
+	)
+		return fail(res, 404, "NOT_FOUND");
+	const isPost = rpc || !!tool;
+	if (req.method !== (isPost ? "POST" : "GET")) {
+		res.setHeader("Allow", isPost ? "POST" : "GET");
+		return fail(res, 405, "METHOD_NOT_ALLOWED");
+	}
+	if ((health || isPost) && url.search) return fail(res, 400, "INVALID_INPUT");
+	if (Number(headers["content-length"]) > bodyLimit)
+		return fail(res, 413, "REQUEST_TOO_LARGE");
+	if (headers["content-encoding"] !== undefined)
+		return fail(res, 415, "UNSUPPORTED_MEDIA_TYPE");
+	if (
+		!isPost &&
+		(headers["transfer-encoding"] || Number(headers["content-length"]) > 0)
+	)
+		return fail(res, 400, "INVALID_INPUT");
+	if (health) {
+		if (path === "/readyz") loadActiveCatalog();
+		return send(res, 200, { ok: true });
+	}
+	if (
+		isPost &&
+		(!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(
+			headers["content-type"] ?? "",
+		) ||
+			req.headersDistinct["content-type"]?.length !== 1)
+	)
+		return fail(res, 415, "UNSUPPORTED_MEDIA_TYPE");
+	const body = isPost ? await receive(req) : "";
+	if (rpc) {
+		const webHeaders = new Headers();
+		for (const [name, value] of Object.entries(headers)) {
+			if (
+				typeof value === "string" &&
+				(name.startsWith("mcp-") ||
+					["accept", "content-type", "origin", "last-event-id"].includes(name))
+			)
+				webHeaders.set(name, value);
+		}
+		const response = await mcp.fetch(
+			new Request(url, {
+				method: "POST",
+				headers: webHeaders,
+				body,
+				signal: AbortSignal.timeout(15000),
+			}),
+		);
+		const bytes = Buffer.from(await response.arrayBuffer());
+		if (bytes.length > 1024 * 1024) return fail(res, 413, "RESPONSE_TOO_LARGE");
+		for (const [key, value] of response.headers)
+			if (key === "content-type" || key.startsWith("mcp-"))
+				res.setHeader(key, value);
+		res.writeHead(response.status);
+		res.end(bytes);
+		return;
+	}
+	const name =
+		tool ??
+		(plan
+			? plan[2]
+				? "get_plan_changes"
+				: "get_plan"
+			: path === "/v1/plans"
+				? "find_free_services"
+				: "get_catalog_status");
+	const args = tool ? JSON.parse(body) : query(url.searchParams);
+	if (plan) args[plan[2] ? "planId" : "plan_id"] = plan[1];
+	send(res, 200, callTool(loadActiveCatalog(), name, args));
+}
+export async function startHttp(port = 0) {
+	if (!Number.isInteger(port) || port < 0 || port > 65535)
+		throw new RangeError("INVALID_PORT");
+	const mcp = createMcpHandler(createServer, {
+		responseMode: "json",
+		maxSubscriptions: 0,
+		maxRequestBodySize: bodyLimit,
+		logger: {},
+	});
+	let until = 0,
+		count = 0;
+	const server = httpServer(
+		{
+			maxHeaderSize: 16384,
+			requestTimeout: 15000,
+			headersTimeout: 10000,
+			keepAliveTimeout: 3000,
+		},
+		async (req, res) => {
+			res.setHeader("Cache-Control", "no-store");
+			res.setHeader("X-Content-Type-Options", "nosniff");
+			const now = performance.now();
+			if (now >= until) {
+				count = 0;
+				until = now + 60000;
+			}
+			if (++count > 60) {
+				res.setHeader("Retry-After", Math.ceil((until - now) / 1000));
+				return fail(res, 429, "RATE_LIMITED");
+			}
+			try {
+				await handle(req, res, mcp);
+			} catch (error) {
+				if (res.headersSent) {
+					res.destroy();
+					return;
+				}
+				if (error instanceof SyntaxError)
+					return fail(res, 400, "INVALID_INPUT");
+				if (error instanceof DiscoveryError) {
+					const status = ["PLAN_NOT_FOUND", "SNAPSHOT_NOT_FOUND"].includes(
+						error.message,
+					)
+						? 404
+						: error.message.endsWith("_TOO_LARGE")
+							? 413
+							: 422;
+					return fail(res, status, error.message);
+				}
+				fail(res, 503, "SERVICE_UNAVAILABLE");
+			}
+		},
+	);
+	// Keep the byte cap, but never silently drop security headers after a field count.
+	server.maxHeadersCount = 0;
+	server.maxConnections = 32;
+	server.setTimeout(15000);
+	server.on("close", () => void mcp.close());
+	server.listen(port, host);
+	await once(server, "listening");
+	return server;
+}
+if (import.meta.main) await startHttp(8787);

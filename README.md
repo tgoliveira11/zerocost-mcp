@@ -2,7 +2,7 @@
 
 **Architecture intelligence for zero-dollar infrastructure.**
 
-Status: **G6 · Static repository inspection**. Local use only. Synthetic catalog and caller references. No production deployment.
+Status: **G7 · Release candidate for owner review**. Local use only. Synthetic catalog and caller references. No production deployment.
 
 Public release requires at least **20 distinct organizations** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Periodic monitoring](agents/catalog-monitor.md) supports offline rehearsals and remains disabled on hosted runners.
 
@@ -22,7 +22,11 @@ See the [changelog](CHANGELOG.md) for implemented changes and [provider correspo
 
 - [G6 · Static repository inspection](docs/engineering/G6.md)
 
+- [G7 · Release candidate for owner review](docs/engineering/G7.md)
+
 ## Try the local prototype
+
+Follow the [release candidate walkthrough](docs/engineering/CANDIDATE.md) for the offline package, CLI exit codes, local HTTP, MCP clients and publication holds. The [versioned OpenAPI contract](contracts/openapi-v1.json) covers 14 operations and two probes.
 
 Use Node 26.14.0, npm 11.21.3 and Python 3.9+ from a Git checkout. Installation uses the npm registry unless the lockfile packages are cached. Discovery uses bundled examples. The quota calculator also accepts explicit scenario inputs.
 
