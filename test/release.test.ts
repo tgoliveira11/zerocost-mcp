@@ -272,7 +272,7 @@ test("AT-ENG-01 only scoped verification and review workflows, no release permis
 		const yaml = readFileSync(file, "utf8");
 		assert.doesNotMatch(
 			yaml,
-			/pull_request_target|workflow_run|write-all|secrets\.|self-hosted|contents: write|pull-requests: write|id-token: write|packages: write|persist-credentials: true/,
+			/pull_request_target|workflow_run|write-all|secrets\.|self-hosted|id-token: write|packages: write|persist-credentials: true/,
 		);
 		for (const step of yaml.matchAll(/uses:\s+(\S+)/g))
 			assert.match(step[1], /^actions\/(checkout|setup-node)@[a-f0-9]{40}$/);
@@ -280,7 +280,17 @@ test("AT-ENG-01 only scoped verification and review workflows, no release permis
 		if (file.endsWith("verify.yml")) assert.doesNotMatch(yaml, /: write/);
 		else {
 			assert.match(yaml, /github.ref == 'refs\/heads\/main'/);
-			assert.match(yaml, /issues: write/);
+			assert.match(yaml, /contents: write/);
+			assert.match(yaml, /pull-requests: write/);
+			assert.match(yaml, /scripts\/propose_catalog\.py --publish/);
+			assert.doesNotMatch(
+				yaml,
+				/gh pr (merge|review)|issues: write|--admin|--approve/,
+			);
+			assert.ok(
+				yaml.indexOf("GH_TOKEN:") >
+					yaml.indexOf("node --test test/references.test.ts"),
+			);
 			assert.match(yaml, /github.event.repository.private == false/);
 			assert.doesNotMatch(yaml, /pull_request|issues: *\[/);
 		}

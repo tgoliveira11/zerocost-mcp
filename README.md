@@ -4,9 +4,9 @@
 
 [Open the interactive demo](https://zerocost-mcp.vercel.app/) · [Usage and all 14 examples](docs/USAGE.md) · [REST contract](https://zerocost-mcp.vercel.app/openapi.json)
 
-**G7 public demo · 1.0.0-rc.3**. Connect a Streamable HTTP MCP client to `https://zerocost-mcp.vercel.app/mcp`. The public deployment uses three synthetic plans and caller assumptions. Keep sensitive data local. The owner's 31 reference plans remain private. [Deployment evidence and stable release holds](docs/engineering/DEMO.md).
+**G7 public demo · 1.0.0-rc.3**. Connect a Streamable HTTP MCP client to `https://zerocost-mcp.vercel.app/mcp`. The public deployment uses three synthetic plans and caller assumptions. Keep sensitive data local. Private research stays local. The repository includes separate normalized reference values for checkout use. [Deployment evidence and stable release holds](docs/engineering/DEMO.md).
 
-Stable release requires at least **20 distinct organizations** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Daily review cards](docs/data/CARD-MONITOR.md) use GitHub metadata. Provider-page collection and automatic promotion remain disabled. See [contribution rules](CONTRIBUTING.md) and the [Apache-2.0 code license](LICENSE).
+Stable release requires at least **20 distinct organizations** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Daily automated discovery](docs/data/CARD-MONITOR.md) and source checks propose reference updates by PR. Only the owner decides on integration. See [scaling thresholds](docs/architecture/CATALOG-SCALE.md). See [contribution rules](CONTRIBUTING.md) and the [Apache-2.0 code license](LICENSE).
 
 See the [research audit](docs/data/G1-AUDIT.md) and [offline approval procedure](docs/engineering/RELEASE-REVIEW.md).
 
@@ -26,9 +26,9 @@ See the [changelog](CHANGELOG.md) for implemented changes and [provider correspo
 
 - [G7 · Release candidate for owner review](docs/engineering/G7.md)
 
-## Owner checkout
+## Reference calculations
 
-Use `npm run --silent cli -- catalog status` or `npm run --silent mcp` to load the pinned local catalog when present. The local review covers 31 providers and 33 rules. Confirm provider information before relying on any calculation. See [local data handling](docs/engineering/CANDIDATE.md). The direct commands below use the portable synthetic fixtures.
+Use `npm run --silent cli -- catalog status` or `npm run --silent mcp` for the latest merged references. Use `npm run http:local` on a trusted machine. The explicit ZEROCOST_CATALOG=references setting also selects them in the compiled CLI. The synthetic examples below use direct node commands. Reference values always carry uncertainty. Source licensing is informational. The app does not grant rights to provider materials.
 
 ## Try the local prototype
 

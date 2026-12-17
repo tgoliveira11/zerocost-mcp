@@ -65,6 +65,6 @@ Normalized data only; propose separate catalog licensing once rights reviewed. A
 
 ## G5 offline operations
 
-Run `node scripts/monitor.ts` for the offline review queue and `node scripts/staging.ts rehearsal` for an isolated suggestion. The [daily review workflow](CARD-MONITOR.md) uses GitHub metadata only. It cannot publish snapshots. No live provider collector is authorized. No rehearsal or revision check renews a quota observation.
+Run `node scripts/monitor.ts` for the offline review queue and `node scripts/staging.ts rehearsal` for an isolated suggestion. The [daily monitor](CARD-MONITOR.md) supersedes the earlier proposed collection process for public reference values. It proposes numeric changes, new candidates and due observations via PR. No autonomous merge or deployment. No rehearsal or revision check renews a quota observation.
 
 Stage submissions through stageSuggestions with a bounded JSON list. A maintainer must isolate public-safe changes on a reviewed branch named codex/catalog-review- followed by its 64-character content hash. Only an authorized maintainer may run the separate propose subcommand with that branch to open a draft review. It has no merge or activation path. Compare both versions, check the diff and [review evidence](../engineering/RELEASE-REVIEW.md), then stageReviewedRelease verifies a supplied digest and writes an immutable offline candidate. A separate decision controls activation. Withdraw affected admissions immediately on disputes. Never infer a missing fact from an unavailable source.

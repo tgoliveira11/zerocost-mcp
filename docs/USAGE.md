@@ -11,11 +11,11 @@
 | Query from a script or API client | REST endpoints below or import the OpenAPI document | Same public examples |
 | Work offline | Source CLI, compiled CLI or locally installed tarball | Bundled synthetic snapshots |
 | Connect a local assistant | MCP over stdio or loopback HTTP | Bundled examples by default for direct node commands |
-| Use the owner's private catalog | Checkout npm launchers described below | 31 reference plans when the private files are present |
+| Use the owner's private catalog | Checkout npm launchers described below | Latest merged normalized references |
 | Inspect selected files or public GitHub repositories | Source or installed CLI | Explicit local inputs or one pinned public commit |
 | Integrate the engine into a Node program | Import the source functions from a pinned checkout | In-process, internal API |
 
-**Public inputs are sent to Vercel.** Use made-up scenarios. Never send tokens, private manifests, customer data or sensitive traffic figures. The shared demo needs no account or API key. The platform can process request metadata. Other visitors may exhaust capacity. The demo can be paused. The 31 private plans and 33 provisional rules stay on the owner's machine.
+**Public inputs are sent to Vercel.** Use made-up scenarios. Never send tokens, private manifests, customer data or sensitive traffic figures. The shared demo needs no account or API key. The platform can process request metadata. Other visitors may exhaust capacity. The demo can be paused. The synthetic demo does not serve the separate reference catalog.
 
 ## Start with one calculation
 
@@ -129,7 +129,7 @@ npm run --silent cli -- catalog status
 npm run --silent mcp
 ```
 
-The last command starts a long-running stdio server. For the private checkout use npm as the client command with arguments --silent mcp and a working directory set to the checkout root. Alternatively use Node with --import and the absolute path to scripts/local.ts followed by the absolute path to src/mcp.ts. Only the checkout launchers read the local snapshot. Use npm run http:local to give local processes access on loopback. Verify synthetic=false before using the [two private quota examples](engineering/CANDIDATE.md). Keep this listener private.
+The last command starts a long-running stdio server. For the private checkout use npm as the client command with arguments --silent mcp and a working directory set to the checkout root. Alternatively use Node with --import and the absolute path to scripts/local.ts followed by the absolute path to src/mcp.ts. Checkout launchers default to data/references.json. Use ZEROCOST_CATALOG=private explicitly to replay the original private snapshot, or ZEROCOST_CATALOG=references with the portable CLI. Use npm run http:local to give local processes access on loopback. Verify synthetic=false before using the [two private quota examples](engineering/CANDIDATE.md). Keep this listener private.
 
 Select top-level package.json, package-lock.json, vercel.json, wrangler.toml, wrangler.json, Dockerfile, docker-compose.yml, compose.yaml, main.tf or cdk.json. Inspection never runs scripts. The GitHub option needs network access and an exact public commit SHA. Each selected file is limited to 16 KiB and the total to 48 KiB. Hosted inspection accepts only supplied manifest text. Validate inferred components with separate usage estimates.
 
@@ -147,4 +147,4 @@ node --input-type=module -e 'import {loadCatalog} from "./src/catalog.ts"; impor
 - 404 can mean an unknown plan or stale snapshot pin. Fetch status and repeat discovery. Use the demo IDs for the public service.
 - 413 indicates an oversized request or result. Keep JSON below 64 KiB and reduce the page size. Use JSON content type to avoid 415. Check required fields and units on 422.
 - 429 indicates a local instance limit of 60 requests per minute. Respect Retry-After. If the public demo is paused or unavailable, use the offline CLI. A local counter cannot cap aggregate cloud usage.
-- [Review cards](data/CARD-MONITOR.md) track GitHub metadata daily after merge. Direct provider collection and snapshot publication remain manual.
+- [The monitor](data/CARD-MONITOR.md) checks source metrics and discovers new offers daily. Proposed changes require owner approval. Use page_size (1 to 50) and cursor with identical scenarios for additional quota pages. License notices are informational.

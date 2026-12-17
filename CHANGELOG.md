@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-rc.4 · Automated reference proposals
+
+Daily checks now extract the original 33 counters, discover recurring offers through a structured index and propose changes in a bot-owned PR. Checkout launchers consume merged references. License notices accompany calculations. Added snapshot-bound quota pagination, offline regression coverage and [architecture review triggers](docs/architecture/CATALOG-SCALE.md). The public deployment remains the separately approved synthetic demo.
+
 ## Unreleased · Collaboration and review automation
 
 Retained Apache-2.0 for code. Added sole-owner review rules, mandatory PR verification, fork safeguards, private vulnerability reporting guidance and contribution templates. Daily GitHub metadata checks maintain a review issue and screen discovery leads. Provider facts, private records, approvals and deployments remain outside automation. Package verification now uses the locked runtime graph in an offline consumer installation.

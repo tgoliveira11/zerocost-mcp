@@ -119,7 +119,13 @@ function run(catalog: Catalog, name: string, input: unknown) {
 	}
 	switch (name) {
 		case "estimate_quota":
-			return estimates(catalog, parse(inputs.estimate_quota, input, catalog));
+			try {
+				return estimates(catalog, parse(inputs.estimate_quota, input, catalog));
+			} catch (error) {
+				if (error instanceof RangeError)
+					throw new DiscoveryError("INVALID_INPUT");
+				throw error;
+			}
 		case "find_free_services":
 			return page(catalog, parse(inputs.find_free_services, input, catalog));
 		case "get_plan": {
@@ -149,7 +155,7 @@ export function callTool(catalog: Catalog, name: string, input: unknown) {
 	const result = run(catalog, name, input);
 	const report = {
 		schema_version: "0.1",
-		engine_version: "1.0.0-rc.3",
+		engine_version: "1.0.0-rc.4",
 		catalog_version: catalog.version,
 		catalog_sha256: catalog.digest,
 		synthetic: catalog.synthetic,
@@ -157,7 +163,7 @@ export function callTool(catalog: Catalog, name: string, input: unknown) {
 		warnings:
 			"reference" in catalog
 				? [
-						"Local reference only. Confirm all provider information, usage, eligibility and pricing before use. Redistribution is not approved.",
+						"Reference data. Confirm provider terms, usage, eligibility and pricing. Source licenses are separate from the code license.",
 						...(catalog.plans.some(
 							(p) =>
 								p.source.reviewDue <= new Date().toISOString().slice(0, 10),

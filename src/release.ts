@@ -251,6 +251,26 @@ function readActive(pin: Pin | null): DiscoveryCatalog {
 	}
 	return result;
 }
+export function parseReferenceCatalog(bytes: Buffer): ReferenceCatalog {
+	const raw = z
+		.strictObject({ version: versionSchema, plans: z.array(PlanSchema) })
+		.parse(JSON.parse(bytes.toString("utf8")));
+	const plans = canonical(raw.plans);
+	const names = new Set(plans.map((p) => p.provider.toLowerCase()));
+	if (
+		names.size !== plans.length ||
+		plans.some((p) => p.source.rights === "synthetic") ||
+		["0.1.0", "0.1.1"].includes(raw.version)
+	)
+		throw new Error("INVALID_REFERENCE_SET");
+	return {
+		synthetic: false,
+		reference: true,
+		digest: createHash("sha256").update(bytes).digest("hex"),
+		version: raw.version,
+		plans,
+	};
+}
 let local: ReferenceCatalog | undefined;
 export function parseLocalCatalog(
 	bytes: Buffer,
@@ -282,5 +302,13 @@ export function useLocalCatalog(bytes: Buffer, digest: string) {
 	local = parseLocalCatalog(bytes, digest);
 }
 export function loadActiveCatalog(): DiscoveryCatalog {
-	return local ?? readActive(active);
+	if (local) return local;
+	if (process.env.ZEROCOST_CATALOG === "references" && !active) {
+		const bytes = readFileSync(
+			new URL("../data/references.json", import.meta.url),
+		);
+		local = parseReferenceCatalog(bytes);
+		return local;
+	}
+	return readActive(active);
 }

@@ -24,7 +24,7 @@ export const Source = z
 		locator: text,
 		checkedAt: date,
 		reviewDue: date,
-		method: z.literal("manual"),
+		method: z.enum(["manual", "automatic"]),
 		rights: z.enum(["pending", "synthetic"]),
 		reviewer: z.null(),
 	})
@@ -171,7 +171,6 @@ export type Plan = z.infer<typeof PlanSchema>;
 const Plans = z
 	.array(PlanSchema)
 	.min(1)
-	.max(1000)
 	.refine((plans) => {
 		const ids = plans.flatMap((p) => [p.id, ...p.rules.map((r) => r.id)]);
 		return ids.length === new Set(ids).size;
