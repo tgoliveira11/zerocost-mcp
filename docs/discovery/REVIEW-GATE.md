@@ -6,6 +6,8 @@ Date: 2026-12-16. State: **APPROVED**. See [current findings](REVIEW-LOG.md) and
 
 On 2026-12-16 the owner explicitly approved D-01 through D-10 and every proposed correction against 6212bd3a8918f679934f2967c7b78683b13ac913, merged as 2058b85. G0 is closed. The [review dispositions](REVIEW-LOG.md) and [gate mapping](../../planning/G0-TRACE.md) supersede conflicting baseline wording. Required independent design review completed through cd94110. Runtime verification remains due at each named gate. The owner authorized local G1 work only, with no deployment, added cost or changes to other projects. Catalog and release approvals remain separate.
 
+The subsequent [G1 owner decision](../data/G1-SOURCES.md) raises the historical ten-provider target below to twenty and retains all three sourcing modes.
+
 ## Required decisions
 
 | ID | Question | Proposal | Evidence needed |

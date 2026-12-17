@@ -4,6 +4,8 @@
 
 Prefer official machine-readable pricing/limits API, published JSON, markdown, changelog/RSS, Git repositories and provider docs. Confirm that access and republishing normalized facts are permitted; an authenticated pricing API is not automatically free or complete. If unavailable, fetch narrowly scoped public HTML using deterministic per-provider selectors; extract relevant structured facts, not whole pages. Manual curated input is acceptable and sometimes safer than brittle scraping. A collector may propose changes, never publish them automatically. Do not use a paid LLM or paid scraping service. Use a free/open-source HTTP client, HTML parser, JSON/schema validator, conditional requests and diff tools; avoid headless browser unless rights and operational cost reviewed. No CAPTCHA bypass, login bypass, anti-bot circumvention, aggressive crawling or proxy rotation. Respect robots, terms, rate limits, attribution and removal requests; robots permission alone is not a legal license.
 
+The [approved sourcing decisions](G1-SOURCES.md) govern all three acquisition modes. The [monitor profile](../../agents/catalog-monitor.md) specifies G5 discovery and maintenance. No monitoring job is active.
+
 ## 2. Initial provider scope (candidates, NOT verified catalog)
 
 | Provider | Target capabilities | Official source starting point |
@@ -19,7 +21,7 @@ Prefer official machine-readable pricing/limits API, published JSON, markdown, c
 | Upstash | Redis/queues | https://upstash.com/pricing |
 | Oracle Cloud | compute/storage | https://www.oracle.com/cloud/free/ |
 
-Only Cloudflare/Vercel/GitHub hosting-related sources were investigated for this draft; all provider-specific quotas and eligibility need separate review before v0.1. The remaining URLs are proposed starting points, not verified live sources in this turn. Provider count may be adjusted at G0 based on source rights and relevance; do not count unapproved records. Avoid blindly importing community catalogs; verify primary sources, licenses and attribution. Track coverage by capability, source, region and plan.
+Retain these ten original providers, including blocked sources. Expand the queue until at least twenty distinct providers have approved recurring plans. The [working inventory](G1-SOURCES.md) separates candidates from approved evidence.
 
 ## 3. Schema and provenance
 

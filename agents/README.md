@@ -5,6 +5,7 @@ G1 uses separate Codex sessions coordinated by an orchestrator. Isolate parallel
 | Agent | Responsibility |
 |---|---|
 | [architecture](architecture.md) | Architecture and contracts owner |
+| [catalog-monitor](catalog-monitor.md) | Planned G5 provider discovery, change detection and review queue. Inactive. |
 | [data](data.md) | Data acquisition and catalog specialist |
 | [backend](backend.md) | Domain and interface implementation |
 | [engineering](engineering.md) | Clean code and quality architecture |

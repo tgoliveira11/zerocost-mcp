@@ -4,11 +4,11 @@ All planned releases are sequential, no committed dates; G0 approves scope. v0.7
 
 | Version / gate | Deliverable | Exit criteria |
 |---|---|---|
-| v0.1 / G1 | 10-provider reviewed catalog; local discovery tools; hosting spike | CAT/ENG/OPS/QA-01 all accepted; source evidence, snapshot, toolchain and host feasibility decision |
+| v0.1 / G1 | 20 distinct providers with approved recurring plans; local discovery tools; hosting spike | CAT/ENG/OPS/QA-01 all accepted; source evidence, snapshot, toolchain and host feasibility decision |
 | v0.2 / G2 | Deterministic quota validation, capacity, bottlenecks and cost thresholds | VAL/QA-02 accepted; proof, exact arithmetic and negative/unknown cases |
 | v0.3 / G3 | Architecture composition | DES/QA-03 accepted; bounded solver oracle and runtime limits |
 | v0.4 / G4 | Comparison, scenario sensitivity and deployment plan | CMP/QA-04 accepted; comparable inputs, DAG and verified examples |
-| v0.5 / G5 | Change tracking and impact, collection automation | MON/QA-05 accepted; candidate review, stale behavior and reproducible history |
+| v0.5 / G5 | Change tracking and impact, collection automation and recurring provider discovery | MON/QA-05 accepted; candidate review, stale behavior and reproducible history |
 | v0.6 / G6 | Static repository configuration inspection | REP/QA-06 accepted; no execution, private data or unsafe URL fetching |
 | v1.0 / G7 | Stable CLI, remote MCP, REST API, docs and release | REL-01–09 accepted; real zero-cost proof, compatibility, data quality, security and owner signoff |
 

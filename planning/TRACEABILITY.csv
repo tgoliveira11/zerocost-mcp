@@ -1,5 +1,5 @@
 release,requirement_id,owner_role,title,dependencies,acceptance_test_id,acceptance_criteria,status,evidence
-0.1,CAT-01,data,Provider coverage,"CAT-04,CAT-05",AT-CAT-01,Ten distinct providers with at least one independently approved plan; gaps listed; unsupported records excluded.,PROPOSED,NOT_EXECUTED
+0.1,CAT-01,data,Provider coverage,"CAT-04,CAT-05",AT-CAT-01,Twenty distinct providers with at least one independently approved recurring plan each; gaps listed; unsupported records excluded.,PROPOSED,NOT_EXECUTED
 0.1,CAT-02,data,Source registry,G0,AT-CAT-02,Missing source/rights/locator/reviewer blocks promotion; conflicting source flagged.,PROPOSED,NOT_EXECUTED
 0.1,CAT-03,architecture,Catalog schema,CAT-02,AT-CAT-03,"Reject duplicate IDs, invalid unit, orphan source, missing condition and invalid effective interval; synthetic fixture validates.",PROPOSED,NOT_EXECUTED
 0.1,CAT-04,data,Initial facts,CAT-03,AT-CAT-04,Each published fact references approved evidence; unspecified restrictions not converted to allowed; trial-only plan marked.,PROPOSED,NOT_EXECUTED
@@ -35,7 +35,8 @@ release,requirement_id,owner_role,title,dependencies,acceptance_test_id,acceptan
 0.5,MON-05,backend,Historical changes,MON-04,AT-MON-05,Query two versions returns stable semantic diff; unknown effective date not synthesized.,PROPOSED,NOT_EXECUTED
 0.5,MON-06,backend,Impact analysis,"MON-05,VAL-06",AT-MON-06,Synthetic cap reduction changes pass to exceed with precise source and prior version; no price claim without evidence.,PROPOSED,NOT_EXECUTED
 0.5,MON-07,data,Freshness and correction,MON-04,AT-MON-07,Expired required rule yields stale/unknown despite collector outage; correction preserves history unless legally required removal.,PROPOSED,NOT_EXECUTED
-0.5,QA-05,qa,Data pipeline review,"MON-07,MON-06",AT-QA-05,All critical collection and publication tests pass; independent reviewer verifies sample change.,PROPOSED,NOT_EXECUTED
+0.5,MON-08,data,Recurring provider discovery,"MON-01,MON-03",AT-MON-08,"Deduplicate aliases, retain references, reject trials and unapproved facts from coverage, and stage an unseen provider without visiting its URL or changing the published snapshot.",PROPOSED,NOT_EXECUTED
+0.5,QA-05,qa,Data pipeline review,"MON-07,MON-06,MON-08",AT-QA-05,All critical collection and publication tests pass; independent reviewer verifies sample change.,PROPOSED,NOT_EXECUTED
 0.6,REP-01,architecture,Repository input contract,DES-01,AT-REP-01,"Reject arbitrary URLs, moving ref without resolution, private repo on public host and oversized input.",PROPOSED,NOT_EXECUTED
 0.6,REP-02,security,Safe repository inspection,REP-01,AT-REP-02,"Canary and traversal fixtures show no execution, secret read or external connection outside allowlist.",PROPOSED,NOT_EXECUTED
 0.6,REP-03,backend,Static parsers,REP-02,AT-REP-03,Known fixtures map to plans/capabilities; dynamic Terraform/CDK remains unknown; no unsupported inference.,PROPOSED,NOT_EXECUTED

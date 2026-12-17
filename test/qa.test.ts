@@ -96,9 +96,9 @@ test("AT-CAT-03 rejects duplicate identifiers and malformed rules", () => {
 	}
 });
 
-test("AT-CAT-01 ten distinct synthetic or pending providers cannot satisfy coverage", () => {
-	const fixtures = Array.from("abcdefghij", (key) => plan(key));
-	assert.equal(parsePlans(fixtures).length, 10);
+test("AT-CAT-01 twenty distinct synthetic or pending providers cannot satisfy coverage", () => {
+	const fixtures = Array.from("abcdefghijklmnopqrst", (key) => plan(key));
+	assert.equal(parsePlans(fixtures).length, 20);
 	assert.equal(coverage(fixtures, asOf), false);
 	const candidates = fixtures.map((item) => ({
 		...item,
@@ -108,7 +108,7 @@ test("AT-CAT-01 ten distinct synthetic or pending providers cannot satisfy cover
 			url: "https://example.org/test",
 		},
 	}));
-	assert.equal(parsePlans(candidates).length, 10);
+	assert.equal(parsePlans(candidates).length, 20);
 	assert.equal(coverage(candidates, asOf), false);
 });
 

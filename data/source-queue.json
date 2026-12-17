@@ -1,0 +1,182 @@
+[
+  {
+    "name": "Cloudflare",
+    "url": "https://developers.cloudflare.com/workers/platform/limits/",
+    "mode": "licensed_source",
+    "status": "source_approved"
+  },
+  {
+    "name": "Vercel",
+    "url": "https://vercel.com/docs/plans/hobby",
+    "mode": "independent_factual_record",
+    "status": "hold"
+  },
+  {
+    "name": "Supabase",
+    "url": "https://supabase.com/docs/guides/platform/billing-on-supabase",
+    "mode": "licensed_source",
+    "status": "conditional"
+  },
+  {
+    "name": "Neon",
+    "url": "https://neon.com/docs/introduction/plans",
+    "mode": "independent_factual_record",
+    "status": "hold"
+  },
+  {
+    "name": "Firebase",
+    "url": "https://firebase.google.com/docs/firestore/quotas",
+    "mode": "licensed_source",
+    "status": "source_approved"
+  },
+  {
+    "name": "GitHub",
+    "url": "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
+    "mode": "licensed_source",
+    "status": "source_approved"
+  },
+  {
+    "name": "Netlify",
+    "url": "https://www.netlify.com/pricing/",
+    "mode": "reference_only",
+    "status": "hold"
+  },
+  {
+    "name": "Render",
+    "url": "https://render.com/docs/free",
+    "mode": "reference_only",
+    "status": "hold"
+  },
+  {
+    "name": "Upstash",
+    "url": "https://upstash.com/pricing/redis",
+    "mode": "reference_only",
+    "status": "hold"
+  },
+  {
+    "name": "Oracle Cloud",
+    "url": "https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm",
+    "mode": "reference_only",
+    "status": "hold"
+  },
+  {
+    "name": "GitLab",
+    "url": "https://docs.gitlab.com/ci/pipelines/compute_minutes/",
+    "mode": null,
+    "status": "unassessed"
+  },
+  {
+    "name": "Deno",
+    "url": "https://docs.deno.com/deploy/usage/",
+    "mode": null,
+    "status": "unassessed"
+  },
+  {
+    "name": "Microsoft Azure",
+    "url": "https://learn.microsoft.com/en-us/azure/cosmos-db/free-tier",
+    "mode": null,
+    "status": "unassessed"
+  },
+  {
+    "name": "MongoDB",
+    "url": "https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/",
+    "mode": null,
+    "status": "unassessed"
+  },
+  {
+    "name": "Grafana Labs",
+    "url": "https://grafana.com/docs/grafana-cloud/learn-and-build/get-started/set-up-your-account/",
+    "mode": null,
+    "status": "unassessed"
+  },
+  {
+    "name": "Sentry",
+    "url": "https://sentry.io/pricing/",
+    "mode": null,
+    "status": "unassessed"
+  },
+  {
+    "name": "PostHog",
+    "url": "https://posthog.com/pricing",
+    "mode": null,
+    "status": "unassessed"
+  },
+  {
+    "name": "Cockroach Labs",
+    "url": "https://www.cockroachlabs.com/cockroachdb/pricing/",
+    "mode": null,
+    "status": "unassessed"
+  },
+  {
+    "name": "Aiven",
+    "url": "https://aiven.io/docs/products/postgresql/concepts/pg-free-tier",
+    "mode": null,
+    "status": "unassessed"
+  },
+  {
+    "name": "IBM Cloud",
+    "url": "https://cloud.ibm.com/docs/Cloudant?topic=Cloudant-faq-pricing",
+    "mode": null,
+    "status": "unassessed"
+  },
+  {
+    "name": "AWS",
+    "url": "https://aws.amazon.com/lambda/pricing/",
+    "mode": null,
+    "status": "unassessed"
+  },
+  {
+    "name": "Backblaze",
+    "url": "https://www.backblaze.com/cloud-storage/pricing",
+    "mode": null,
+    "status": "unassessed"
+  },
+  {
+    "name": "Fastly",
+    "url": "https://www.fastly.com/documentation/guides/organizations-and-accounts/billing/account-types/",
+    "mode": null,
+    "status": "unassessed"
+  },
+  {
+    "name": "DigitalOcean",
+    "url": "https://www.digitalocean.com/pricing/app-platform",
+    "mode": null,
+    "status": "unassessed"
+  },
+  {
+    "name": "Koyeb",
+    "url": "https://www.koyeb.com/docs/reference/instances",
+    "mode": null,
+    "status": "unassessed"
+  },
+  {
+    "name": "Fly.io",
+    "url": "https://fly.io/changelog/introducing-the-free-plan/",
+    "mode": null,
+    "status": "unassessed"
+  },
+  {
+    "name": "Resend",
+    "url": "https://resend.com/pricing",
+    "mode": null,
+    "status": "unassessed"
+  },
+  {
+    "name": "Convex",
+    "url": "https://www.convex.dev/pricing",
+    "mode": null,
+    "status": "unassessed"
+  },
+  {
+    "name": "Honeycomb",
+    "url": "https://www.honeycomb.io/pricing/",
+    "mode": null,
+    "status": "unassessed"
+  },
+  {
+    "name": "Clerk",
+    "url": "https://clerk.com/pricing",
+    "mode": null,
+    "status": "unassessed"
+  }
+]

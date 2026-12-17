@@ -22,7 +22,8 @@ for row in rows:
         assert dep=='G0' or dep in ids, (row,dep)
     assert row['status']=='PROPOSED' and row['evidence']=='NOT_EXECUTED'
 graph={r['requirement_id']:r['dependencies'].split(',') for r in rows}
-assert len(tuple(graphlib.TopologicalSorter(graph).static_order()))==53
+assert len(ids)==53 and 'MON-08' in ids
+assert set(graphlib.TopologicalSorter(graph).static_order())==ids | {'G0'}
 def ancestors(key):
     return {key}.union(*(ancestors(x) for x in graph.get(key,[])))
 assert ids <= ancestors('REL-09')

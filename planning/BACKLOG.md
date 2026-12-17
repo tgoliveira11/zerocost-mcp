@@ -8,9 +8,9 @@ G0 approved scope. PROPOSED denotes original delivery status. See the [G1 report
 
 **Owner:** data · **Dependencies:** CAT-04,CAT-05 · **Status:** PROPOSED
 
-Requirement: Approve initial ten-provider matrix including capabilities, regions, use restrictions and at least one plan each.
+Requirement: Approve initial twenty-provider matrix including capabilities, regions, use restrictions and at least one plan each.
 
-**AT-CAT-01 — Acceptance:** Ten distinct providers with at least one independently approved plan; gaps listed; unsupported records excluded.
+**AT-CAT-01 — Acceptance:** Twenty distinct providers with at least one independently approved recurring plan each; gaps listed; unsupported records excluded.
 
 ### CAT-02 — Source registry
 
@@ -80,7 +80,7 @@ Requirement: Compare same stateless adapter and synthetic fixtures on free Verce
 
 **Owner:** qa · **Dependencies:** CAT-04,CAT-06,CAT-07 · **Status:** PROPOSED
 
-Requirement: Independent fixtures and rights checklist for ten-provider dataset.
+Requirement: Independent fixtures and rights checklist for twenty-provider dataset.
 
 **AT-QA-01 — Acceptance:** Every published fact traced; all missing/stale/invalid/ambiguous cases fail safe; review report accepted.
 
@@ -300,9 +300,17 @@ Requirement: Expose overdue reviews, blocked sources, pending diffs and takedown
 
 **AT-MON-07 — Acceptance:** Expired required rule yields stale/unknown despite collector outage; correction preserves history unless legally required removal.
 
+### MON-08 — Recurring provider discovery
+
+**Owner:** data · **Dependencies:** MON-01,MON-03 · **Status:** PROPOSED
+
+Requirement: Periodically identify new providers through permitted feeds, registries and human submissions. Retain all three acquisition modes and keep new sources isolated until rights review. See the [catalog monitor](../agents/catalog-monitor.md).
+
+**AT-MON-08 — Acceptance:** Deduplicate aliases, retain references, reject trials and unapproved facts from coverage, and stage an unseen provider without visiting its URL or changing the published snapshot.
+
 ### QA-05 — Data pipeline review
 
-**Owner:** qa · **Dependencies:** MON-07,MON-06 · **Status:** PROPOSED
+**Owner:** qa · **Dependencies:** MON-07,MON-06,MON-08 · **Status:** PROPOSED
 
 Requirement: Test parser drift, rights, injection, SSRF, freshness and candidate-to-release flow.
 

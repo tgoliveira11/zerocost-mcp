@@ -169,11 +169,23 @@ function current(p: Plan, asOf: string) {
 	);
 }
 // Review is offline only. Never accept approval records in discovery requests.
+export const requiredProviders = 20;
+export const acquisitionMode = z.enum([
+	"licensed_source",
+	"independent_factual_record",
+	"reference_only",
+]);
 const Decision = z
 	.strictObject({
 		planId: slug,
+		mode: acquisitionMode,
+		sourceRevision: text,
+		attribution: text,
+		changes: text,
+		rightsEvidence: z.url({ protocol: /^https$/ }),
 		digest: z.hash("sha256"),
 		providerId: slug,
+		organizationId: slug,
 		author: slug,
 		reviewer: slug,
 		reviewedAt: date,
@@ -205,12 +217,15 @@ export function previewReview(
 		throw new Error("CONFLICTING_OR_ORPHAN_REVIEW");
 	const providers = new Set<string>();
 	const identities = new Map<string, string>();
+	const owners = new Map<string, string>();
 	const accepted: string[] = [];
 	const excluded: string[] = [];
 	for (const p of plans) {
 		const d = byId.get(p.id);
 		if (
 			!d ||
+			d.mode === "reference_only" ||
+			p.trial !== "no" ||
 			p.source.rights === "synthetic" ||
 			!current(p, asOf) ||
 			d.reviewedAt < p.source.checkedAt ||
@@ -224,13 +239,24 @@ export function previewReview(
 		if (identities.has(provider) && identities.get(provider) !== d.providerId)
 			throw new Error("CONFLICTING_PROVIDER");
 		identities.set(provider, d.providerId);
-		providers.add(d.providerId);
+		if (
+			owners.has(d.providerId) &&
+			owners.get(d.providerId) !== d.organizationId
+		)
+			throw new Error("CONFLICTING_ORGANIZATION");
+		owners.set(d.providerId, d.organizationId);
+		providers.add(d.organizationId);
 		accepted.push(p.id);
 	}
-	return { accepted, excluded, providerCount: providers.size };
+	return {
+		accepted,
+		excluded,
+		providerCount: providers.size,
+		meetsTarget: providers.size >= requiredProviders,
+	};
 }
 export function coverage(input: unknown, asOf: string) {
-	return previewReview(input, approvedDecisions, asOf).providerCount >= 10;
+	return previewReview(input, approvedDecisions, asOf).meetsTarget;
 }
 export function buildSnapshot(input: unknown, version: string): Catalog {
 	const plans = canonical(input);
