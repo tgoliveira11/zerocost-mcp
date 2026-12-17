@@ -4,13 +4,13 @@
 
 [Open the interactive demo](https://zerocost-mcp.vercel.app/) · [Usage and all 14 examples](docs/USAGE.md) · [REST contract](https://zerocost-mcp.vercel.app/openapi.json)
 
-**G7 public demo · 1.0.0-rc.3**. Connect a Streamable HTTP MCP client to `https://zerocost-mcp.vercel.app/mcp`. The public deployment uses three synthetic plans and caller assumptions. Keep sensitive data local. Private research stays local. The repository includes separate normalized reference values for checkout use. [Deployment evidence and stable release holds](docs/engineering/DEMO.md).
+**G7 public demo · main**. Connect a Streamable HTTP MCP client to `https://zerocost-mcp.vercel.app/mcp`. The public deployment uses three synthetic plans and caller assumptions. Keep sensitive data local. Private research stays local. The repository includes separate normalized reference values for checkout use. [Deployment evidence and stable release holds](docs/engineering/DEMO.md).
 
 Stable release requires at least **20 distinct organizations** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Daily automated discovery](docs/data/CARD-MONITOR.md) and source checks propose reference updates by PR. Only the owner decides on integration. See [scaling thresholds](docs/architecture/CATALOG-SCALE.md). See [contribution rules](CONTRIBUTING.md) and the [Apache-2.0 code license](LICENSE).
 
 See the [research audit](docs/data/G1-AUDIT.md) and [offline approval procedure](docs/engineering/RELEASE-REVIEW.md).
 
-See the [changelog](CHANGELOG.md) for implemented changes and [provider correspondence](docs/data/OWNER-OUTREACH.md) for deferred owner actions.
+See [manual GitHub Releases and automatic Vercel delivery](docs/engineering/PUBLISHING.md). See the [changelog](CHANGELOG.md) for implemented changes and [provider correspondence](docs/data/OWNER-OUTREACH.md) for deferred owner actions.
 
 - [G1 · Local discovery and reference estimates](docs/engineering/G1.md)
 

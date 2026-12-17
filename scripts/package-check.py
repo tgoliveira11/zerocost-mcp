@@ -1,5 +1,6 @@
 """Build twice from an explicit manifest, then install and exercise the local CLI."""
 from pathlib import Path
+import sys
 import hashlib
 import base64
 import json
@@ -64,3 +65,10 @@ with tempfile.TemporaryDirectory() as work:
     if actual != run(ROOT, "node", "src/cli.ts", "validate", "--input", sample, code=2):
         raise ValueError("Installed CLI mismatch")
     print(hashlib.sha256(a.read_bytes()).hexdigest(), a.name)
+    if sys.argv[1:]:
+        if sys.argv[1:] != ["--export"]:
+            raise ValueError("Expected --export")
+        output = ROOT / "release-artifacts"
+        output.mkdir()
+        shutil.copyfile(a, output / a.name)
+        (output / "SHA256SUMS").write_text(f"{hashlib.sha256(a.read_bytes()).hexdigest()}  {a.name}\n")

@@ -114,7 +114,7 @@ def summary(original, candidate):
     body = (f"{MARK}{digest} -->\n"
             f"Proposed changes for {len(providers)} providers · {len(changes)-added-refreshed} changed limits, "
             f"{refreshed} due refreshes and {added} new plans.\n\n{names}\n\n"
-            "Check first-party evidence, units, scopes, reset periods, eligibility, billing risks "
+            "@tgoliveira11 please review this catalog proposal. Check first-party evidence, units, scopes, reset periods, eligibility, billing risks "
             "and redistribution rights. Run required checks on this head before owner review. "
             "These are unverified references. No deployment or approval is included.")
     check(len(body.encode()) < 60000)

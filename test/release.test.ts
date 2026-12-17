@@ -258,7 +258,7 @@ test("AT-CAT-02 reject credential-shaped evidence URLs", () => {
 		assert.throws(() => prepareRelease(data, today));
 	}
 });
-test("AT-ENG-01 only scoped verification and review workflows, no release permissions", () => {
+test("AT-ENG-01 scope verification, catalog and manual release permissions", () => {
 	const paths = spawnSync("git", ["ls-files", ".github/workflows"], {
 		encoding: "utf8",
 	});
@@ -266,6 +266,7 @@ test("AT-ENG-01 only scoped verification and review workflows, no release permis
 	const files = paths.stdout.trim().split("\n");
 	assert.deepEqual(files, [
 		".github/workflows/catalog-monitor.yml",
+		".github/workflows/release.yml",
 		".github/workflows/verify.yml",
 	]);
 	for (const file of files) {
@@ -278,7 +279,15 @@ test("AT-ENG-01 only scoped verification and review workflows, no release permis
 			assert.match(step[1], /^actions\/(checkout|setup-node)@[a-f0-9]{40}$/);
 		assert.match(yaml, /persist-credentials: false/);
 		if (file.endsWith("verify.yml")) assert.doesNotMatch(yaml, /: write/);
-		else {
+		else if (file.endsWith("release.yml")) {
+			assert.match(yaml, /workflow_dispatch:/);
+			assert.match(yaml, /github.actor == 'tgoliveira11'/);
+			assert.match(yaml, /github.ref == 'refs\/heads\/main'/);
+			assert.doesNotMatch(
+				yaml,
+				/push:|schedule:|pull_request|--admin|npm publish|vercel/i,
+			);
+		} else {
 			assert.match(yaml, /github.ref == 'refs\/heads\/main'/);
 			assert.match(yaml, /contents: write/);
 			assert.match(yaml, /pull-requests: write/);

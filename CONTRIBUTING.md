@@ -38,3 +38,11 @@ Never paste raw pages, proprietary datasets, account screenshots, private corres
 By submitting original code you confirm you may contribute it under the repository's [Apache License 2.0](LICENSE). Retain third-party notices, identify modified upstream files and explain the provenance of generated or adapted code. The [NOTICE](NOTICE) separates provider material from code. Do not remove attribution or submit material you lack rights to distribute.
 
 Be respectful. Critique evidence and behavior. Harassment, discrimination, doxxing and spam are unacceptable. The owner may moderate posts or restrict participation. Report sensitive conduct concerns privately to the owner. Do not post personal details in issues.
+
+## Feature branches
+
+Start from the latest reviewed upstream main. External contributors push to a fork. Use a short-lived branch for one change, one PR and one owner decision. For example, run `git fetch upstream main` and `git switch -c feat/47-add-region upstream/main`. Maintainers can use origin. Include an issue number when available.
+
+CI checks the name. Use lowercase English words or digits separated by single hyphens after one prefix. Choose feat for features, fix for defects, docs for documentation, test for coverage, refactor for internal restructuring, perf for performance, ci for automation or chore for maintenance. Codex uses `codex/<slug>`. Reserve `codex/catalog-auto-<digest>` for monitor proposals and `release/v<version-with-hyphens>-<source-prefix>` for release automation.
+
+Synchronize with main before review. Merge main into shared branches without rewriting other contributors' work. Resolve conflicts and rerun checks before requesting fresh approval. Never force push main. Delete the topic branch after integration and use a new branch for follow-ups. Revert through a new tested PR if needed. See [versioning and publication](docs/engineering/PUBLISHING.md) for required change notes.

@@ -63,6 +63,10 @@ class MockAPI:
 
 
 class Proposal(unittest.TestCase):
+    def test_notify_owner(self):
+        self.assertEqual(CHANGE[1].count("@tgoliveira11 "), 1)
+        self.assertTrue(CHANGE[1].startswith(m.MARK))
+
     def test_guard(self):
         self.assertEqual(m.authorize(ENV), BASE)
         self.assertEqual(m.authorize(ENV | {"GITHUB_EVENT_NAME": "workflow_dispatch"}), BASE)
