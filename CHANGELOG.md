@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 · Offline catalog monitoring and impact analysis
+
+Added get_plan_changes and assess_change_impact with synthetic version pins. Run node src/cli.ts assess_change_impact "$(cat examples/impact.json)" to replay a reduction. The history tool reports observation dates separately from effective dates. Removal and source conflicts require quarantine. Scripts support bounded collection, screened suggestions, alias resolution, digest-checked offline staging and manual draft review. The read-only scheduler template is disabled. No provider is authorized for live collection. Production cadence, persistence and live publication remain unverified. See the [pipeline](docs/data/DATA-PIPELINE.md) before enabling any job. Independent QA verified semantic changes, held proposals and failure isolation.
+
+[Evidence](docs/engineering/G5.md)
+
 ## 0.4.0 · Architecture comparison and manual migration
 
 Compare two to ten assignments using compare_architectures. All alternatives use the same snapshot, role capabilities and scenarios. Rank by worst scenario status then selected criteria and stable ID. Headroom is relative to baseline. Up to five additional scenarios can change total users or replace the measurements for every role. Each variant records changed proof keys. Run node src/cli.ts compare_architectures "$(cat examples/compare.json)". For a fresh manual plan use node src/cli.ts generate_deployment_plan "$(cat examples/workload.json)". Deployment edges run from dependency to consumer. Cycles fail validation. Verify prerequisites and sources before any manual action. Synthetic examples cannot authorize provisioning. Independent QA covers mixed windows, ordering and sensitivity.

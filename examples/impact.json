@@ -1,0 +1,27 @@
+{
+  "from": "0.1.1",
+  "to": "0.1.0",
+  "workload": {
+    "roles": [
+      {
+        "id": "backend",
+        "planId": "synthetic-api",
+        "capabilities": [
+          "api"
+        ],
+        "usage": [
+          {
+            "metric": "requests",
+            "unit": "count",
+            "window": "day",
+            "pool": "account-a",
+            "base": "1",
+            "existing": "0",
+            "perUser": "2"
+          }
+        ]
+      }
+    ],
+    "users": "50"
+  }
+}

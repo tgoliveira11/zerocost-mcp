@@ -1,0 +1,30 @@
+name: Catalog review
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+    - cron: '37 4 * * 2'
+    - cron: '47 5 1 * *'
+permissions:
+  contents: read
+concurrency:
+  group: catalog-monitor
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main' && vars.ZERO_COST_MONITOR == 'enabled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '26.14.0'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test test/collector.test.ts test/history.test.ts test/staging.test.ts
+      - run: node scripts/staging.ts rehearsal
+      - run: node scripts/monitor.ts
+        env:
+          CADENCE: ${{ github.event.schedule }}

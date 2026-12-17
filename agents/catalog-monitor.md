@@ -1,6 +1,6 @@
 # Catalog monitor
 
-Planned G5 role, inactive. Data owns MON-01, MON-02, MON-04, MON-07 and MON-08. DevOps owns MON-03. Independent QA, OSS governance, security and FinOps review changes. This profile neither starts a service nor grants permission to publish.
+G5 offline monitor implemented. Hosted runs inactive. Data owns MON-01, MON-02, MON-04, MON-07 and MON-08. DevOps owns MON-03. Independent QA, OSS governance, security and FinOps review changes. This profile neither starts a service nor grants permission to publish.
 
 ## Two queues
 

@@ -28,15 +28,15 @@ release,requirement_id,owner_role,title,dependencies,acceptance_test_id,acceptan
 0.4,CMP-03,backend,Deployment plan,CMP-01,AT-CMP-03,"DAG topological order; unmet prerequisites flagged; no command execution, no credentials, no auto-provisioning.",LOCAL_TESTED,docs/engineering/G4.md
 0.4,CMP-04,documentation,Explainable examples,"CMP-02,CMP-03",AT-CMP-04,Examples run as fixtures and do not advertise unsupported real-provider results.,LOCAL_TESTED,docs/engineering/G4.md
 0.4,QA-04,qa,Comparison and planning tests,CMP-03,AT-QA-04,All comparison results use same version; cycles invalid; plan includes human verification and rollback.,LOCAL_TESTED,docs/engineering/G4.md
-0.5,MON-01,data,Source adapters,CAT-05,AT-MON-01,"Fixtures test 304, 403, 429, timeout, malformed layout, private-network redirect; no uncontrolled live network.",PROPOSED,NOT_EXECUTED
-0.5,MON-02,data,Semantic diffs,MON-01,AT-MON-02,Formatting-only changes ignored; disappearance quarantined; price/eligibility change classified and linked.,PROPOSED,NOT_EXECUTED
-0.5,MON-03,devops,Scheduled checks,"MON-01,ENG-01",AT-MON-03,Run failure leaves snapshot unchanged; schedule disable/staleness exposed; manual run works with authorized permissions.,PROPOSED,NOT_EXECUTED
-0.5,MON-04,data,Review and publish,"MON-02,MON-03",AT-MON-04,Unapproved changed quota never served; reviewed merge builds version; previous version intact.,PROPOSED,NOT_EXECUTED
-0.5,MON-05,backend,Historical changes,MON-04,AT-MON-05,Query two versions returns stable semantic diff; unknown effective date not synthesized.,PROPOSED,NOT_EXECUTED
-0.5,MON-06,backend,Impact analysis,"MON-05,VAL-06",AT-MON-06,Synthetic cap reduction changes pass to exceed with precise source and prior version; no price claim without evidence.,PROPOSED,NOT_EXECUTED
-0.5,MON-07,data,Freshness and correction,MON-04,AT-MON-07,Expired required rule yields stale/unknown despite collector outage; correction preserves history unless legally required removal.,PROPOSED,NOT_EXECUTED
-0.5,MON-08,data,Recurring provider discovery,"MON-01,MON-03",AT-MON-08,"Deduplicate aliases, retain references, reject trials and unapproved facts from coverage, and stage an unseen provider without visiting its URL or changing the published snapshot.",PROPOSED,NOT_EXECUTED
-0.5,QA-05,qa,Data pipeline review,"MON-07,MON-06,MON-08",AT-QA-05,All critical collection and publication tests pass; independent reviewer verifies sample change.,PROPOSED,NOT_EXECUTED
+0.5,MON-01,data,Source adapters,CAT-05,AT-MON-01,"Fixtures test 304, 403, 429, timeout, malformed layout, private-network redirect; no uncontrolled live network.",LOCAL_TESTED,docs/engineering/G5.md
+0.5,MON-02,data,Semantic diffs,MON-01,AT-MON-02,Formatting-only changes ignored; disappearance quarantined; price/eligibility change classified and linked.,LOCAL_TESTED,docs/engineering/G5.md
+0.5,MON-03,devops,Scheduled checks,"MON-01,ENG-01",AT-MON-03,Run failure leaves snapshot unchanged; schedule disable/staleness exposed; manual run works with authorized permissions.,LOCAL_TESTED,docs/engineering/G5.md
+0.5,MON-04,data,Review and publish,"MON-02,MON-03",AT-MON-04,Unapproved changed quota never served; reviewed merge builds version; previous version intact.,LOCAL_TESTED,docs/engineering/G5.md
+0.5,MON-05,backend,Historical changes,MON-04,AT-MON-05,Query two versions returns stable semantic diff; unknown effective date not synthesized.,LOCAL_TESTED,docs/engineering/G5.md
+0.5,MON-06,backend,Impact analysis,"MON-05,VAL-06",AT-MON-06,Synthetic cap reduction changes pass to exceed with precise source and prior version; no price claim without evidence.,LOCAL_TESTED,docs/engineering/G5.md
+0.5,MON-07,data,Freshness and correction,MON-04,AT-MON-07,Expired required rule yields stale/unknown despite collector outage; correction preserves history unless legally required removal.,LOCAL_TESTED,docs/engineering/G5.md
+0.5,MON-08,data,Recurring provider discovery,"MON-01,MON-03",AT-MON-08,"Deduplicate aliases, retain references, reject trials and unapproved facts from coverage, and stage an unseen provider without visiting its URL or changing the published snapshot.",LOCAL_TESTED,docs/engineering/G5.md
+0.5,QA-05,qa,Data pipeline review,"MON-07,MON-06,MON-08",AT-QA-05,All critical collection and publication tests pass; independent reviewer verifies sample change.,LOCAL_TESTED,docs/engineering/G5.md
 0.6,REP-01,architecture,Repository input contract,DES-01,AT-REP-01,"Reject arbitrary URLs, moving ref without resolution, private repo on public host and oversized input.",PROPOSED,NOT_EXECUTED
 0.6,REP-02,security,Safe repository inspection,REP-01,AT-REP-02,"Canary and traversal fixtures show no execution, secret read or external connection outside allowlist.",PROPOSED,NOT_EXECUTED
 0.6,REP-03,backend,Static parsers,REP-02,AT-REP-03,Known fixtures map to plans/capabilities; dynamic Terraform/CDK remains unknown; no unsupported inference.,PROPOSED,NOT_EXECUTED
