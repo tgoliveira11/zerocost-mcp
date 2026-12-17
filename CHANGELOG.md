@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- feat: ZC-155 Add opt-in local resource pressure safeguards and recovery.
+- docs: ZC-154 Defer metered distributed protection.
+- feat: ZC-162 Establish provider identity and plan grouping.
+- feat: ZC-159 Reconcile monitor observations and missing evidence.
 - feat: ZC-152 Bound concurrent requests and release reservations on completion.
 - feat: ZC-151 Bound HTTP client request rates by peer and operation.
 - feat: ZC-153 Define bounded execution policies for registered tools.

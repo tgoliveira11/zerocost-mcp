@@ -15,6 +15,7 @@ import { concurrency } from "./concurrency.ts";
 import { callTool, DiscoveryError } from "./discovery.ts";
 import { serverFor } from "./mcp.ts";
 import { loadActiveCatalog, publicCatalog } from "./release.ts";
+import type { resourcePolicy } from "./resources.ts";
 
 const host = "127.0.0.1";
 const bodyLimit = 65536;
@@ -81,6 +82,7 @@ async function handle(
 	mcp: ReturnType<typeof createMcpHandler>,
 	remote: boolean,
 	charge: (tool: string) => number,
+	guard?: ReturnType<typeof resourcePolicy>,
 ) {
 	const authority = remote
 		? req.headers.host
@@ -161,9 +163,10 @@ async function handle(
 	)
 		return fail(res, 415, "UNSUPPORTED_MEDIA_TYPE");
 	const body = isPost ? await receive(req) : "";
-	const retry = charge(
-		rpc ? rpcOperation(body) : (tool ?? "get_catalog_status"),
-	);
+	const operation = rpc ? rpcOperation(body) : (tool ?? "get_catalog_status");
+	if (guard && !guard.allows(operation))
+		return fail(res, 503, "RESOURCE_LIMIT_USE_OFFLINE_CLI");
+	const retry = charge(operation);
 	if (retry) {
 		res.setHeader("Retry-After", retry);
 		return fail(res, 429, "RATE_LIMITED");
@@ -211,6 +214,7 @@ async function handle(
 function makeHandler(
 	remote: boolean,
 	limits: Parameters<typeof admission>[0] = {},
+	guard?: ReturnType<typeof resourcePolicy>,
 ) {
 	const mcp = createMcpHandler(
 		() => serverFor(remote ? publicCatalog : loadActiveCatalog),
@@ -239,7 +243,14 @@ function makeHandler(
 			return fail(res, 429, "CONCURRENCY_LIMITED");
 		}
 		try {
-			await handle(req, res, mcp, remote, (tool) => policy.tool(key, tool));
+			await handle(
+				req,
+				res,
+				mcp,
+				remote,
+				(tool) => policy.tool(key, tool),
+				guard,
+			);
 		} catch (error) {
 			if (res.headersSent) {
 				res.destroy();
@@ -281,10 +292,11 @@ export function hosted(req: IncomingMessage, res: ServerResponse) {
 export async function startHttp(
 	port = 0,
 	limits: Parameters<typeof admission>[0] = {},
+	guard?: ReturnType<typeof resourcePolicy>,
 ) {
 	if (!Number.isInteger(port) || port < 0 || port > 65535)
 		throw new RangeError("INVALID_PORT");
-	const mcp = makeHandler(false, limits);
+	const mcp = makeHandler(false, limits, guard);
 	const server = httpServer(
 		{
 			maxHeaderSize: 16384,
