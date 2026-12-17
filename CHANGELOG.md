@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: ZC-246 ZC-251 ZC-252 ZC-253 Reconcile saved deployment call aggregates in a private offline operator report.
+
 ## 1.5.0-rc.1 · 2026-12-17
 
 - feat: ZC-254 ZC-244 Count every eligible production invocation once with explicit opt-in and rollback.

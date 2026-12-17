@@ -213,4 +213,6 @@ Hosted public and local synthetic REST catalog GET responses permit private stor
 
 In the staged web app, open [Providers](engineering/ZC-166.md) at `/providers`, expand a provider and select a plan. The calculator resolves the ID against the current catalog. Check the selected plan and its conditions before calculating. Open [Status](engineering/ZC-167.md) at `/status` for a manual observation. An unknown result cannot establish availability. These routes have only been staged locally.
 
+For saved Vercel operational counts, use the [private production aggregate report](engineering/PRODUCTION-REPORT.md).
+
 For the [private dashboard](engineering/ZC-161.md), run `node scripts/dashboard.ts 2026-12-17` from a checkout with a date appropriate to the analysis. Optional aggregate input stays outside the public package. The report does not measure live spend.
