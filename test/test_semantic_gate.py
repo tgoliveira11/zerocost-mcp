@@ -57,3 +57,9 @@ class Semantic(unittest.TestCase):
         result = impact(snapshot(), snapshot(termEvidence=dict(fields=["limit"], urls=[URL], **DATES)), DAY)
         self.assertFalse(result["eligible"])
         self.assertIn("missing-evidence", result["changes"][0]["blockers"])
+
+    def test_policy_metadata(self):
+        for field in ("resetAt", "population"):
+            report = impact(snapshot(), snapshot(**{field:"changed"}), DAY)
+            self.assertFalse(report["eligible"])
+            self.assertIn(field, report["changes"][0]["fields"])

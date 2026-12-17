@@ -3,7 +3,6 @@
 ## Unreleased
 
 - feat: ZC-146 DISC-015 Replay semantic quota changes and flag unsupported promotions.
-
 - feat: ZC-138 DISC-007 calculate conditional monthly billing periods with caller-supplied account timing.
 - fix: ZC-135 DISC-004 Quarantine conflicting quota evidence and preserve reference arithmetic.
 - feat: ZC-133 DISC-002 Surface bounded source suggestions from existing monitor observations.

@@ -2,7 +2,7 @@
 from decimal import Decimal, localcontext
 from fractions import Fraction
 
-FIELDS = ("limit", "aggregation", "resetBasis", "resetZone", "scope", "unit",
+FIELDS = ("limit", "aggregation", "resetBasis", "resetAt", "population", "resetZone", "scope", "unit",
           "metric", "condition", "window", "effectiveFrom", "effectiveTo")
 # Reviewed in code, independent from proposed quantities and provider content.
 FIXTURES = {
