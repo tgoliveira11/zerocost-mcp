@@ -1,5 +1,7 @@
 # ZeroCost MCP
 
+**Hosted privacy** · [Optional 24-hour Vercel call sampling, data fields and local alternatives](docs/engineering/ZC-254-pilot.md).
+
 See the [candidate directory, status page and offline dashboard](docs/USAGE.md#candidate-pages-and-operator-report) for their availability and limits.
 
 The owner selected local CLI and stdio MCP for 1.0.0 under ZC-19. The remote benchmark exception applies only to that local scope. Stable release remains on hold. See [delivery boundaries and open gates](planning/ZC-132.md).
