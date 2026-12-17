@@ -1,6 +1,6 @@
 # Distributed controls · ZC-155 and ZC-244
 
-Status: dormant. No fleet settings are required for the existing service. The [private Worker](../../coordinator/README.md) and the local operator CLI use the same [policy](../../scripts/fleet-policy.ts). Only a single authoritative ledger may be used for a deployment. Never use a local file in a serverless function, or run two ledgers for the same budget.
+Financial mode is dormant. [Operation limits](OPERATIONS.md) are a separate policy with no financial recovery rights. No fleet settings are required for the existing service. The [private Worker](../../coordinator/README.md) and the local operator CLI use the same [policy](../../scripts/fleet-policy.ts). Only a single authoritative ledger may be used for a deployment. Never use a local file in a serverless function, or run two ledgers for the same budget.
 
 See [billing source reconciliation](FINANCIAL-SOURCE.md) for the private operator command and limits of current provider evidence.
 

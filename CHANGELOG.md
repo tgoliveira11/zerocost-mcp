@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat: ZC-155 ZC-244 Add atomic shared daily operation limits and independent export reservations.
 - feat: ZC-155 ZC-244 Reconcile private billing snapshots and flag missing fleet evidence offline.
 - feat: ZC-155 ZC-244 Add dormant transactional fleet admission and separate export reservations.
 - feat: ZC-246 ZC-251 ZC-252 ZC-253 Reconcile saved deployment call aggregates in a private offline operator report.

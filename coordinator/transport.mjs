@@ -21,6 +21,8 @@ function authorized(env, role, auth, compare) {
 			(key) => typeof key === "string" && /^[a-f0-9]{64}$/.test(key),
 		) &&
 		new Set(keys).size === 3 &&
+		!keys.includes(env.OPS_TOKEN) &&
+		!keys.includes(env.OPS_OWNER) &&
 		/^Bearer [a-f0-9]{64}$/.test(auth) &&
 		compare(encoder.encode(auth.slice(7)), encoder.encode(env[role]))
 	);

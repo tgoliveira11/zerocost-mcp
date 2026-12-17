@@ -1,5 +1,7 @@
 # ZeroCost MCP
 
+[Shared daily operation limits](docs/engineering/OPERATIONS.md) · Optional hosted mode across REST and MCP.
+
 [Distributed financial controls and activation prerequisites](docs/engineering/FLEET.md) · Inactive by default.
 
 **Hosted privacy** · [Vercel counts every eligible hosted call when enabled, data fields and local alternatives](docs/engineering/ZC-254.md).

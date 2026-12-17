@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { operationClass } from "./budgets.ts";
+import { operationClass, toolBudget } from "./budgets.ts";
 
 type Kind = "read" | "other" | "export";
 // No request-derived routing. Both credentials and the reviewed TLS origin live
@@ -9,17 +9,24 @@ export function fleetConfigured() {
 		"ZEROCOST_FLEET",
 		"ZEROCOST_FLEET_ORIGIN",
 		"ZEROCOST_FLEET_TOKEN",
+		"ZEROCOST_FLEET_SHA",
 	].some((name) => process.env[name] !== undefined);
 }
 export function serviceKind(operation: string): Kind {
 	return operationClass(operation) === "read" ? "read" : "other";
 }
 export async function reserve(kind: Kind): Promise<boolean> {
+	if (operationsMode())
+		return (
+			kind === "export" &&
+			(await reserveOperation("export", false)).status === 204
+		);
 	const env = process.env;
 	const origin = env.ZEROCOST_FLEET_ORIGIN;
 	const token = env.ZEROCOST_FLEET_TOKEN;
 	if (
 		env.ZEROCOST_FLEET !== "enforce-v1" ||
+		env.ZEROCOST_FLEET_SHA !== undefined ||
 		env.VERCEL !== "1" ||
 		env.VERCEL_ENV !== "production" ||
 		env.VERCEL_GIT_COMMIT_REF !== "vercel-production" ||
@@ -52,5 +59,71 @@ export async function reserve(kind: Kind): Promise<boolean> {
 		);
 	} catch {
 		return false;
+	}
+}
+
+export function operationsMode() {
+	return process.env.ZEROCOST_FLEET === "operations-v1";
+}
+
+const pinnedOrigin = "https://zerocost-fleet.tgoliveira11.workers.dev";
+type Decision = { status: 204 | 429 | 503; exportGranted: boolean };
+const unavailable: Decision = { status: 503, exportGranted: false };
+export async function reserveOperation(
+	operation: string,
+	bundle: boolean,
+): Promise<Decision> {
+	const env = process.env,
+		sha = env.VERCEL_GIT_COMMIT_SHA,
+		token = env.ZEROCOST_FLEET_TOKEN;
+	if (
+		!operationsMode() ||
+		env.VERCEL !== "1" ||
+		env.VERCEL_ENV !== "production" ||
+		env.VERCEL_GIT_COMMIT_REF !== "vercel-production" ||
+		!sha ||
+		!/^[a-f0-9]{40}$/.test(sha) ||
+		env.ZEROCOST_FLEET_SHA !== sha ||
+		env.ZEROCOST_FLEET_ORIGIN !== pinnedOrigin ||
+		!token ||
+		!/^[a-f0-9]{64}$/.test(token) ||
+		(!toolBudget(operation) &&
+			(bundle || !["health", "control", "export"].includes(operation)))
+	)
+		return unavailable;
+	try {
+		const id = randomBytes(16).toString("hex");
+		const start = performance.now();
+		const response = await fetch(
+			pinnedOrigin + "/operations/reserve/" + operation,
+			{
+				method: "POST",
+				redirect: "error",
+				cache: "no-store",
+				credentials: "omit",
+				signal: AbortSignal.timeout(1200),
+				headers: {
+					authorization: "Bearer " + token,
+					"x-reservation-id": id,
+					"x-release-sha": sha,
+					...(bundle ? { "x-reserve-export": "1" } : {}),
+				},
+			},
+		);
+		if (response.body) await response.body.cancel();
+		if (performance.now() - start >= 1200 || response.redirected)
+			return unavailable;
+		if (response.status === 429) return { status: 429, exportGranted: false };
+		if (
+			response.status !== 204 ||
+			response.headers.get("x-reservation-id") !== id
+		)
+			return unavailable;
+		return {
+			status: 204,
+			exportGranted: bundle && response.headers.get("x-export-granted") === "1",
+		};
+	} catch {
+		return unavailable;
 	}
 }
