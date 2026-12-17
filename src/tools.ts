@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { design, designInput, designOutput } from "./design.ts";
 import type { DiscoveryCatalog } from "./release.ts";
 import { evaluate, evaluation, workload } from "./validation.ts";
 export function tool<I extends z.ZodObject, O extends z.ZodObject>(
@@ -16,6 +17,12 @@ export function tool<I extends z.ZodObject, O extends z.ZodObject>(
 	};
 }
 export const extensions = {
+	design_zero_cost_stack: tool(
+		designInput,
+		designOutput,
+		"Search a bounded role graph with explicit ranking and coverage.",
+		design,
+	),
 	validate_architecture: tool(
 		workload,
 		evaluation,

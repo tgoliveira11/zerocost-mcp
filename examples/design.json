@@ -1,0 +1,32 @@
+{
+  "roles": [
+    {
+      "id": "backend",
+      "capabilities": [
+        "api"
+      ],
+      "usage": [
+        {
+          "metric": "requests",
+          "unit": "count",
+          "window": "day",
+          "pool": "account-a",
+          "base": "0",
+          "existing": "0",
+          "perUser": "2"
+        }
+      ]
+    }
+  ],
+  "users": "50",
+  "variants": [
+    {
+      "name": "peak",
+      "users": "50"
+    },
+    {
+      "name": "growth",
+      "users": "49"
+    }
+  ]
+}

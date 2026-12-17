@@ -162,7 +162,7 @@ Requirement: Independent golden/property tests for unit, windows, pooling, unkno
 
 ### DES-01 — Architecture graph
 
-**Owner:** architecture · **Dependencies:** VAL-06 · **Status:** PROPOSED
+**Owner:** architecture · **Dependencies:** VAL-06 · **Status:** LOCAL_TESTED
 
 Requirement: Define supported roles, edges, plan capabilities and compatibility constraints.
 
@@ -170,7 +170,7 @@ Requirement: Define supported roles, edges, plan capabilities and compatibility 
 
 ### DES-02 — Candidate generation
 
-**Owner:** backend · **Dependencies:** DES-01 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** DES-01 · **Status:** LOCAL_TESTED
 
 Requirement: Filter plans by mandatory requirements; build deterministic bounded candidate enumeration.
 
@@ -178,7 +178,7 @@ Requirement: Filter plans by mandatory requirements; build deterministic bounded
 
 ### DES-03 — Ranking
 
-**Owner:** backend · **Dependencies:** DES-02 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** DES-02 · **Status:** LOCAL_TESTED
 
 Requirement: Rank verified then conditional/unknown by explicit headroom, complexity, portability and stable ID.
 
@@ -186,7 +186,7 @@ Requirement: Rank verified then conditional/unknown by explicit headroom, comple
 
 ### DES-04 — Design tool
 
-**Owner:** backend · **Dependencies:** DES-03 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** DES-03 · **Status:** LOCAL_TESTED
 
 Requirement: Expose design_zero_cost_stack with rejected candidates and explainable proof.
 
@@ -194,7 +194,7 @@ Requirement: Expose design_zero_cost_stack with rejected candidates and explaina
 
 ### QA-03 — Bounded solver tests
 
-**Owner:** qa · **Dependencies:** DES-04,OPS-01 · **Status:** PROPOSED
+**Owner:** qa · **Dependencies:** DES-04,OPS-01 · **Status:** LOCAL_TESTED
 
 Requirement: Test safe pruning, deterministic ranking, adversarial fanout and CPU budget.
 
