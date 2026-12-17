@@ -228,3 +228,59 @@ test("ZC-134 incompatible calendar and malformed citation fail schema validation
 	e.citations[0].url = "garbage";
 	assert.equal(outputPlan.safeParse(plan).success, false);
 });
+
+test("ZC-135 disputes suppress certainty during overlap and preserve both references", (t) => {
+	t.mock.timers.enable({ apis: ["Date"], now: Date.parse(day) });
+	const { plan, r } = fixture();
+	r.disputes = [
+		{
+			field: "limit",
+			from: "2026-12-18",
+			until: "2026-12-19",
+			claims: [
+				{ value: "100", url: "https://example.invalid/price" },
+				{ value: "200", url: "https://example.invalid/billing" },
+			],
+		},
+	];
+	assert.equal(estimate(plan).remaining, "97");
+	const report = evaluate(
+		{ ...loadCatalog("0.1.0"), plans: [plan] },
+		workload.parse({
+			users: "1",
+			horizonDays: 2,
+			roles: [
+				{
+					id: "api",
+					planId: plan.id,
+					capabilities: ["api"],
+					usage: [
+						{
+							metric: "requests",
+							window: "day",
+							unit: "count",
+							pool: "p",
+							existing: "0",
+							base: "1",
+							perUser: "1",
+						},
+					],
+				},
+			],
+		}),
+		day,
+	);
+	assert.match(report.unknown.join(" "), /disputed:limit/);
+	assert.equal(report.proofs.length, 0);
+	t.mock.timers.tick(86400000);
+	const result = estimate(plan);
+	assert.equal(result.remaining, null);
+	assert.equal(result.balance_source, null);
+	assert.equal(result.reference_difference, "97");
+	assert.match(result.notice, /Disputed evidence for limit/);
+	assert.deepEqual(result.disputes, r.disputes);
+	t.mock.timers.tick(86400000);
+	assert.equal(estimate(plan).remaining, "97");
+	r.disputes[0].claims[1].url = "https://user@example.invalid";
+	assert.throws(() => canonical([plan]));
+});

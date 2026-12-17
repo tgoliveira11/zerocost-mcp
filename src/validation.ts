@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { calendarWindow, slug } from "./catalog.ts";
 import { eligibility, requirements } from "./eligibility.ts";
-import { unsupported } from "./field-evidence.ts";
+import { activeDisputes, unsupported } from "./field-evidence.ts";
 import {
 	add,
 	amount,
@@ -150,6 +150,13 @@ export function evaluate(
 		const matched = new Set<number>();
 		for (const r of p.rules) {
 			const label = `${id}:${r.id}`;
+			const disputed = activeDisputes(r, asOf, horizon);
+			if (disputed.length) {
+				unknown.push(
+					`${label}:disputed:${disputed.map((d) => d.field).join(",")}`,
+				);
+				continue;
+			}
 			const gaps = unsupported(r, asOf, horizon);
 			if (gaps.length) {
 				unknown.push(`${label}:insufficient-evidence:${gaps.join(",")}`);

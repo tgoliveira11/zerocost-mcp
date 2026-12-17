@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: ZC-135 DISC-004 Quarantine conflicting quota evidence and preserve reference arithmetic.
 - feat: ZC-133 DISC-002 Surface bounded source suggestions from existing monitor observations.
 - docs: ZC-136 DISC-005 audit temporal eligibility and document an ambiguous cycle forecast.
 - feat: ZC-134 DISC-003 Correlate bounded field citations and withhold projections with insufficient evidence.

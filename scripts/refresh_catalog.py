@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import sys
 
+from evidence_conflicts import classify, bound
 from source_candidates import candidates
 from discover_providers import discover
 from extract_facts import extract
@@ -22,7 +23,7 @@ def observe(plan):
     return extract(plan, read_page(plan["source"]["url"]))
 
 
-def refresh(original, today, scan=observe, search=discover, terms=None, known_candidates=frozenset()):
+def refresh(original, today, scan=observe, search=discover, terms=None, evidence=None, known_candidates=frozenset()):
     result = deepcopy(original)
     plans = result["plans"]
     primary = [p for p in plans if not p["id"].startswith("index-")]
@@ -36,6 +37,9 @@ def refresh(original, today, scan=observe, search=discover, terms=None, known_ca
         failures.append("discovery")
 
     counts.update(term_observations=0, term_updates=0, term_fetch_failures=[])
+    claims = {p["id"]: [] for p in plans}
+    counts["disputed"] = []
+    counts["dispute_updates"] = 0
     counts["source_candidates"] = []
     def observations(plan):
         pages = {}
@@ -55,7 +59,7 @@ def refresh(original, today, scan=observe, search=discover, terms=None, known_ca
         facts, urls = {}, []
         try:
             if terms:
-                facts, urls = terms(plan, fetch) if terms is observe_terms else terms(plan)
+                facts, urls = terms(plan, fetch, claims[plan["id"]]) if terms is observe_terms else terms(plan)
                 for r in plan["rules"]:
                     if r["id"] in facts:
                         validate(facts[r["id"]], r)
@@ -87,6 +91,26 @@ def refresh(original, today, scan=observe, search=discover, terms=None, known_ca
     with ThreadPoolExecutor(max_workers=5) as pool:
         for plan, ((values, facts, urls, direct), links) in zip(plans, pool.map(observations, plans)):
             counts["source_candidates"].extend(links[:max(0, 128 - len(counts["source_candidates"]))])
+            rows = claims[plan["id"]]
+            if evidence:
+                rows.extend(evidence(plan))
+            for rule in plan["rules"]:
+                key = rule["id"]
+                incoming = [row for row in rows if row["rule"] == key]
+                if key in facts and len(urls) == 1:
+                    incoming.extend(bound(plan, rule, facts[key], urls[0]))
+                if values and key in values and not direct and not plan["id"].startswith("index-") and rule.get("fieldEvidence"):
+                    incoming.extend(bound(plan, rule, {"limit": values[key]}, plan["source"]["url"]))
+                disputes = classify(plan, rule, incoming, today.isoformat())
+                if disputes:
+                    if rule.get("disputes") != disputes:
+                        counts["dispute_updates"] += 1
+                    rule["disputes"] = disputes
+                    counts["disputed"].append(key)
+            counts["checked"] += 1
+            if any(r.get("disputes") for r in plan["rules"]):
+                # Quarantine shared review dates until owner resolution.
+                continue
             updates = 0
             old_limits = {r["id"]: r["limit"] for r in plan["rules"]}
             if terms:
@@ -94,7 +118,6 @@ def refresh(original, today, scan=observe, search=discover, terms=None, known_ca
                 counts["term_observations"] += len(facts)
                 counts["term_updates"] += updates
                 failures.extend("terms-" + key for key in missing)
-            counts["checked"] += 1
             # The date belongs to the full card. Never renew partial evidence.
             if not values or set(values) != {r["id"] for r in plan["rules"]}:
                 failures.append(plan["id"])
@@ -128,7 +151,8 @@ def refresh(original, today, scan=observe, search=discover, terms=None, known_ca
             names.add(entry["provider"].casefold())
             counts["added"] += 1
     counts["unresolved"] = [r["id"] for p in plans for r in p["rules"]
-        if r.get("aggregation") in (None, "pending") or r.get("resetZone") == "unknown"
+        if any((not d["from"] or d["from"] <= str(today)) and (not d["until"] or d["until"] > str(today)) for d in r.get("disputes", []))
+        or r.get("aggregation") in (None, "pending") or r.get("resetZone") == "unknown"
         or (r["window"] in ("day","week","month","year") and not r.get("resetZone"))
         or r.get("termEvidence", {}).get("reviewDue", "9999") <= today.isoformat()
         or p["source"]["reviewDue"] <= today.isoformat()]
@@ -152,7 +176,7 @@ def main():
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
             summary.write("### Catalog observations\n\n```json\n" + report + "\n```\n")
-    if not counts["observed_rules"] and not counts["added"] and not counts["term_updates"]:
+    if not counts["observed_rules"] and not counts["added"] and not counts["term_updates"] and not counts["dispute_updates"]:
         sys.exit("No usable observations")
     if args.write and data != original:
         TARGET.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")

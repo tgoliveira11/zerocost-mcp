@@ -1,7 +1,13 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
-import { fieldEvidence, gaps, unsupported } from "./field-evidence.ts";
+import {
+	activeDisputes,
+	disputes,
+	fieldEvidence,
+	gaps,
+	unsupported,
+} from "./field-evidence.ts";
 
 function readQueue() {
 	const rows = z
@@ -104,6 +110,7 @@ export const estimatesOutput = z.strictObject({
 			),
 
 			fieldEvidence: fieldEvidence.optional(),
+			disputes: disputes.optional(),
 			unsupported: gaps.optional(),
 			reference_difference: z.string().optional(),
 			basis: z.enum(["REFERENCE_ONLY", "REVIEWED_LIMIT", "UNKNOWN"]),
@@ -262,7 +269,9 @@ export function estimates(
 			...(s && !rule && s.limit === undefined ? ["matched_rule" as const] : []),
 		];
 		const absent = rule ? unsupported(rule, now) : [];
+		const conflicts = rule ? activeDisputes(rule, now) : [];
 		const blocked =
+			conflicts.length > 0 ||
 			absent.length > 0 ||
 			stale ||
 			(!meter && (formulaPending || resetUnknown));
@@ -275,6 +284,7 @@ export function estimates(
 					: "UNKNOWN";
 		return {
 			provider: q.name,
+			...(conflicts.length ? { disputes: conflicts } : {}),
 			...(rule?.fieldEvidence
 				? { fieldEvidence: rule.fieldEvidence, unsupported: absent }
 				: {}),
@@ -314,6 +324,9 @@ export function estimates(
 			notice:
 				(local
 					? "Provider terms apply. Verify the source license before reuse. "
+					: "") +
+				(conflicts.length
+					? `Disputed evidence for ${conflicts.map((c) => c.field).join(", ")}. Retained reference only. `
 					: "") +
 				(absent.length ? "Insufficient field evidence. " : "") +
 				(stale ? "Source outside review period. " : "") +

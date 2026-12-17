@@ -1,7 +1,12 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
-import { compatible, fieldEvidence, unsupported } from "./field-evidence.ts";
+import {
+	compatible,
+	disputes,
+	fieldEvidence,
+	unsupported,
+} from "./field-evidence.ts";
 
 export const slug = z
 	.string()
@@ -110,6 +115,7 @@ const Rule = z
 			.enum(["calendar-day", "calendar-month", "billing-cycle"])
 			.optional(),
 		fieldEvidence: fieldEvidence.optional(),
+		disputes: disputes.optional(),
 		termEvidence: z
 			.strictObject({
 				urls: z
@@ -242,6 +248,7 @@ function current(p: Plan, asOf: string) {
 		asOf < p.source.reviewDue &&
 		p.rules.every(
 			(r) =>
+				!r.disputes &&
 				unsupported(r, asOf).length === 0 &&
 				(!r.effectiveFrom || r.effectiveFrom <= asOf) &&
 				(!r.effectiveTo || asOf < r.effectiveTo),

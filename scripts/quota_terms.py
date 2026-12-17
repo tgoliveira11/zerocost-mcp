@@ -59,7 +59,7 @@ def explicit_reset(plan, html):
     return results
 
 
-def observe_terms(plan, fetch=read_page):
+def observe_terms(plan, fetch=read_page, claims=None):
     module = index_terms if plan["id"].startswith("index-") else primary_terms
     if plan["provider"] in WATCH:
         url = WATCH[plan["provider"]]
@@ -74,6 +74,12 @@ def observe_terms(plan, fetch=read_page):
         except Exception:
             continue
     facts = module.detect(plan, pages)
+    if claims is not None:
+        from evidence_conflicts import bound
+        for url, page in pages.items():
+            for key, values in explicit_reset(plan, page).items():
+                rule = next(r for r in plan["rules"] if r["id"] == key)
+                claims.extend(bound(plan, rule, values, url))
     # Supplemental boundary evidence is independent of how the price was found.
     if urls[0] in pages:
         for key, reset in explicit_reset(plan, pages[urls[0]]).items():

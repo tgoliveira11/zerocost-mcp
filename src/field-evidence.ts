@@ -119,3 +119,36 @@ export function unsupported(r: Rule, asOf: string, horizon = asOf) {
 		);
 	});
 }
+
+// Claims remain quarantined and can never act as supporting citations.
+const claim = z.strictObject({
+	value: z
+		.string()
+		.min(1)
+		.max(512)
+		.refine((s) => Array.from(s).every((c) => c.charCodeAt(0) >= 32)),
+	url: citation.shape.url,
+});
+export const disputes = z
+	.array(
+		z
+			.strictObject({
+				field: z.enum(fields),
+				from: day.nullable(),
+				until: day.nullable(),
+				claims: z.array(claim).length(2),
+			})
+			.refine(
+				(d) =>
+					(!d.from || !d.until || d.from < d.until) &&
+					d.claims.length === 2 &&
+					d.claims[0].value !== d.claims[1].value,
+			),
+	)
+	.min(1)
+	.max(32);
+export function activeDisputes(r: Rule, asOf: string, horizon = asOf) {
+	return (r.disputes ?? []).filter(
+		(d) => (!d.from || d.from <= horizon) && (!d.until || d.until > asOf),
+	);
+}
