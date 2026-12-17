@@ -119,7 +119,10 @@ test("AT-REL-04 every REST operation matches its local evaluation", {
 					},
 		);
 		assert.equal(response.status, 200, name);
-		assert.equal(response.headers.get("cache-control"), "no-store");
+		assert.equal(
+			response.headers.get("cache-control"),
+			gets.has(name) ? "private, no-cache" : "no-store",
+		);
 		assert.equal(response.headers.get("x-content-type-options"), "nosniff");
 		assert.equal(response.headers.has("set-cookie"), false);
 		assert.match(

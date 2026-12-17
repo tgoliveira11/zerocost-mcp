@@ -17,6 +17,7 @@ import { serverFor } from "./mcp.ts";
 import { loadActiveCatalog, publicCatalog } from "./release.ts";
 import type { resourcePolicy } from "./resources.ts";
 import { observe, observeRejection } from "./telemetry.ts";
+import { matches, validator } from "./validators.ts";
 
 const host = "127.0.0.1";
 const bodyLimit = 65536;
@@ -227,11 +228,19 @@ async function handle(
 	const args = tool ? JSON.parse(body) : query(url.searchParams);
 	if (provider) args.provider_id = provider[1];
 	if (plan) args[plan[2] ? "planId" : "plan_id"] = plan[1];
-	send(
-		res,
-		200,
-		observe("rest", name, () => callTool(load(), name, args)),
-	);
+	const catalog = load();
+	const report = observe("rest", name, () => callTool(catalog, name, args));
+	if (!isPost && (remote || catalog.synthetic)) {
+		const tag = validator(path, url.searchParams, report);
+		res.setHeader("Cache-Control", "private, no-cache");
+		res.setHeader("ETag", tag);
+		if (matches(headers["if-none-match"], tag)) {
+			res.writeHead(304);
+			res.end();
+			return;
+		}
+	}
+	send(res, 200, report);
 }
 function makeHandler(
 	remote: boolean,

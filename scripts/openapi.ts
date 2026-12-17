@@ -84,7 +84,17 @@ export function generate() {
 			[get ? "get" : "post"]: {
 				operationId: name,
 				...(get
-					? { parameters }
+					? {
+							parameters: [
+								...parameters,
+								{
+									name: "If-None-Match",
+									in: "header",
+									required: false,
+									schema: { type: "string" },
+								},
+							],
+						}
 					: {
 							requestBody: {
 								required: true,
@@ -92,7 +102,26 @@ export function generate() {
 							},
 						}),
 				responses: {
+					...(get
+						? {
+								304: {
+									description: "Unchanged eligible representation, no body",
+									headers: { ETag: { schema: { type: "string" } } },
+								},
+							}
+						: {}),
 					200: {
+						...(get
+							? {
+									headers: {
+										ETag: {
+											schema: { type: "string" },
+											description:
+												"Present on eligible hosted or synthetic responses",
+										},
+									},
+								}
+							: {}),
 						description:
 							"Read-only report including negative and unknown outcomes",
 						content: json(ref(name + "Output")),
