@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- docs: ZC-141 DISC-010 investigate exact storage integration and prorated shared allowances.
 - docs: ZC-140 DISC-009 Record twelve temporal evidence gaps and exercise independent daily and monthly limits.
 - docs: ZC-144 DISC-013 Audit eleven commercially uncertain indexed offers and replay trial and metric boundaries.
 - feat: ZC-142 DISC-011 Validate aggregate population unions with explicit qualification and scope.
