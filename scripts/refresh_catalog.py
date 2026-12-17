@@ -45,12 +45,15 @@ def refresh(original, today, scan=observe, search=discover, terms=None, evidence
     counts["disputed"] = []
     counts["dispute_updates"] = 0
     counts["source_candidates"] = []
+    # Classify only existing provider observations. No extra requests.
+    outcomes = {}
     def observations(plan):
         pages = {}
-        values = collect(plan, pages)
-        return values, candidates(plan, pages, today, known_candidates)
+        issues = set()
+        values = collect(plan, pages, issues)
+        return values, candidates(plan, pages, today, known_candidates), issues
 
-    def collect(plan, pages):
+    def collect(plan, pages, issues):
         failed = set()
         def fetch(url):
             if url not in pages:
@@ -68,8 +71,10 @@ def refresh(original, today, scan=observe, search=discover, terms=None, evidence
                     if r["id"] in facts:
                         validate(facts[r["id"]], r)
         except Exception:
+            issues.add("terms")
             facts, urls = {}, []
         if failed:
+            issues.add("fetch")
             counts["term_fetch_failures"].append(plan["id"])
         direct = {key: f["limit"] for key, f in facts.items() if "limit" in f}
         if direct and urls and set(direct) == {r["id"] for r in plan["rules"]}:
@@ -77,9 +82,9 @@ def refresh(original, today, scan=observe, search=discover, terms=None, evidence
         # Never silently replace direct evidence with an older index value.
         if any("limit" in r.get("termEvidence", {}).get("fields", []) for r in plan["rules"]):
             return {}, facts, urls, True
-        return numeric(plan, fetch), facts, urls, False
+        return numeric(plan, fetch, issues), facts, urls, False
 
-    def numeric(plan, fetch):
+    def numeric(plan, fetch, issues):
         try:
             if plan["id"].startswith("index-"):
                 entry = indexed.get(plan["id"])
@@ -90,10 +95,15 @@ def refresh(original, today, scan=observe, search=discover, terms=None, evidence
                 return {}
             return extract(plan, fetch(plan["source"]["url"])) if scan is observe else scan(plan)
         except Exception:
+            issues.add("scan")
             return {}
 
     with ThreadPoolExecutor(max_workers=5) as pool:
-        for plan, ((values, facts, urls, direct), links) in zip(plans, pool.map(observations, plans)):
+        for before, plan, ((values, facts, urls, direct), links, issues) in zip(original["plans"], plans, pool.map(observations, plans)):
+            provider = plan["provider"]
+            state = outcomes.setdefault(provider, set())
+            if issues:
+                state.add("failed")
             counts["source_candidates"].extend(links[:max(0, 128 - len(counts["source_candidates"]))])
             rows = claims[plan["id"]]
             if evidence:
@@ -113,6 +123,7 @@ def refresh(original, today, scan=observe, search=discover, terms=None, evidence
                     counts["disputed"].append(key)
             counts["checked"] += 1
             if any(r.get("disputes") for r in plan["rules"]):
+                state.add("quarantined")
                 # Quarantine shared review dates until owner resolution.
                 continue
             updates = 0
@@ -121,18 +132,24 @@ def refresh(original, today, scan=observe, search=discover, terms=None, evidence
                 updates, missing = apply_terms(plan, facts, urls, today)
                 counts["term_observations"] += len(facts)
                 counts["term_updates"] += updates
+                if missing:
+                    state.add("unsupported")
                 failures.extend("terms-" + key for key in missing)
             # The date belongs to the full card. Never renew partial evidence.
             if not values or set(values) != {r["id"] for r in plan["rules"]}:
+                state.add("unsupported")
                 failures.append(plan["id"])
                 continue
             if not all(isinstance(v, str) and len(v) <= 64 and
                        re.fullmatch(r"(0|[1-9][0-9]*)(\.[0-9]+)?", v) for v in values.values()):
+                state.add("unsupported")
                 failures.append(plan["id"])
                 continue
             counts["observed_rules"] += len(values)
             source = plan["source"]
             changed = [r for r in plan["rules"] if Decimal(values[r["id"]]) != Decimal(old_limits[r["id"]])]
+            if changed or plan != before:
+                state.add("updated")
             due = dt.date.fromisoformat(source["reviewDue"]) <= today + dt.timedelta(days=1)
             if not changed and not due and not (direct and updates):
                 continue
@@ -167,6 +184,14 @@ def refresh(original, today, scan=observe, search=discover, terms=None, evidence
             year, month, revision = today.year, today.month, 0
         result["version"] = f"{year}.{month}.{revision+1}"
     counts['semantic_gate'] = impact(original, result, today)
+    # A provider with several plans contributes once, with failures first.
+    categories = ("failed", "quarantined", "unsupported", "updated", "unchanged")
+    population = dict.fromkeys(categories, 0)
+    for state in outcomes.values():
+        population[next((key for key in categories if key in state), "unchanged")] += 1
+    proposal = "none" if original == result else (
+        "candidate" if counts["semantic_gate"]["eligible"] else "blocked")
+    counts["operations"] = dict(inspected=len(outcomes), proposal=proposal, **population)
     return result, counts, failures
 
 
@@ -181,7 +206,7 @@ def main():
     health = dict(durationMs=int((time.monotonic()-started)*1000),
                   failed=not any(counts.get(k) for k in ("observed_rules", "added", "term_updates", "dispute_updates")),
                   failures=len(failures), termFailures=len(counts["term_fetch_failures"]),
-                  discovered=counts["added"])
+                  discovered=counts["added"], operations=counts["operations"])
     counts["unresolved_definition"] = "Legacy aggregation, reset and freshness checks plus active disputes. See currentUnresolved for account-aware coverage."
     report = json.dumps({**counts, "retry_next_run": failures}, sort_keys=True)
     print(report)

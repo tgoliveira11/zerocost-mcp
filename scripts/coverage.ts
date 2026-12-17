@@ -7,7 +7,24 @@ import { parseReferenceCatalog } from "../src/release.ts";
 
 type Snapshot = ReturnType<typeof parseReferenceCatalog>;
 type Rule = Plan["rules"][number];
+const tally = z.int().min(0).max(1000000);
+const operations = z
+	.strictObject({
+		inspected: tally,
+		updated: tally,
+		unchanged: tally,
+		failed: tally,
+		unsupported: tally,
+		quarantined: tally,
+		proposal: z.enum(["none", "candidate", "blocked", "failed"]),
+	})
+	.refine(
+		(s) =>
+			s.inspected ===
+			s.updated + s.unchanged + s.failed + s.unsupported + s.quarantined,
+	);
 const runSchema = z.strictObject({
+	operations: operations.optional(),
 	durationMs: z.int().nonnegative().nullable(),
 	failed: z.boolean(),
 	failures: z.int().nonnegative(),
@@ -22,6 +39,58 @@ const disputeSchema = z.array(
 		until: z.iso.date().nullable(),
 	}),
 );
+function monitorReport(
+	run: z.infer<typeof runSchema> | null,
+	date: string,
+	expiredRules: number,
+	providers: number,
+) {
+	const op = run?.operations;
+	if (op && providers !== op.inspected)
+		throw Error("MONITOR_POPULATION_MISMATCH");
+	const usable = !!op && op.updated + op.unchanged > 0;
+	const health = !run
+		? "unobserved"
+		: run.failed
+			? "failed"
+			: !op?.inspected
+				? "unobserved"
+				: !usable
+					? "failed"
+					: op.failed ||
+							op.unsupported ||
+							op.quarantined ||
+							run.failures ||
+							run.termFailures ||
+							op.proposal === "failed" ||
+							op.proposal === "blocked"
+						? "degraded"
+						: "healthy";
+	return {
+		date,
+		health,
+		inspected: op?.inspected ?? null,
+		updated: op?.updated ?? null,
+		unchanged: op?.unchanged ?? null,
+		unsupported: op?.unsupported ?? null,
+		failed: op?.failed ?? null,
+		quarantined: op?.quarantined ?? null,
+		discovered: run?.discovered ?? null,
+		proposal: op?.proposal ?? null,
+		durationMs: run?.durationMs ?? null,
+		expiredRules,
+		lastSuccessfulObservation: usable && !run?.failed ? date : null,
+		lastSuccessfulExecution: health === "healthy" ? date : null,
+	};
+}
+export function monitorStatus(
+	m: ReturnType<typeof monitorReport>,
+	asOf: string,
+) {
+	z.iso.date().parse(asOf);
+	if (m.date > asOf) throw Error("FUTURE_MONITOR_REPORT");
+	return m.date < asOf && m.health !== "unobserved" ? "stale" : m.health;
+}
 function index(snapshot: Snapshot) {
 	return new Map(
 		snapshot.plans.flatMap((p) =>
@@ -130,6 +199,12 @@ export function coverage(
 		previous: previous.digest,
 		previousVersion: previous.version,
 		providers: providers(now).size,
+		monitor: monitorReport(
+			run,
+			date,
+			rows.filter((r) => r.expired).length,
+			providers(now).size,
+		),
 		total,
 		projectable,
 		unresolved: total - projectable,
