@@ -5,6 +5,13 @@ import {
 	type ServerResponse,
 } from "node:http";
 import { createMcpHandler } from "@modelcontextprotocol/server";
+import {
+	admission,
+	instanceSecret,
+	peerKey,
+	rpcOperation,
+} from "./admission.ts";
+import { concurrency } from "./concurrency.ts";
 import { callTool, DiscoveryError } from "./discovery.ts";
 import { serverFor } from "./mcp.ts";
 import { loadActiveCatalog, publicCatalog } from "./release.ts";
@@ -73,6 +80,7 @@ async function handle(
 	res: ServerResponse,
 	mcp: ReturnType<typeof createMcpHandler>,
 	remote: boolean,
+	charge: (tool: string) => number,
 ) {
 	const authority = remote
 		? req.headers.host
@@ -153,6 +161,13 @@ async function handle(
 	)
 		return fail(res, 415, "UNSUPPORTED_MEDIA_TYPE");
 	const body = isPost ? await receive(req) : "";
+	const retry = charge(
+		rpc ? rpcOperation(body) : (tool ?? "get_catalog_status"),
+	);
+	if (retry) {
+		res.setHeader("Retry-After", retry);
+		return fail(res, 429, "RATE_LIMITED");
+	}
 	if (rpc) {
 		const webHeaders = new Headers();
 		for (const [name, value] of Object.entries(headers)) {
@@ -193,7 +208,10 @@ async function handle(
 	if (plan) args[plan[2] ? "planId" : "plan_id"] = plan[1];
 	send(res, 200, callTool(load(), name, args));
 }
-function makeHandler(remote: boolean) {
+function makeHandler(
+	remote: boolean,
+	limits: Parameters<typeof admission>[0] = {},
+) {
 	const mcp = createMcpHandler(
 		() => serverFor(remote ? publicCatalog : loadActiveCatalog),
 		{
@@ -203,22 +221,25 @@ function makeHandler(remote: boolean) {
 			logger: {},
 		},
 	);
-	let until = 0,
-		count = 0;
+	const reserve = concurrency();
+	const policy = admission(limits),
+		secret = instanceSecret();
 	const serve = async (req: IncomingMessage, res: ServerResponse) => {
 		res.setHeader("Cache-Control", "no-store");
 		res.setHeader("X-Content-Type-Options", "nosniff");
-		const now = performance.now();
-		if (now >= until) {
-			count = 0;
-			until = now + 60000;
-		}
-		if (++count > 60) {
-			res.setHeader("Retry-After", Math.ceil((until - now) / 1000));
+		const wait = policy.request();
+		if (wait) {
+			res.setHeader("Retry-After", wait);
 			return fail(res, 429, "RATE_LIMITED");
 		}
+		const key = peerKey(req, secret);
+		const release = reserve(key);
+		if (!release) {
+			res.setHeader("Retry-After", 1);
+			return fail(res, 429, "CONCURRENCY_LIMITED");
+		}
 		try {
-			await handle(req, res, mcp, remote);
+			await handle(req, res, mcp, remote, (tool) => policy.tool(key, tool));
 		} catch (error) {
 			if (res.headersSent) {
 				res.destroy();
@@ -236,6 +257,8 @@ function makeHandler(remote: boolean) {
 				return fail(res, status, error.message);
 			}
 			fail(res, 503, "SERVICE_UNAVAILABLE");
+		} finally {
+			release();
 		}
 	};
 	return { serve, close: () => mcp.close() };
@@ -255,10 +278,13 @@ export function hosted(req: IncomingMessage, res: ServerResponse) {
 	deployment ??= makeHandler(true);
 	return deployment.serve(req, res);
 }
-export async function startHttp(port = 0) {
+export async function startHttp(
+	port = 0,
+	limits: Parameters<typeof admission>[0] = {},
+) {
 	if (!Number.isInteger(port) || port < 0 || port > 65535)
 		throw new RangeError("INVALID_PORT");
-	const mcp = makeHandler(false);
+	const mcp = makeHandler(false, limits);
 	const server = httpServer(
 		{
 			maxHeaderSize: 16384,

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { envelopeBytes, withinBudget } from "./budgets.ts";
 import { isRegionMarker } from "./catalog.ts";
 import { estimates, estimatesInput } from "./estimates.ts";
 import type { DiscoveryCatalog as Catalog } from "./release.ts";
@@ -152,6 +153,8 @@ function run(catalog: Catalog, name: string, input: unknown) {
 }
 
 export function callTool(catalog: Catalog, name: string, input: unknown) {
+	if (!Object.hasOwn(inputs, name)) throw new DiscoveryError("UNSUPPORTED");
+	if (!withinBudget(name, input)) throw new DiscoveryError("REQUEST_TOO_LARGE");
 	const result = run(catalog, name, input);
 	const report = {
 		schema_version: "0.1",
@@ -186,7 +189,7 @@ export function callTool(catalog: Catalog, name: string, input: unknown) {
 							],
 		result,
 	};
-	if (Buffer.byteLength(JSON.stringify(report)) > 65536)
+	if (Buffer.byteLength(JSON.stringify(report)) > envelopeBytes)
 		throw new DiscoveryError("RESPONSE_TOO_LARGE");
 	return report;
 }
