@@ -89,6 +89,7 @@ const Rule = z
 			"organization",
 			"user",
 			"repository",
+			"application",
 			"workspace",
 			"database",
 			"service",

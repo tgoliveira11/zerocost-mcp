@@ -282,3 +282,39 @@ test("AT-CAT-02 reject credential-shaped evidence URLs", () => {
 		assert.throws(() => prepareRelease(data, today));
 	}
 });
+test("AT-ENG-01 local-only gate keeps workflows and publication disabled", () => {
+	const paths = spawnSync("git", ["ls-files", ".github/workflows"], {
+		encoding: "utf8",
+	});
+	assert.equal(paths.status, 0);
+	assert.equal(paths.stdout, "");
+	const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+	assert.equal(pkg.private, true);
+	for (const hook of [
+		"preinstall",
+		"install",
+		"postinstall",
+		"prepublish",
+		"prepare",
+		"deploy",
+	]) {
+		assert.equal(Object.hasOwn(pkg.scripts, hook), false);
+	}
+	const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
+	for (const [id, entry] of Object.entries(lock.packages)) {
+		if (!id) continue;
+		assert.ok(
+			entry &&
+				typeof entry === "object" &&
+				"resolved" in entry &&
+				typeof entry.resolved === "string" &&
+				new URL(entry.resolved).origin === "https://registry.npmjs.org",
+		);
+		assert.ok(
+			"integrity" in entry &&
+				typeof entry.integrity === "string" &&
+				entry.integrity.startsWith("sha512-"),
+		);
+		assert.ok(!("hasInstallScript" in entry && entry.hasInstallScript));
+	}
+});

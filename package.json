@@ -9,10 +9,11 @@
 	},
 	"packageManager": "npm@11.21.3",
 	"scripts": {
-		"check": "tsc --noEmit && biome check src test && node --test test/*.test.ts && python3 scripts/check-discovery.py",
+		"check": "tsc --noEmit && biome check src test scripts/*.ts && node --test test/*.test.ts && python3 scripts/check-discovery.py",
 		"test": "node --test test/*.test.ts",
 		"cli": "node src/cli.ts",
 		"mcp": "node src/mcp.ts",
+		"review": "node scripts/review.ts",
 		"bench": "node scripts/bench.ts"
 	},
 	"dependencies": {
