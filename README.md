@@ -1,5 +1,7 @@
 # ZeroCost MCP
 
+The owner selected local CLI and stdio MCP for 1.0.0 under ZC-19. The remote benchmark exception applies only to that local scope. Stable release remains on hold. See [delivery boundaries and open gates](planning/ZC-132.md).
+
 **Architecture intelligence for zero-dollar infrastructure.**
 
 [Open the provider calculator](https://zerocost-mcp.vercel.app/) · [Usage and all 14 examples](docs/USAGE.md) · [REST contract](https://zerocost-mcp.vercel.app/openapi.json)

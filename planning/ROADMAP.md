@@ -1,6 +1,6 @@
 # Release roadmap and gates
 
-The [G7 candidate review](../docs/engineering/CANDIDATE.md) records the implemented local scope. The authorized [synthetic demo](../docs/engineering/DEMO.md) is live. Stable 1.0 remains on hold.
+The [G7 candidate review](../docs/engineering/CANDIDATE.md) records the implemented local scope. The owner selected local CLI and stdio MCP for 1.0.0 under ZC-19. The remote benchmark exception applies only to that local scope. Stable release remains on hold. See [ZC-132](ZC-132.md) for the transition from the synthetic demonstration to the hosted reference service. The original gate table and dated directions below preserve earlier scope.
 
 All planned releases are sequential, no committed dates; G0 approves scope. v0.7–v0.9 were not in original roadmap and are not planned; no skipped functionality. Release gates may produce smaller patch releases. Each version requires requirements, tests, security/cost review, docs, source provenance and owner release decision. Backlog is canonical; no acceptance criteria silently removed.
 
@@ -18,7 +18,7 @@ All planned releases are sequential, no committed dates; G0 approves scope. v0.7
 
 Use separate PRs for G1 through G7. Complete, check, document and merge each PR before starting its successor. Record exact implemented behavior and open items in the [changelog](../CHANGELOG.md) and traceability register. The owner authorized this sequence through G7 and requires review before publication. No deployment, new expense, external provider messages or changes to other projects. Keep the real catalog subject to rights and human review.
 
-## Cross-cutting definition of done
+## Original cross-cutting definition of done
 
 Approved requirements and ADRs; updated contract/traceability; tests independently reviewed and passing; no uncontrolled spend, secrets, stale rules presented as verified, or unapproved facts; security and licenses checked; reproducible release artifact; rollback; docs and known limitations. Proof recorded at exact commit. No public v1.0 if remote host eligibility, performance or cost cannot be demonstrated; local prerelease remains possible. Do not conflate a completed specification with shipped code.
 

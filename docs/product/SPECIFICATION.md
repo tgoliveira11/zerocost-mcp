@@ -1,5 +1,7 @@
 # Product specification — baseline proposal
 
+The owner selected local CLI and stdio MCP for 1.0.0 under ZC-19. The remote benchmark exception applies only to that local scope. Stable release remains on hold. The baseline below preserves original requirements. See [current scope](../../planning/ZC-132.md) for the public reference service, estimate limitations and superseding decisions.
+
 ## 1. Product and non-goals
 
 Users should be able to ask an agent whether a proposed workload can fit within verified free infrastructure entitlements, what constraints bind first, and which designs best satisfy the workload. The answer is scoped to an explicit scenario, catalog version, date, geography, account assumptions and time horizon. It is not a guarantee of future prices, availability, compliance or actual invoices. ZeroCost itself is designed to operate at zero incremental recurring hosting cost, even if availability must be curtailed.

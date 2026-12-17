@@ -1,11 +1,11 @@
 # Agent registry
 
-G1 uses separate Codex sessions coordinated by an orchestrator. Isolate parallel edits in worktrees. Record combined roles and actual execution in the [G1 report](../docs/engineering/G1.md). Agent review order and handoff defined in AGENTS.md.
+G1 used separate Codex sessions coordinated by an orchestrator. Isolate parallel edits in worktrees. Record combined roles and actual execution in the [G1 report](../docs/engineering/G1.md). Agent review order and handoff defined in AGENTS.md.
 
 | Agent | Responsibility |
 |---|---|
 | [architecture](architecture.md) | Architecture and contracts owner |
-| [catalog-monitor](catalog-monitor.md) | Planned G5 provider discovery, change detection and review queue. Inactive. |
+| [catalog-monitor](catalog-monitor.md) | [Scheduled discovery and change proposals](../.github/workflows/catalog-monitor.yml). Draft PRs require owner review. The workflow runs separately from this profile. |
 | [data](data.md) | Data acquisition and catalog specialist |
 | [backend](backend.md) | Domain and interface implementation |
 | [engineering](engineering.md) | Clean code and quality architecture |
