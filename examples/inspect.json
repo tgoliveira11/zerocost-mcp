@@ -1,0 +1,1 @@
+{"files":[{"path":"package.json","content":"{\"dependencies\":{\"express\":\"*\"}}"},{"path":"Dockerfile","content":"FROM scratch"}]}

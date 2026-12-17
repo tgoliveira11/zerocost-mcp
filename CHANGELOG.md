@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0 · Static repository inspection
+
+Use `node src/cli.ts inspect --root . package.json` for a trusted, stationary directory. Select only explicit top-level files. For a public repository use `inspect --github owner/name FULL_LOWERCASE_COMMIT_SHA package.json`. This opt-in CLI path contacts only the GitHub API without credentials or redirects. Pinned tree and blob checks reject unsupported entries. Only mocked upstream fixtures were exercised.
+
+MCP accepts supplied files via inspect_repository. See examples/inspect.json. Limits are 16 KiB per file, 48 KiB total and 64 KiB serialized input. Static package, hosting, container and infrastructure hints never establish usage. Ambiguous member lines return null. Review candidates and provide a separate explicit workload for validation.
+
+Independent hostile fixtures and security review covered execution, traversal, secret redaction and remote restrictions. Corrected BOM parity, JSON key locations and unknown manifest key disclosure. All 112 tests passed locally. No installation or execution of inspected projects.
+
+[Evidence](docs/engineering/G6.md)
+
 ## 0.5.0 · Offline catalog monitoring and impact analysis
 
 Added get_plan_changes and assess_change_impact with synthetic version pins. Run node src/cli.ts assess_change_impact "$(cat examples/impact.json)" to replay a reduction. The history tool reports observation dates separately from effective dates. Removal and source conflicts require quarantine. Scripts support bounded collection, screened suggestions, alias resolution, digest-checked offline staging and manual draft review. The read-only scheduler template is disabled. No provider is authorized for live collection. Production cadence, persistence and live publication remain unverified. See the [pipeline](docs/data/DATA-PIPELINE.md) before enabling any job. Independent QA verified semantic changes, held proposals and failure isolation.
