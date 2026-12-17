@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
-import queue from "../data/source-queue.json" with { type: "json" };
+
 import {
 	canonical,
 	Decision,
@@ -23,7 +23,8 @@ const link = z
 			!u.username &&
 			!u.password &&
 			!u.hostname.endsWith(".invalid") &&
-			!u.searchParams.has("token")
+			!u.search &&
+			!u.hash
 		);
 	});
 const evidence = z.strictObject({
@@ -48,6 +49,21 @@ const policy = z.strictObject({
 	mode: z.enum(["licensed_source", "independent_factual_record"]),
 	urls: z.array(link).min(1).max(120),
 });
+const admission = policy.extend({
+	reviewers: z.array(slug).nonempty(),
+	evidenceUrls: z.array(link).nonempty(),
+});
+const queueItem = z.strictObject({
+	name: text,
+	url: z.url({ protocol: /^https$/ }),
+	status: text,
+	mode: text.nullable(),
+});
+function readPolicy(file: string) {
+	return JSON.parse(
+		readFileSync(new URL(`../data/${file}.json`, import.meta.url), "utf8"),
+	);
+}
 const published = PlanSchema.extend({
 	source: z.strictObject({
 		...Source.shape,
@@ -193,7 +209,32 @@ function readActive(pin: Pin | null): DiscoveryCatalog {
 	);
 	if (result.version !== version || result.synthetic)
 		throw new Error("WRONG_RELEASE");
+	const queue = z.array(queueItem).parse(readPolicy("source-queue"));
+	const grants = z.array(admission).parse(readPolicy("admissions"));
+	if (
+		new Set(queue.map((q) => q.name)).size !== queue.length ||
+		new Set(grants.map((g) => g.provider)).size !== grants.length
+	)
+		throw new Error("AMBIGUOUS_POLICY");
 	for (const p of result.plans) {
+		const grant = grants.find((g) => g.provider === p.provider);
+		const { decision: d, fields } = p.review;
+		if (
+			!grant ||
+			grant.mode !== d.mode ||
+			grant.organizationId !== d.organizationId ||
+			grant.providerId !== d.providerId ||
+			!grant.reviewers.includes(d.reviewer) ||
+			!grant.urls.includes(p.source.url) ||
+			!grant.evidenceUrls.includes(d.decisionUrl) ||
+			!grant.evidenceUrls.includes(d.rightsEvidence) ||
+			fields.some(
+				(f) =>
+					!grant.urls.includes(f.url) ||
+					!grant.evidenceUrls.includes(f.rightsUrl),
+			)
+		)
+			throw new Error("MISSING_ADMISSION");
 		const source = queue.find((q) => q.name === p.provider);
 		if (
 			source?.status !== "source_approved" ||

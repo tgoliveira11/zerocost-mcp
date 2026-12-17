@@ -165,3 +165,120 @@ test("AT-QA-01 incomplete, disputed or misbound evidence stops release", () => {
 		assert.throws(() => prepareRelease(data, today), String(change));
 	}
 });
+
+import { spawnSync } from "node:child_process";
+import {
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { Client } from "@modelcontextprotocol/client";
+import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
+
+test("AT-CAT-07 isolated CLI and stdio enforce independent admissions on every call", {
+	timeout: 20000,
+}, async (t) => {
+	const data = fixtures();
+	const date = new Date().toISOString().slice(0, 10);
+	for (const [i, p] of data.plans.entries()) {
+		p.source.checkedAt = date;
+		p.source.reviewDue = "2099-01-01";
+		const r = data.reviews[i];
+		r.decision.reviewedAt = date;
+		r.decision.digest = planDigest(p);
+		for (const f of r.fields) {
+			f.checkedAt = date;
+			f.reviewDue = p.source.reviewDue;
+		}
+	}
+	const second = "https://example.org/secondary";
+	data.policies[0].urls.push(second);
+	data.reviews[0].fields[0].url = second;
+	const { payload, digest } = prepareRelease(data, date);
+	mkdirSync(".tmp", { recursive: true });
+	const dir = mkdtempSync(".tmp/isolated-");
+	t.after(() => rmSync(dir, { recursive: true, force: true }));
+	mkdirSync(`${dir}/src`);
+	mkdirSync(`${dir}/data`);
+	const write = (name: string, obj: unknown) =>
+		writeFileSync(`${dir}/data/${name}.json`, JSON.stringify(obj));
+	write("release-1.0.0", payload);
+	const grants = data.policies.map((g) => ({
+		...g,
+		reviewers: ["mock-reviewer"],
+		evidenceUrls: [...g.urls, "https://example.org/decision"],
+	}));
+	const queue = data.plans.map((p, i) => ({
+		name: p.provider,
+		url: p.source.url,
+		mode: data.policies[i].mode,
+		status: "source_approved",
+	}));
+	write("admissions", grants);
+	write("source-queue", queue);
+	for (const name of ["cli", "mcp", "release", "catalog", "discovery"]) {
+		const source = readFileSync(`src/${name}.ts`, "utf8");
+		writeFileSync(
+			`${dir}/src/${name}.ts`,
+			source.replace(
+				"const active: Pin | null = null;",
+				`const active: Pin | null = ${JSON.stringify({ digest, version: data.version })};`,
+			),
+		);
+	}
+	const client = new Client(
+		{ name: "acceptance", version: "1.0.0" },
+		{ versionNegotiation: { mode: { pin: "2026-07-28" } } },
+	);
+	try {
+		await client.connect(
+			new StdioClientTransport({
+				command: process.execPath,
+				args: [`${dir}/src/mcp.ts`],
+			}),
+		);
+		const status = () =>
+			client.callTool({ name: "get_catalog_status", arguments: {} });
+		for (const name of [
+			"get_catalog_status",
+			"get_plan",
+			"find_free_services",
+		]) {
+			const args = name === "get_plan" ? { plan_id: "mock-0" } : {};
+			const run = spawnSync(
+				process.execPath,
+				[`${dir}/src/cli.ts`, name, JSON.stringify(args)],
+				{ encoding: "utf8", timeout: 5000 },
+			);
+			assert.equal(run.status, 0, run.stderr);
+			const report = JSON.parse(run.stdout);
+			assert.equal(report.synthetic, false);
+			const response = await client.callTool({ name, arguments: args });
+			assert.deepEqual(response.structuredContent, report);
+		}
+		const revoked = structuredClone(grants);
+		revoked[0].urls = revoked[0].urls.filter((s) => s !== second);
+		write("admissions", revoked);
+		assert.equal((await status()).isError, true);
+		write("admissions", grants);
+		assert.ok(!(await status()).isError);
+		queue[0].status = "hold";
+		write("source-queue", queue);
+		assert.equal((await status()).isError, true);
+	} finally {
+		await client.close();
+	}
+});
+test("AT-CAT-02 reject credential-shaped evidence URLs", () => {
+	for (const url of [
+		"https://example.org/?key=private",
+		"https://example.org/#private",
+		"https://user@example.org",
+	]) {
+		const data = fixtures();
+		data.reviews[0].decision.decisionUrl = url;
+		assert.throws(() => prepareRelease(data, today));
+	}
+});

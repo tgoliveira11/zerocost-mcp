@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-	coverage,
 	loadCatalog,
 	parsePlans,
 	planDigest,
@@ -42,7 +41,7 @@ const reviews = candidates.map((p) => ({
 const today = "2026-12-16";
 test("AT-CAT-01 independent review preview counts distinct providers only", () => {
 	assert.equal(previewReview(candidates, reviews, today).providerCount, 20);
-	assert.equal(coverage(candidates, today), false);
+	assert.equal(previewReview(candidates, [], today).meetsTarget, false);
 	assert.equal(
 		previewReview(candidates, reviews.slice(1), today).providerCount,
 		19,

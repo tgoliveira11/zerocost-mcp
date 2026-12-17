@@ -231,13 +231,11 @@ export const Decision = z
 		conflict: z.literal(false),
 	})
 	.refine((d) => d.author !== d.reviewer, "Independent reviewer required");
-// No candidate-supplied ledger is trusted by this preview.
-const approvedDecisions: readonly z.infer<typeof Decision>[] = [];
 export function planDigest(input: unknown) {
 	return hash(canonical([input])[0]);
 }
 // Used by review tests and maintainers to preview the impact of a proposed
-// decision list. Only coverage() reads the repository trust root.
+// decision list. The release loader checks independent admissions.
 export function previewReview(
 	input: unknown,
 	decisions: unknown,
@@ -291,9 +289,6 @@ export function previewReview(
 		providerCount: providers.size,
 		meetsTarget: providers.size >= requiredProviders,
 	};
-}
-export function coverage(input: unknown, asOf: string) {
-	return previewReview(input, approvedDecisions, asOf).meetsTarget;
 }
 export function buildSnapshot(input: unknown, version: string): Catalog {
 	const plans = canonical(input);

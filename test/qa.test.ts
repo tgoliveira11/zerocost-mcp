@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
 	buildSnapshot,
-	coverage,
 	parsePlans,
+	previewReview,
 	verifySnapshot,
 } from "../src/catalog.ts";
 
@@ -99,7 +99,7 @@ test("AT-CAT-03 rejects duplicate identifiers and malformed rules", () => {
 test("AT-CAT-01 twenty distinct synthetic or pending providers cannot satisfy coverage", () => {
 	const fixtures = Array.from("abcdefghijklmnopqrst", (key) => plan(key));
 	assert.equal(parsePlans(fixtures).length, 20);
-	assert.equal(coverage(fixtures, asOf), false);
+	assert.equal(previewReview(fixtures, [], asOf).meetsTarget, false);
 	const candidates = fixtures.map((item) => ({
 		...item,
 		source: {
@@ -109,7 +109,7 @@ test("AT-CAT-01 twenty distinct synthetic or pending providers cannot satisfy co
 		},
 	}));
 	assert.equal(parsePlans(candidates).length, 20);
-	assert.equal(coverage(candidates, asOf), false);
+	assert.equal(previewReview(candidates, [], asOf).meetsTarget, false);
 });
 
 test("AT-CAT-05 mixed inputs cannot leak a pending plan into a snapshot", () => {
