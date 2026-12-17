@@ -2,7 +2,7 @@
   "installCommand": "npm ci --include=dev --ignore-scripts --no-fund --no-audit",
   "functions": {
     "api/index.js": {
-      "includeFiles": "data/{references*,admissions,source-queue}.json",
+      "includeFiles": "data/{references,references-previous,admissions,source-queue}.json",
       "maxDuration": 10,
       "excludeFiles": "{private-evidence/**,data/synthetic-*.json,data/candidates.json,dist/repo-local.js}"
     }

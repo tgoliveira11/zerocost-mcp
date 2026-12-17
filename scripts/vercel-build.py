@@ -16,7 +16,7 @@ config.update(buildCommand="python3 scripts/vercel-build.py", outputDirectory="p
               installCommand="npm ci --include=dev --ignore-scripts --no-fund --no-audit",
               git={"deploymentEnabled": {"**": False, "main": True}})
 config["functions"]["api/index.js"].update(
-    includeFiles="data/{references*,admissions,source-queue}.json",
+    includeFiles="data/{references,references-previous,admissions,source-queue}.json",
     excludeFiles="{private-evidence/**,data/synthetic-*.json,data/candidates.json,dist/repo-local.js}")
 if sys.argv[1:] == ["--config"]:
     Path("vercel.json").write_text(json.dumps(config, indent=2) + "\n")

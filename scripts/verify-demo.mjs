@@ -107,7 +107,7 @@ try {
 							method: "POST",
 							headers: {
 								"content-type": "application/json",
-								origin: root.replace("http:", "https:"),
+								...(root === production ? { origin: root } : {}),
 							},
 							body: JSON.stringify(args),
 						}
