@@ -12,3 +12,7 @@ Accepted with [G0 amendments](../discovery/REVIEW-GATE.md).
 - [ADR-008: Open source and data licensing](ADR-008.md)
 - [ADR-009: Independent review and gates](ADR-009.md)
 - [ADR-010: Privacy and safe degradation](ADR-010.md)
+
+## Proposed after G0
+
+- [ADR-011 · Conditional quota windows](ADR-011.md)

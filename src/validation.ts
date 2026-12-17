@@ -13,6 +13,7 @@ import {
 	subtract,
 } from "./math.ts";
 import type { DiscoveryCatalog } from "./release.ts";
+import { distribution, windowBounds, windowProof } from "./windows.ts";
 
 export const measurement = z.strictObject({
 	metric: slug,
@@ -35,6 +36,7 @@ export const snapshot = z
 	.regex(/^[a-f0-9]{64}$/)
 	.optional();
 export const workload = z.strictObject({
+	distributions: z.array(distribution).min(1).max(4).optional(),
 	cycles: z
 		.array(
 			z.strictObject({
@@ -67,6 +69,7 @@ export const verdict = z.enum([
 ]);
 const nullable = z.string().nullable();
 const proof = z.strictObject({
+	windowPeak: windowProof.optional(),
 	period: cyclePeriod.optional(),
 	key: z.string(),
 	roles: z.array(slug),
@@ -122,6 +125,12 @@ export function evaluate(
 		conditional: string[] = [],
 		assumptions: string[] = [];
 	const missing = new Set<string>();
+	const series = new Map<string, z.infer<typeof distribution>>();
+	for (const input of w.distributions ?? []) {
+		const k = [input.planId, input.ruleId, input.pool].join("/");
+		if (series.has(k)) throw new RangeError("INVALID_INPUT");
+		series.set(k, input);
+	}
 	const pools = new Map<string, Pool>();
 	const ids = new Set<string>();
 	const horizon = new Date(
@@ -219,13 +228,14 @@ export function evaluate(
 			pools.set(key, b);
 			b.ids.push(id);
 			if (
-				r.aggregation === "pending" ||
-				(r.resetBasis !== "billing-cycle" && r.resetZone === "unknown") ||
-				(!catalog.synthetic &&
-					(!r.aggregation ||
-						(calendarWindow(r.window) &&
-							!r.resetZone &&
-							r.resetBasis !== "billing-cycle")))
+				!series.has([p.id, r.id, m.pool].join("/")) &&
+				(r.aggregation === "pending" ||
+					(r.resetBasis !== "billing-cycle" && r.resetZone === "unknown") ||
+					(!catalog.synthetic &&
+						(!r.aggregation ||
+							(calendarWindow(r.window) &&
+								!r.resetZone &&
+								r.resetBasis !== "billing-cycle"))))
 			) {
 				unknown.push(`${label}:unresolved-rule`);
 				b.incomplete = true;
@@ -274,6 +284,27 @@ export function evaluate(
 	for (const [key, b] of [...pools].sort(([a], [b]) => a.localeCompare(b))) {
 		const { p, r } = b;
 		const cycleKey = [p.id, r.id, b.pool].join("/");
+		const d = series.get(cycleKey);
+		series.delete(cycleKey);
+		const bounds = d
+			? windowBounds(
+					r,
+					d,
+					b,
+					w.users,
+					Date.parse(asOf),
+					Date.parse(horizon) + 86400000,
+				)
+			: undefined;
+		if (d) {
+			if (!bounds) {
+				unknown.push(key + ":insufficient-distribution");
+				b.incomplete = true;
+			} else {
+				conditional.push(key + ":caller-window");
+				assumptions.push(key + "|caller|" + JSON.stringify(d.policy));
+			}
+		}
 		const cycle = cycles.get(cycleKey);
 		cycles.delete(cycleKey);
 		const period = periodFor(
@@ -293,18 +324,22 @@ export function evaluate(
 		}
 		if (b.existing === undefined) unknown.push(`${key}:missing-existing`);
 		const fixed = add(b.fixed, b.existing ?? "0");
-		const minimum = add(fixed, multiply(w.users, b.slope));
+		const minimum = bounds?.peak ?? add(fixed, multiply(w.users, b.slope));
 		const known =
 			!missing.has(r.id) && !b.incomplete && b.existing !== undefined;
 		const exceed = !b.incomplete && compare(minimum, r.limit) > 0;
 		const room = subtract(r.limit, fixed);
-		const capacity =
-			known && compare(b.slope, "0") > 0
+		const capacity = bounds
+			? known
+				? bounds.capacity
+				: null
+			: known && compare(b.slope, "0") > 0
 				? compare(room, "0") < 0
 					? "0"
 					: floorRatio(room, b.slope)
 				: null;
 		proofs.push({
+			...(bounds ? { windowPeak: bounds.detail } : {}),
 			...(period ? { period } : {}),
 			key,
 			roles: b.ids,
@@ -321,14 +356,14 @@ export function evaluate(
 			slack: known ? subtract(r.limit, minimum) : null,
 			capacity,
 			firstExcess:
-				known && compare(room, "0") < 0
+				known && (bounds ? bounds.over : compare(room, "0") < 0)
 					? "0"
 					: capacity === null
 						? null
 						: add(capacity, "1"),
 			status: exceed
 				? "EXCEEDS_LIMIT"
-				: period && known
+				: (period || bounds) && known
 					? "CONDITIONAL"
 					: known && !("reference" in catalog)
 						? "VERIFIED_WITHIN_LIMITS"
@@ -342,6 +377,7 @@ export function evaluate(
 			price: null,
 		});
 	}
+	if (series.size) unknown.push("unmatched-distribution");
 	if (cycles.size) unknown.push("unmatched-billing-cycle");
 	const ranked = proofs
 		.filter((p) => p.capacity !== null)

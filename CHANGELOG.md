@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat: ZC-139 DISC-008 evaluate bounded fixed, calendar and rolling consumption distributions.
 - feat: ZC-137 DISC-006 Track explicit calendar cutoffs and allocate synthetic monthly increments with local daylight-saving boundaries.
 - feat: ZC-147 DISC-016 Report dated coverage, historical rule changes and collector health.
 - feat: ZC-146 DISC-015 Replay semantic quota changes and flag unsupported promotions.
