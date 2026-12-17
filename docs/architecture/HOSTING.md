@@ -1,5 +1,7 @@
 # Hosting assessment — 2026-12-16
 
+The [G7 synthetic demo](../engineering/DEMO.md) supersedes earlier deployment status below. Stable release remains on hold.
+
 Status: proposed, not an account inspection or a benchmark. The objective is **zero incremental recurring cost** with fail-closed service, not unlimited uptime or free commercial hosting by assertion. Keep costs explicit; no automatic paid upgrade, external paid APIs or paid add-ons.
 
 | Dimension | Vercel Hobby | Cloudflare Workers Free |

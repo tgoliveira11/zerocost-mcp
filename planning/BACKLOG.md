@@ -368,6 +368,8 @@ Requirement: Test hostile configs, prompt injection, size/depth caps, invalid re
 
 ## v1.0
 
+The [public demo](../docs/engineering/DEMO.md) completed the remote functional checks under separate owner authorization. DEMO_TESTED means the public synthetic service passed these checks. All stable release requirements still apply.
+
 ### REL-01 — Stable contracts
 
 **Owner:** architecture · **Dependencies:** CAT-07,VAL-08,DES-04,CMP-03,MON-06,REP-05,QA-01,QA-02,QA-03,QA-04,QA-05,QA-06,CMP-02,CMP-04,MON-07 · **Status:** LOCAL_TESTED
@@ -386,7 +388,7 @@ Requirement: Publish reproducible local CLI and stdio MCP, offline snapshot load
 
 ### REL-03 — Remote MCP
 
-**Owner:** devops · **Dependencies:** REL-01,OPS-01 · **Status:** BLOCKED
+**Owner:** devops · **Dependencies:** REL-01,OPS-01 · **Status:** DEMO_TESTED
 
 Requirement: Deploy approved adapter to verified free eligible host with no paid dependencies, or block public release if impossible.
 
@@ -394,7 +396,7 @@ Requirement: Deploy approved adapter to verified free eligible host with no paid
 
 ### REL-04 — Public REST API
 
-**Owner:** backend · **Dependencies:** REL-01,REL-03 · **Status:** LOCAL_TESTED
+**Owner:** backend · **Dependencies:** REL-01,REL-03 · **Status:** DEMO_TESTED
 
 Requirement: Expose versioned read-only query endpoints with schema, validation, pagination, health/readiness.
 

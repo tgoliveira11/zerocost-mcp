@@ -2,9 +2,11 @@
 
 **Architecture intelligence for zero-dollar infrastructure.**
 
-Status: **G7 · Release candidate for owner review**. Local use only. Private local catalog enabled in the owner checkout. Distribution includes synthetic fixtures only. No production deployment.
+[Open the interactive demo](https://zerocost-mcp.vercel.app/) · [Usage and all 14 examples](docs/USAGE.md) · [REST contract](https://zerocost-mcp.vercel.app/openapi.json)
 
-Public release requires at least **20 distinct organizations** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Periodic monitoring](agents/catalog-monitor.md) supports offline rehearsals and remains disabled on hosted runners.
+**G7 public demo · 1.0.0-rc.3**. Connect a Streamable HTTP MCP client to `https://zerocost-mcp.vercel.app/mcp`. The public deployment uses three synthetic plans and caller assumptions. Keep sensitive data local. The owner's 31 reference plans remain private. [Deployment evidence and stable release holds](docs/engineering/DEMO.md).
+
+Stable release requires at least **20 distinct organizations** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Periodic monitoring](agents/catalog-monitor.md) supports offline rehearsals and remains disabled on hosted runners.
 
 See the [research audit](docs/data/G1-AUDIT.md) and [offline approval procedure](docs/engineering/RELEASE-REVIEW.md).
 

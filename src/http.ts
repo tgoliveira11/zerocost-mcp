@@ -72,12 +72,26 @@ async function handle(
 	req: IncomingMessage,
 	res: ServerResponse,
 	mcp: ReturnType<typeof createMcpHandler>,
+	remote: boolean,
 ) {
-	const authority = `${host}:${req.socket.localPort}`;
-	const origin = `http://${authority}`;
+	const authority = remote
+		? req.headers.host
+		: `${host}:${req.socket.localPort}`;
+	const origin = (remote ? "https://" : "http://") + authority;
+	if (
+		remote &&
+		(!authority ||
+			![
+				process.env.VERCEL_URL,
+				process.env.VERCEL_PROJECT_PRODUCTION_URL,
+			].includes(authority))
+	)
+		return fail(res, 403, "FORBIDDEN");
+	if (remote && !loadActiveCatalog().synthetic)
+		return fail(res, 503, "SERVICE_UNAVAILABLE");
 	const headers = req.headers;
 	if (
-		req.socket.remoteAddress !== host ||
+		(!remote && req.socket.remoteAddress !== host) ||
 		headers.host !== authority ||
 		req.headersDistinct.host?.length !== 1 ||
 		(headers.origin !== undefined && headers.origin !== origin) ||
@@ -94,6 +108,14 @@ async function handle(
 	const rpc = path === "/mcp";
 	const tool = postRoutes.get(path);
 	const plan = /^\/v1\/plans\/([a-z0-9-]+)(\/changes)?$/.exec(path);
+	// Vercel rewrites can append the matched path parameter to the query.
+	if (
+		remote &&
+		plan &&
+		url.searchParams.getAll("id").length === 1 &&
+		url.searchParams.get("id") === plan[1]
+	)
+		url.searchParams.delete("id");
 	const health = path === "/healthz" || path === "/readyz";
 	if (
 		!rpc &&
@@ -172,9 +194,7 @@ async function handle(
 	if (plan) args[plan[2] ? "planId" : "plan_id"] = plan[1];
 	send(res, 200, callTool(loadActiveCatalog(), name, args));
 }
-export async function startHttp(port = 0) {
-	if (!Number.isInteger(port) || port < 0 || port > 65535)
-		throw new RangeError("INVALID_PORT");
+function makeHandler(remote: boolean) {
 	const mcp = createMcpHandler(createServer, {
 		responseMode: "json",
 		maxSubscriptions: 0,
@@ -183,6 +203,50 @@ export async function startHttp(port = 0) {
 	});
 	let until = 0,
 		count = 0;
+	const serve = async (req: IncomingMessage, res: ServerResponse) => {
+		res.setHeader("Cache-Control", "no-store");
+		res.setHeader("X-Content-Type-Options", "nosniff");
+		const now = performance.now();
+		if (now >= until) {
+			count = 0;
+			until = now + 60000;
+		}
+		if (++count > 60) {
+			res.setHeader("Retry-After", Math.ceil((until - now) / 1000));
+			return fail(res, 429, "RATE_LIMITED");
+		}
+		try {
+			await handle(req, res, mcp, remote);
+		} catch (error) {
+			if (res.headersSent) {
+				res.destroy();
+				return;
+			}
+			if (error instanceof SyntaxError) return fail(res, 400, "INVALID_INPUT");
+			if (error instanceof DiscoveryError) {
+				const status = ["PLAN_NOT_FOUND", "SNAPSHOT_NOT_FOUND"].includes(
+					error.message,
+				)
+					? 404
+					: error.message.endsWith("_TOO_LARGE")
+						? 413
+						: 422;
+				return fail(res, status, error.message);
+			}
+			fail(res, 503, "SERVICE_UNAVAILABLE");
+		}
+	};
+	return { serve, close: () => mcp.close() };
+}
+let deployment: ReturnType<typeof makeHandler> | undefined;
+export function hosted(req: IncomingMessage, res: ServerResponse) {
+	deployment ??= makeHandler(true);
+	return deployment.serve(req, res);
+}
+export async function startHttp(port = 0) {
+	if (!Number.isInteger(port) || port < 0 || port > 65535)
+		throw new RangeError("INVALID_PORT");
+	const mcp = makeHandler(false);
 	const server = httpServer(
 		{
 			maxHeaderSize: 16384,
@@ -190,40 +254,7 @@ export async function startHttp(port = 0) {
 			headersTimeout: 10000,
 			keepAliveTimeout: 3000,
 		},
-		async (req, res) => {
-			res.setHeader("Cache-Control", "no-store");
-			res.setHeader("X-Content-Type-Options", "nosniff");
-			const now = performance.now();
-			if (now >= until) {
-				count = 0;
-				until = now + 60000;
-			}
-			if (++count > 60) {
-				res.setHeader("Retry-After", Math.ceil((until - now) / 1000));
-				return fail(res, 429, "RATE_LIMITED");
-			}
-			try {
-				await handle(req, res, mcp);
-			} catch (error) {
-				if (res.headersSent) {
-					res.destroy();
-					return;
-				}
-				if (error instanceof SyntaxError)
-					return fail(res, 400, "INVALID_INPUT");
-				if (error instanceof DiscoveryError) {
-					const status = ["PLAN_NOT_FOUND", "SNAPSHOT_NOT_FOUND"].includes(
-						error.message,
-					)
-						? 404
-						: error.message.endsWith("_TOO_LARGE")
-							? 413
-							: 422;
-					return fail(res, status, error.message);
-				}
-				fail(res, 503, "SERVICE_UNAVAILABLE");
-			}
-		},
+		mcp.serve,
 	);
 	// Keep the byte cap, but never silently drop security headers after a field count.
 	server.maxHeadersCount = 0;

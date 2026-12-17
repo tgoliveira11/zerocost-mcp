@@ -1,6 +1,6 @@
 # Operations and zero-cost runbook
 
-The [G7 candidate review](../engineering/CANDIDATE.md) records the implemented local scope. Hosted procedures remain inactive pending separate owner approval.
+The [G7 candidate review](../engineering/CANDIDATE.md) records the implemented local scope. The authorized [synthetic demo](../engineering/DEMO.md) is live. Follow the scoped pause and recovery procedure there.
 
 ## Pre-release
 

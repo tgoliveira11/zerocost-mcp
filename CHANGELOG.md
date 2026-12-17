@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.3 · Public synthetic demo
+
+Added a browser calculator, a Vercel adapter with exact route rewrites, a synthetic-only catalog guard and an isolated staging build. Verified every operation against the deployed REST and MCP interfaces. Added a Node client, CLI and REST examples and an operator procedure. The private catalog remains local.
+
+[Usage](docs/USAGE.md) · [Deployment evidence](docs/engineering/DEMO.md)
+
 ## 1.0.0-rc.2 · Local provider admission
 
 The owner approved local functional evaluation. Enabled a private, digest-checked local snapshot for 31 providers and 33 rules. The quota tool matches dimensions and reports reference arithmetic with mandatory confirmation warnings. Unresolved balances remain null. No private data is included in Git or npm artifacts. Publication, hosting and remote tests are still on hold.

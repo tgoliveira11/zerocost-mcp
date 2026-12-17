@@ -1,5 +1,7 @@
 # G7 local security and release hold
 
+The [G7 synthetic demo](DEMO.md) supersedes earlier deployment status below. Stable release remains on hold.
+
 **Decision — HOLD public release.** REL-06 through REL-09 require independent review, delivery evidence and owner authorization. These checks operate on local fixtures and a loopback listener. A successful run leaves the hold in place.
 
 ## Reproducing the checks

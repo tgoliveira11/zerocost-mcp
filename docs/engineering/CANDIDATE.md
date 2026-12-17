@@ -1,5 +1,7 @@
 # Local candidate review · 1.0.0-rc.2
 
+The [G7 synthetic demo](DEMO.md) supersedes earlier deployment status below. Stable release remains on hold.
+
 The owner can review the complete local query path without a cloud account. Keep the npm package private. The repository has no enabled deployment or collection job.
 
 ## Owner-approved local evaluation

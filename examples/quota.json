@@ -1,0 +1,11 @@
+{
+  "scenarios": [{
+    "provider": "Render",
+    "metric": "running-instance-hours",
+    "unit": "hours",
+    "scope": "workspace",
+    "window": "month",
+    "usage": "80",
+    "limit": "100"
+  }]
+}
