@@ -103,7 +103,9 @@ The owner approved these decisions against e11de5f and designated the owner as t
 | G1-D15 | Individual permission inquiries are authorized without financial or contractual commitments. Track replies privately. Silence conveys no permission. |
 | G1-D16 | The owner may review agent-authored records in chat and decide final publication separately. Preserve independent agent review and the [human decision procedure](../engineering/RELEASE-REVIEW.md). |
 
-The private working set now contains 20 candidates and 120 field checks. Earlier research sheets are archival. Verify canonical ownership before counting GitHub and Azure. No candidate has completed human review.
+Before G1-B01, the private working set contained 20 candidates and 120 field checks. Earlier research sheets are archival. Verify canonical ownership before counting GitHub and Azure. No candidate has completed human review.
+
+The [owner correspondence decision](OWNER-OUTREACH.md) supersedes G1-D15 for sending messages.
 
 ## G1-D17 through G1-D20 · Owner decision on 2026-12-17
 

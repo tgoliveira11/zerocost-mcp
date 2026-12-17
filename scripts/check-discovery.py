@@ -20,7 +20,16 @@ for row in rows:
     assert (root/'agents'/f"{row['owner_role']}.md").is_file(), row
     for dep in row['dependencies'].split(','):
         assert dep=='G0' or dep in ids, (row,dep)
-    assert row['status']=='PROPOSED' and row['evidence']=='NOT_EXECUTED'
+    status=row['status']
+    assert status in {'PROPOSED','LOCAL_TESTED','BLOCKED','ACCEPTED'},row
+    section=backlog.split('### '+row['requirement_id']+' —',1)[1].split('### ',1)[0]
+    assert '**Status:** '+status in section and row['acceptance_test_id'] in section,row
+    if status=='PROPOSED':
+        assert row['evidence']=='NOT_EXECUTED',row
+    else:
+        evidence=root/row['evidence']
+        assert evidence in paths and row['requirement_id'] in evidence.read_text(),row
+        assert '## '+row['release']+'.' in (root/'CHANGELOG.md').read_text(),row
 graph={r['requirement_id']:r['dependencies'].split(',') for r in rows}
 assert len(ids)==53 and 'MON-08' in ids
 assert set(graphlib.TopologicalSorter(graph).static_order())==ids | {'G0'}

@@ -8,6 +8,8 @@ G1 requires at least **20 distinct organizations** with independently approved r
 
 See the [research audit](docs/data/G1-AUDIT.md) and [offline approval procedure](docs/engineering/RELEASE-REVIEW.md).
 
+See the [changelog](CHANGELOG.md) for implemented changes and [provider correspondence](docs/data/OWNER-OUTREACH.md) for deferred owner actions.
+
 ## Try the local prototype
 
 Use Node 26.14.0, npm 11.21.3 and Python 3.9+ from a Git checkout. Installation uses the npm registry unless the lockfile packages are cached. Discovery uses bundled examples. The quota calculator also accepts explicit scenario inputs.

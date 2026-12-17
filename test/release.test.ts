@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { loadCatalog, planDigest } from "../src/catalog.ts";
+import { candidateCoverage, loadCatalog, planDigest } from "../src/catalog.ts";
 import { callTool } from "../src/discovery.ts";
 import {
 	loadActiveCatalog,
@@ -8,88 +8,9 @@ import {
 	prepareRelease,
 	verifyRelease,
 } from "../src/release.ts";
+import { fixtures } from "./release-fixture.ts";
 
 const today = "2026-12-16";
-function fixtures() {
-	const plans = Array.from({ length: 20 }, (_, i) => ({
-		id: `mock-${i}`,
-		provider: `Fixture ${i}`,
-		name: "Example",
-		trial: "no",
-		card: "unknown",
-		commercial: "unknown",
-		overage: "unknown",
-		regions: ["global"],
-		capabilities: ["api"],
-		source: {
-			url: `https://example.org/${i}`,
-			locator: "Fixture table",
-			checkedAt: "2026-12-01",
-			reviewDue: "2027-01-01",
-			method: "manual",
-			rights: "pending",
-			reviewer: null,
-		},
-		rules: [
-			{
-				id: `rule-${i}`,
-				metric: "requests",
-				limit: "123",
-				unit: "count",
-				window: "day",
-				scope: "account",
-				condition: "Test only",
-				aggregation: "sum",
-				resetZone: "UTC",
-			},
-		],
-	}));
-	const reviews = plans.map((p, i) => ({
-		decision: {
-			planId: p.id,
-			providerId: p.id,
-			organizationId: p.id,
-			digest: planDigest(p),
-			author: "mock-author",
-			reviewer: "mock-reviewer",
-			reviewedAt: today,
-			mode: i ? "licensed_source" : "independent_factual_record",
-			sourceRevision: "fixture",
-			attribution: p.provider,
-			changes: "Mock",
-			rightsEvidence: p.source.url,
-			decisionUrl: "https://example.org/decision",
-			collectionBasis: "Test",
-			redistributionBasis: "Test",
-			conflict: false,
-		},
-		fields: [
-			"name",
-			"regions",
-			"capabilities",
-			"trial",
-			`rule.${p.rules[0].id}`,
-		].map((field) => ({
-			field,
-			url: p.source.url,
-			locator: "Fixture",
-			revision: "v1",
-			rightsUrl: p.source.url,
-			attribution: "Example",
-			changes: "Test",
-			checkedAt: p.source.checkedAt,
-			reviewDue: p.source.reviewDue,
-		})),
-	}));
-	const policies = plans.map((p, i) => ({
-		provider: p.provider,
-		providerId: p.id,
-		organizationId: p.id,
-		mode: reviews[i].decision.mode,
-		urls: [p.source.url],
-	}));
-	return { plans, reviews, policies, version: "1.0.0" };
-}
 test("AT-CAT-06 reviewed rehearsal is deterministic and cannot activate itself", () => {
 	const data = fixtures();
 	const { digest, payload } = prepareRelease(data, today);
@@ -472,4 +393,70 @@ test("G1-D20 explicit uncertainty preserves the reviewed limit and blocks balanc
 		d.reviews[0].decision.digest = planDigest(d.plans[0]);
 		assert.throws(() => prepareRelease(d, today), /MISSING_RULE_SEMANTICS/);
 	}
+});
+
+test("AT-CAT-01 coverage requires every candidate and rejects inconsistent ownership", () => {
+	const q = ["GitHub", "Microsoft Azure", "Turso"].map((name) => ({
+		name,
+		mode: "licensed_source",
+	}));
+	const queue = [...q, { name: "Reference", mode: "reference_only" }];
+	const plans = q.map((v) => ({ provider: v.name }));
+	assert.deepEqual(candidateCoverage(queue, plans), {
+		candidateProviders: 3,
+		maximumOrganizations: 2,
+	});
+	assert.throws(
+		() => candidateCoverage(queue, [plans[0], plans[1], plans[1]]),
+		/MISSING_CANDIDATE/,
+	);
+	assert.throws(
+		() => candidateCoverage([...queue, { ...q[0], name: "github" }], plans),
+		/AMBIGUOUS_QUEUE/,
+	);
+	assert.throws(
+		() => candidateCoverage(queue, [...plans, { provider: "Reference" }]),
+		/INVALID_RESEARCH_SOURCE/,
+	);
+	const d = fixtures();
+	for (const [i, name] of ["GitHub", "Microsoft Azure"].entries()) {
+		d.plans[i].provider = name;
+		d.policies[i].provider = name;
+		d.reviews[i].decision.digest = planDigest(d.plans[i]);
+	}
+	assert.throws(() => prepareRelease(d, today), /CONFLICTING_ORGANIZATION/);
+	d.policies[1].organizationId = d.reviews[1].decision.organizationId =
+		d.policies[0].organizationId;
+	assert.throws(() => prepareRelease(d, today), /INCOMPLETE_REVIEW/);
+});
+
+test("AT-CAT-07 long evidence pages fail safely and smaller pages retrieve every record", () => {
+	const d = fixtures();
+	for (const review of d.reviews)
+		for (const field of review.fields) {
+			field.attribution = "A".repeat(500);
+			field.changes = "B".repeat(500);
+		}
+	const { payload, digest } = prepareRelease(d, today);
+	const catalog = verifyRelease(payload, digest, today);
+	assert.throws(
+		() => callTool(catalog, "find_free_services", {}),
+		/RESPONSE_TOO_LARGE/,
+	);
+	const ids = new Set<string>();
+	let cursor: string | null = null;
+	do {
+		const { result } = callTool(catalog, "find_free_services", {
+			limit: 3,
+			cursor: cursor ?? undefined,
+			snapshot: digest,
+		});
+		assert.ok("plans" in result);
+		for (const p of result.plans) {
+			assert.ok(!ids.has(p.id));
+			ids.add(p.id);
+		}
+		cursor = result.next_cursor;
+	} while (cursor);
+	assert.equal(ids.size, 20);
 });

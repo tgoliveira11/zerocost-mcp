@@ -1,3 +1,5 @@
+> Historical survey. See the [current review](../engineering/G1.md) and [follow-up sources](OWNER-OUTREACH.md).
+
 # G1 follow-up · 2026-12-16 BRT
 
 Two data sessions examined the twenty additional leads. A separate reviewer compared the headline measurements against first-party pages and challenged scope, billing and time windows. An independent OSS review investigated terms and source paths. The research file contains 26 pending plan samples. The four reference-only providers remain link-only. No numeric candidates are published here. Zero complete plans have release approval.

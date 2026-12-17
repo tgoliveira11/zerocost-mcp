@@ -4,7 +4,7 @@ Date: 2026-12-16. State: **APPROVED**. See [current findings](REVIEW-LOG.md) and
 
 ## Owner decision
 
-On 2026-12-16 the owner explicitly approved D-01 through D-10 and every proposed correction against 6212bd3a8918f679934f2967c7b78683b13ac913, merged as 2058b85. G0 is closed. The [review dispositions](REVIEW-LOG.md) and [gate mapping](../../planning/G0-TRACE.md) supersede conflicting baseline wording. Required independent design review completed through cd94110. Runtime verification remains due at each named gate. The owner authorized local G1 work only, with no deployment, added cost or changes to other projects. Catalog and release approvals remain separate.
+On 2026-12-16 the owner explicitly approved D-01 through D-10 and every proposed correction against 6212bd3a8918f679934f2967c7b78683b13ac913, merged as 2058b85. G0 is closed. The [review dispositions](REVIEW-LOG.md) and [gate mapping](../../planning/G0-TRACE.md) supersede conflicting baseline wording. Required independent design review completed through cd94110. Runtime verification remains due at each named gate. The owner initially authorized local G1 work only, with no deployment, added cost or changes to other projects. Catalog and release approvals remain separate.
 
 The subsequent [G1 owner decision](../data/G1-SOURCES.md) raises the historical ten-provider target below to twenty and retains all three sourcing modes.
 
@@ -30,7 +30,7 @@ The subsequent [G1 owner decision](../data/G1-SOURCES.md) raises the historical 
 - Independent product/specification, architecture, data, security, QA and cost reviews completed. Document decisions and dissent.
 - Approve license, catalog policy, hosting spike and initial workload; all release criteria accepted.
 - No provider quota promoted to verified based solely on this draft. Vercel inspected privately. Cloudflare capacity remains unknown.
-- Owner sign-off recorded above. Only local G1 work is authorized.
+- Owner sign-off recorded above. The local G1 authorization was extended under the [sequential release plan](../../planning/ROADMAP.md).
 
 ## Competitive discovery protocol
 

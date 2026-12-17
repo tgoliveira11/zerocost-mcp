@@ -219,6 +219,34 @@ function current(p: Plan, asOf: string) {
 }
 // Review is offline only. Never accept approval records in discovery requests.
 export const requiredProviders = 20;
+
+// G1-B01 confirms shared ownership. Other identities still require manual review.
+export function researchGroup(name: string) {
+	const key = name.normalize("NFKC").trim().toLowerCase();
+	return ["github", "microsoft azure"].includes(key) ? "microsoft" : key;
+}
+export function candidateCoverage(
+	queue: { name: string; mode: string | null }[],
+	plans: { provider: string }[],
+) {
+	const groups = new Set<string>();
+	const names = new Set<string>();
+	const expected = new Set<string>();
+	for (const q of queue) {
+		const key = q.name.normalize("NFKC").trim().toLowerCase();
+		if (!key || names.has(key)) throw new Error("AMBIGUOUS_QUEUE");
+		names.add(key);
+		if (q.mode && q.mode !== "reference_only") expected.add(q.name);
+	}
+	const seen = new Set<string>();
+	for (const p of plans) {
+		if (!expected.has(p.provider)) throw new Error("INVALID_RESEARCH_SOURCE");
+		seen.add(p.provider);
+		groups.add(researchGroup(p.provider));
+	}
+	if (seen.size !== expected.size) throw new Error("MISSING_CANDIDATE");
+	return { candidateProviders: seen.size, maximumOrganizations: groups.size };
+}
 export const acquisitionMode = z.enum([
 	"licensed_source",
 	"independent_factual_record",
@@ -266,6 +294,7 @@ export function previewReview(
 	const providers = new Set<string>();
 	const identities = new Map<string, string>();
 	const owners = new Map<string, string>();
+	const organizationByGroup = new Map<string, string>();
 	const accepted: string[] = [];
 	const excluded: string[] = [];
 	for (const p of plans) {
@@ -287,6 +316,13 @@ export function previewReview(
 		if (identities.has(provider) && identities.get(provider) !== d.providerId)
 			throw new Error("CONFLICTING_PROVIDER");
 		identities.set(provider, d.providerId);
+		const group = researchGroup(provider);
+		if (
+			organizationByGroup.has(group) &&
+			organizationByGroup.get(group) !== d.organizationId
+		)
+			throw new Error("CONFLICTING_ORGANIZATION");
+		organizationByGroup.set(group, d.organizationId);
 		if (
 			owners.has(d.providerId) &&
 			owners.get(d.providerId) !== d.organizationId

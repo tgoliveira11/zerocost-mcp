@@ -35,3 +35,46 @@ for (const size of [1, 10, 100]) {
 		rssMiB: process.memoryUsage().rss / 1048576,
 	});
 }
+
+import queue from "../data/source-queue.json" with { type: "json" };
+import { prepareRelease, verifyRelease } from "../src/release.ts";
+import { fixtures } from "../test/release-fixture.ts";
+
+const asOf = "2026-12-16";
+const { payload, digest } = prepareRelease(fixtures(), asOf);
+const mock = verifyRelease(payload, digest, asOf);
+const scenarios = queue.map((q) => ({
+	provider: q.name,
+	metric: "example",
+	usage: "3",
+	limit: "4",
+	unit: "count",
+	scope: "account",
+	window: "day",
+}));
+const local = loadCatalog();
+for (const [operation, run] of Object.entries({
+	reviewedMock: () =>
+		callTool(verifyRelease(payload, digest, asOf), "find_free_services", {
+			limit: 10,
+		}),
+	referenceArithmetic: () => callTool(local, "estimate_quota", { scenarios }),
+})) {
+	const times: number[] = [];
+	let bytes = 0;
+	for (let i = 0; i < 100; i++) {
+		const start = performance.now();
+		bytes = Buffer.byteLength(JSON.stringify(run()));
+		times.push(performance.now() - start);
+	}
+	times.sort((a, b) => a - b);
+	console.log({
+		operation,
+		records:
+			operation === "reviewedMock" ? mock.plans.length : scenarios.length,
+		bytes,
+		p50: times[49],
+		p95: times[94],
+		p99: times[98],
+	});
+}

@@ -1,20 +1,20 @@
 # Consolidated backlog — approved scope
 
-G0 approved scope. PROPOSED denotes original delivery status. See the [G1 report](../docs/engineering/G1.md) for execution evidence. Each requirement has one named acceptance test ID; implementation may expand to multiple test cases without losing traceability. Dependencies are requirement IDs or G0. No dates or estimates committed. Security/quality/data/zero-cost gates apply to every release. Roles are defined in `agents/`.
+G0 approved scope. PROPOSED means work has not started. LOCAL_TESTED records local evidence only. BLOCKED marks missing acceptance evidence. ACCEPTED requires gate review. See the [G1 report](../docs/engineering/G1.md) for execution evidence. Each requirement has one named acceptance test ID; implementation may expand to multiple test cases without losing traceability. Dependencies are requirement IDs or G0. No dates or estimates committed. Security/quality/data/zero-cost gates apply to every release. Roles are defined in `agents/`.
 
 ## v0.1
 
 ### CAT-01 — Provider coverage
 
-**Owner:** data · **Dependencies:** CAT-04,CAT-05 · **Status:** PROPOSED
+**Owner:** data · **Dependencies:** CAT-04,CAT-05 · **Status:** BLOCKED
 
 Requirement: Approve initial twenty-provider matrix including capabilities, regions, use restrictions and at least one plan each.
 
-**AT-CAT-01 — Acceptance:** Twenty distinct providers with at least one independently approved recurring plan each; gaps listed; unsupported records excluded.
+**AT-CAT-01 — Acceptance:** Twenty distinct organizations with at least one independently approved recurring plan each; gaps listed; unsupported records excluded.
 
 ### CAT-02 — Source registry
 
-**Owner:** data · **Dependencies:** G0 · **Status:** PROPOSED
+**Owner:** data · **Dependencies:** G0 · **Status:** LOCAL_TESTED
 
 Requirement: Record official source URL, locator, rights review, extraction method, dates, reviewer and status.
 
@@ -22,7 +22,7 @@ Requirement: Record official source URL, locator, rights review, extraction meth
 
 ### CAT-03 — Catalog schema
 
-**Owner:** architecture · **Dependencies:** CAT-02 · **Status:** PROPOSED
+**Owner:** architecture · **Dependencies:** CAT-02 · **Status:** LOCAL_TESTED
 
 Requirement: Version plan, capability, quota, billing window, scope, condition and evidence schemas.
 
@@ -30,7 +30,7 @@ Requirement: Version plan, capability, quota, billing window, scope, condition a
 
 ### CAT-04 — Initial facts
 
-**Owner:** data · **Dependencies:** CAT-03 · **Status:** PROPOSED
+**Owner:** data · **Dependencies:** CAT-03 · **Status:** BLOCKED
 
 Requirement: Record numeric and qualitative limits, trial/credits, card requirement, overage and commercial eligibility independently.
 
@@ -38,7 +38,7 @@ Requirement: Record numeric and qualitative limits, trial/credits, card requirem
 
 ### CAT-05 — Manual review workflow
 
-**Owner:** data · **Dependencies:** CAT-02 · **Status:** PROPOSED
+**Owner:** data · **Dependencies:** CAT-02 · **Status:** LOCAL_TESTED
 
 Requirement: Create candidate and approval protocol, include source rights and no raw scraped text.
 
@@ -46,7 +46,7 @@ Requirement: Create candidate and approval protocol, include source rights and n
 
 ### CAT-06 — Immutable snapshot
 
-**Owner:** backend · **Dependencies:** CAT-01,CAT-03,CAT-04,CAT-05 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** CAT-01,CAT-03,CAT-04,CAT-05 · **Status:** BLOCKED
 
 Requirement: Canonical build with digest and version, source references, timestamps, history and validated load.
 
@@ -54,7 +54,7 @@ Requirement: Canonical build with digest and version, source references, timesta
 
 ### CAT-07 — Discovery tools
 
-**Owner:** backend · **Dependencies:** CAT-06 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** CAT-06 · **Status:** LOCAL_TESTED
 
 Requirement: Implement find_free_services, get_plan, get_catalog_status through local CLI/stdio MCP prototype.
 
@@ -62,7 +62,7 @@ Requirement: Implement find_free_services, get_plan, get_catalog_status through 
 
 ### ENG-01 — Repository bootstrap
 
-**Owner:** engineering · **Dependencies:** G0 · **Status:** PROPOSED
+**Owner:** engineering · **Dependencies:** G0 · **Status:** LOCAL_TESTED
 
 Requirement: Pinned toolchain, workspace, formatter, lint, strict TS, package boundaries, test skeleton and CI policies.
 
@@ -70,7 +70,7 @@ Requirement: Pinned toolchain, workspace, formatter, lint, strict TS, package bo
 
 ### OPS-01 — Hosting spike
 
-**Owner:** finops · **Dependencies:** ENG-01 · **Status:** PROPOSED
+**Owner:** finops · **Dependencies:** ENG-01 · **Status:** LOCAL_TESTED
 
 Requirement: Compare same stateless adapter and synthetic fixtures on free Vercel and Cloudflare or document blocked account.
 
@@ -78,7 +78,7 @@ Requirement: Compare same stateless adapter and synthetic fixtures on free Verce
 
 ### QA-01 — Catalog evidence tests
 
-**Owner:** qa · **Dependencies:** CAT-04,CAT-06,CAT-07 · **Status:** PROPOSED
+**Owner:** qa · **Dependencies:** CAT-04,CAT-06,CAT-07 · **Status:** BLOCKED
 
 Requirement: Independent fixtures and rights checklist for twenty-provider dataset.
 

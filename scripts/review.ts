@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import queue from "../data/source-queue.json" with { type: "json" };
 import {
 	calendarWindow,
+	candidateCoverage,
 	canonical,
 	isRegionMarker,
 	planDigest,
@@ -32,6 +33,7 @@ function run() {
 		return;
 	}
 	const plans = canonical(read("g1-research"));
+	const coverage = candidateCoverage(queue, plans);
 	const rows = plans.map((p) => {
 		const pointer = queue.find((q) => q.name === p.provider);
 		if (
@@ -71,6 +73,7 @@ function run() {
 				asOf,
 				requiredProviders,
 				count: rows.length,
+				...coverage,
 				rows,
 			},
 			null,
