@@ -149,6 +149,10 @@ test("AT-CAT-07 isolated CLI and stdio enforce independent admissions on every c
 		"catalog",
 		"discovery",
 		"estimates",
+		"tools",
+		"eligibility",
+		"math",
+		"validation",
 	]) {
 		const source = readFileSync(`src/${name}.ts`, "utf8");
 		writeFileSync(

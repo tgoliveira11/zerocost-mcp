@@ -2,7 +2,7 @@
 
 **Architecture intelligence for zero-dollar infrastructure.**
 
-Status: **G1 · Local discovery and reference estimates**. Local use only. Synthetic catalog and caller references. No production deployment.
+Status: **G2 · Deterministic workload validation**. Local use only. Synthetic catalog and caller references. No production deployment.
 
 Public release requires at least **20 distinct organizations** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Periodic monitoring](agents/catalog-monitor.md) is planned for G5 and remains disabled.
 
@@ -11,6 +11,8 @@ See the [research audit](docs/data/G1-AUDIT.md) and [offline approval procedure]
 See the [changelog](CHANGELOG.md) for implemented changes and [provider correspondence](docs/data/OWNER-OUTREACH.md) for deferred owner actions.
 
 - [G1 · Local discovery and reference estimates](docs/engineering/G1.md)
+
+- [G2 · Deterministic workload validation](docs/engineering/G2.md)
 
 ## Try the local prototype
 

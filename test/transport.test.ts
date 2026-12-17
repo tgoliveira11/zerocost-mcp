@@ -5,6 +5,7 @@ import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
 import { loadCatalog } from "../src/catalog.ts";
 import { callTool, inputs } from "../src/discovery.ts";
+import { examples } from "./examples.ts";
 
 const cli = (name: string, json: string) =>
 	spawnSync(process.execPath, ["src/cli.ts", name, json], {
@@ -111,7 +112,7 @@ for (const mode of ["legacy", { pin: "2026-07-28" }] as const)
 										},
 									],
 								}
-							: {};
+							: (examples[name] ?? {});
 				const rpc = await client.callTool({ name, arguments: args });
 				assert.ok(!rpc.isError, JSON.stringify(rpc.content));
 				const run = cli(name, JSON.stringify(args));
