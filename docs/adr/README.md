@@ -1,6 +1,6 @@
 # Architecture decision records
 
-All proposed, pending G0 approval.
+Accepted with [G0 amendments](../discovery/REVIEW-GATE.md).
 
 - [ADR-001: Portable modular monolith](ADR-001.md)
 - [ADR-002: Zero-cost hosting](ADR-002.md)

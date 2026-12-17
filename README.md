@@ -2,7 +2,7 @@
 
 **Architecture intelligence for zero-dollar infrastructure.**
 
-Status: **Discovery / DRAFT — owner approval required.** No production service, verified provider catalog, or implemented MCP server yet. This repository proposes a deterministic, evidence-backed engine that can evaluate, design and compare application stacks against recurring infrastructure budget constraints. It must not promise that an architecture will always be free.
+Status: **G0 approved. Local G1 prototype in review.** Synthetic fixtures only. No public service or approved provider plans.
 
 ## Start here
 
@@ -26,10 +26,4 @@ No server-side LLM, paid data source, customer credentials, automatic provisioni
 
 ## Review and development
 
-All decisions are proposed, not accepted. Approve G0 before implementing. Contributions require traceable requirements, tests and independent review. See [CONTRIBUTING](CONTRIBUTING.md) and [SECURITY](SECURITY.md). The proposed license is Apache-2.0; the owner should approve it before public release. Synthetic examples are not statements about real providers.
-
-**Licensing pending.** [Draft terms](docs/adr/Apache-2.0.DRAFT.txt) await owner approval. No license is granted by this draft.
-
-## G0 follow-up
-
-See the [review log](docs/discovery/REVIEW-LOG.md), [traceability overlay](planning/G0-TRACE.md) and [updated hosting model](docs/architecture/HOSTING-G0.md). Public deployment remains blocked.
+[Apache-2.0](LICENSE) covers code. Provider material needs separate permission. See [contribution guidance](CONTRIBUTING.md), [security](SECURITY.md) and [review history](docs/discovery/REVIEW-LOG.md).

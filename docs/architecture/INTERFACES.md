@@ -13,10 +13,10 @@ Transport baseline candidate: MCP revision 2026-07-28 using official SDK v2 and 
 | `estimate_cost_threshold` | 0.2 | scenario, stack, varied metric | threshold, possible overage vs stop, known/unknown cost |
 | `design_zero_cost_stack` | 0.3 | role requirements, scenario | bounded candidate stacks, coverage/truncation |
 | `compare_architectures` | 0.4 | scenario, 2–10 stacks | consistent comparison with explicit ranking criteria |
-| `generate_deployment_plan` | 0.4 | selected stack, validation report | dependency DAG, manual steps, verification and rollback |
+| `generate_deployment_plan` | 0.4 | selected stack, normalized scenario, trusted current time, engine and pinned snapshot. Recompute locally. Historical replay cannot authorize a current plan | dependency DAG, manual steps, verification and rollback |
 | `get_plan_changes` | 0.5 | plan_id, from/to version or date | semantic rule diffs, effective/observed dates |
 | `assess_change_impact` | 0.5 | scenario, stack, from/to snapshot | before/after reports and affected constraints |
-| `inspect_repository` | 0.6 | local manifest or supported public repo ref | extracted components, path evidence, unknowns; remote restricted |
+| `inspect_repository` | 0.6 | bounded manifest only when hosted, optional pinned reference locally | extracted components, path evidence, unknowns; remote restricted |
 
 At v0.1 deliver catalog via local CLI/stdio MCP prototype, not a public production endpoint; v1.0 public remote MCP/API stable release. Intermediate preview tools may be available locally. Tool result envelope: `schema_version`, `engine_version`, `catalog_version`, `catalog_sha256`, `as_of`, `status`, `assumptions`, `unknowns`, `findings`, `sources`, `warnings`, `result`, `truncated`; typed per-tool data is to be finalized at the release contract gate. Generic base schema and synthetic fixture in `contracts/` are proposed, not a complete implemented OpenAPI or MCP schema set. Each release must add strict schemas for its tool-specific fields, including enums, bounds, units, defaults and examples before implementation.
 

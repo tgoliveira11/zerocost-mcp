@@ -1,12 +1,12 @@
-# Consolidated backlog — proposed, not implemented
+# Consolidated backlog — approved scope
 
-Atomic requirements are normative only after owner approval. All status values `PROPOSED`. Each requirement has one named acceptance test ID; implementation may expand to multiple test cases without losing traceability. Dependencies are requirement IDs or G0. No dates or estimates committed. Security/quality/data/zero-cost gates apply to every release. Roles are defined in `agents/`. 
+G0 approved scope. PROPOSED denotes original delivery status. See the G1 report for execution evidence. Each requirement has one named acceptance test ID; implementation may expand to multiple test cases without losing traceability. Dependencies are requirement IDs or G0. No dates or estimates committed. Security/quality/data/zero-cost gates apply to every release. Roles are defined in `agents/`.
 
 ## v0.1
 
 ### CAT-01 — Provider coverage
 
-**Owner:** data · **Dependencies:** G0 · **Status:** PROPOSED
+**Owner:** data · **Dependencies:** CAT-04,CAT-05 · **Status:** PROPOSED
 
 Requirement: Approve initial ten-provider matrix including capabilities, regions, use restrictions and at least one plan each.
 
@@ -14,7 +14,7 @@ Requirement: Approve initial ten-provider matrix including capabilities, regions
 
 ### CAT-02 — Source registry
 
-**Owner:** data · **Dependencies:** CAT-01 · **Status:** PROPOSED
+**Owner:** data · **Dependencies:** G0 · **Status:** PROPOSED
 
 Requirement: Record official source URL, locator, rights review, extraction method, dates, reviewer and status.
 
@@ -46,7 +46,7 @@ Requirement: Create candidate and approval protocol, include source rights and n
 
 ### CAT-06 — Immutable snapshot
 
-**Owner:** backend · **Dependencies:** CAT-03,CAT-04 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** CAT-01,CAT-03,CAT-04,CAT-05 · **Status:** PROPOSED
 
 Requirement: Canonical build with digest and version, source references, timestamps, history and validated load.
 
@@ -362,7 +362,7 @@ Requirement: Test hostile configs, prompt injection, size/depth caps, invalid re
 
 ### REL-01 — Stable contracts
 
-**Owner:** architecture · **Dependencies:** CAT-07,VAL-08,DES-04,CMP-03,MON-06,REP-05 · **Status:** PROPOSED
+**Owner:** architecture · **Dependencies:** CAT-07,VAL-08,DES-04,CMP-03,MON-06,REP-05,QA-01,QA-02,QA-03,QA-04,QA-05,QA-06,CMP-02,CMP-04,MON-07 · **Status:** PROPOSED
 
 Requirement: Freeze typed schemas, protocol compatibility and versioned OpenAPI, migrations and error semantics.
 
@@ -382,7 +382,7 @@ Requirement: Publish reproducible local CLI and stdio MCP, offline snapshot load
 
 Requirement: Deploy approved adapter to verified free eligible host with no paid dependencies, or block public release if impossible.
 
-**AT-REL-03 — Acceptance:** Actual supported clients discover/call; identical local outputs; cost/abuse limits validated; public URL verified.
+**AT-REL-03 — Acceptance:** Actual supported clients discover/call; identical local outputs; cost/abuse limits validated; isolated verification only, no public routing.
 
 ### REL-04 — Public REST API
 
@@ -422,7 +422,7 @@ Requirement: Measure complete MCP interaction overhead, quotas, resource budgets
 
 Requirement: SemVer tag, checksum, package and official MCP Registry listing subject to current publisher verification; changelog.
 
-**AT-REL-08 — Acceptance:** Artifacts match commit/digest; install instructions verified; listing confirmed or publication blocker recorded.
+**AT-REL-08 — Acceptance:** Independent hardening, cost proof and explicit owner authorization required before public URL verification or listing. Artifacts match commit/digest; install instructions verified; listing confirmed or publication blocker recorded.
 
 ### REL-09 — Final acceptance
 
