@@ -137,7 +137,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:260px;
 </div>
 <section class="connect">
 <div><h2>Connect an MCP client</h2><p>Use Streamable HTTP to query the provider catalog.</p></div>
-<div class="endpoint"><input id="url" aria-label="MCP endpoint URL" readonly><button id="copy" type="button" aria-live="polite">Copy URL</button></div>
+<div class="endpoint"><input id="url" value="https://zerocost.tgoliveira11.tech/mcp" aria-label="MCP endpoint URL" readonly><button id="copy" type="button" aria-live="polite">Copy URL</button></div>
 </section>
 <noscript>Enable JavaScript to run a calculation or copy the endpoint URL.</noscript>
 <p>Hosted REST and MCP may sample 1% of requests for service reliability during a 24-hour pilot. <a href="https://github.com/tgoliveira11/zerocost-mcp/blob/main/docs/engineering/ZC-254-pilot.md">Vercel metrics, request metadata and local alternatives</a></p>
@@ -305,7 +305,6 @@ form.addEventListener('submit',async event=>{
   }
 });
 const url=byId('url');
-url.value=new URL('/mcp',location.origin).href;
 url.addEventListener('click',()=>url.select());
 byId('copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(url.value);text('copy','Copied');}

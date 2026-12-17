@@ -10,6 +10,8 @@ The owner authorized a public synthetic demonstration with project-specific auto
 
 ## Current operation
 
+See [endpoint selection](DUAL-HOST.md) and [on-demand DNS and certificate verification](DOMAIN-HEALTH.md). Historical deployment addresses below describe earlier releases.
+
 The release-only configuration targets vercel-production through native Git integration. Confirm the external settings before activation. [Publication procedures](PUBLISHING.md) supersede the manual-only deployment steps below. Commit 45a2ffb was deployed as dpl_2P7FfUy2sF1dVG54xTd6Hqv2Yvbp with engine 1.0.0-rc.4. All 14 REST and MCP operations and both probes passed after alias propagation. The project budget is USD 5 with notifications at 50, 75 and 100 percent and automatic pausing at 100 percent. This is a reactive usage control. Check current team credits and the upcoming invoice separately.
 
 ## Historical evidence · 2026-12-17

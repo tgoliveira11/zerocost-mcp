@@ -2,14 +2,18 @@
 
 [Domain rollout and legacy client continuity](engineering/DUAL-HOST.md)
 
-[Try the calculator](https://zerocost-mcp.vercel.app/) · [OpenAPI](https://zerocost-mcp.vercel.app/openapi.json) · [Local review](engineering/CANDIDATE.md)
+[Try the calculator](https://zerocost.tgoliveira11.tech/) · [OpenAPI](https://zerocost.tgoliveira11.tech/openapi.json) · [Local review](engineering/CANDIDATE.md)
+
+**Manual fallback** · Existing clients can use `https://zerocost-mcp.vercel.app/mcp`. To switch, open a new session at this URL. Never replay a failed call automatically.
+
+For the [provider directory](https://zerocost.tgoliveira11.tech/providers) or [status page](https://zerocost.tgoliveira11.tech/status), use the same origin as the calculator. Operators can [check DNS and TLS](engineering/DOMAIN-HEALTH.md) without invoking a tool.
 
 ## Choose a mode
 
 | Goal | Entry point | Data |
 |---|---|---|
 | Try a capacity calculation in a browser | Choose a provider and metric, enter usage and submit | Merged reference plans |
-| Connect an assistant without installing the project | Streamable HTTP at `https://zerocost-mcp.vercel.app/mcp` | Public provider references and explicit scenarios |
+| Connect an assistant without installing the project | Streamable HTTP at `https://zerocost.tgoliveira11.tech/mcp` | Public provider references and explicit scenarios |
 | Query from a script or API client | REST endpoints below or import the OpenAPI document | Same public catalog |
 | Work offline | Source CLI, compiled CLI or locally installed tarball | Bundled synthetic snapshots |
 | Connect a local assistant | MCP over stdio or loopback HTTP | Bundled examples by default for direct node commands |
@@ -24,7 +28,7 @@
 Run in a POSIX shell. The quota endpoint matches the metric, unit, scope and window. Confirm the plan with the linked provider.
 
 ```sh
-BASE=https://zerocost-mcp.vercel.app
+BASE=https://zerocost.tgoliveira11.tech
 curl -fsS "$BASE/v1/catalog/status"
 curl -fsS "$BASE/v1/plans/cloudflare-workers-free"
 curl -fsS "$BASE/v1/quota" -H 'Content-Type: application/json' -d '{
@@ -40,7 +44,7 @@ Read reference_difference as arithmetic only. For projections, a null remaining 
 In a client that accepts remote servers select Streamable HTTP and paste the full /mcp URL. No bearer token, cookies, SSE subscription or API key is needed. This endpoint accepts protocol POST requests. Opening it as a browser page returns 405. Configuration keys vary by client. For clients using mcpServers and a url field, use this example.
 
 ```json
-{"mcpServers":{"zerocost":{"url":"https://zerocost-mcp.vercel.app/mcp"}}}
+{"mcpServers":{"zerocost":{"url":"https://zerocost.tgoliveira11.tech/mcp"}}}
 ```
 
 Run tools/list, then call get_catalog_status with an empty object. Expect synthetic=false. Check provider_count and catalog_sha256. Try these prompts.
@@ -86,7 +90,8 @@ Try the [official SDK example](../examples/client.mjs) from the source checkout 
 ```sh
 node examples/client.mjs
 node examples/client.mjs http://127.0.0.1:8787/mcp
-node examples/client.mjs https://zerocost-mcp.vercel.app/mcp
+node examples/client.mjs --remote
+node examples/client.mjs https://zerocost.tgoliveira11.tech/mcp
 ```
 
 ## Four additional local discovery operations
@@ -161,7 +166,7 @@ Choose **Provider dashboard · current period** in the calculator when the provi
 The following illustrative REST request uses the Render workspace meter. Use a current catalog plan and substitute the allowance and usage from your dashboard. Pass the same object to estimate_quota over MCP. The date uses UTC.
 
 ```sh
-curl -fsS https://zerocost-mcp.vercel.app/v1/quota -H 'Content-Type: application/json' -d "{
+curl -fsS https://zerocost.tgoliveira11.tech/v1/quota -H 'Content-Type: application/json' -d "{
   \"page_size\": 1, \"scenarios\": [{
     \"provider\":\"Render\", \"plan_id\":\"render-free-web\",
     \"rule_id\":\"render-free-web-running-instance-hours\",

@@ -10,9 +10,10 @@ import inspection from "../examples/inspect.json" with { type: "json" };
 import { callTool, inputs } from "../src/discovery.ts";
 import { parseReferenceCatalog } from "../src/release.ts";
 
-const production = "https://zerocost-mcp.vercel.app";
-const root = process.argv[2] ?? production;
-const hosted = root === production || root === "https://zerocost.tgoliveira11.tech";
+import { custom, legacy, publicBase } from "../examples/public-base.mjs";
+
+const root = process.argv[2] ?? publicBase;
+const hosted = root === legacy || root === custom;
 assert(
 	hosted || /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(root),
 	"Expected production or http://127.0.0.1:PORT",

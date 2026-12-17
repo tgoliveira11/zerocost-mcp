@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
+subprocess.run(["node","scripts/public-links.mjs"],cwd=root,check=True)
 subprocess.run(["npm","run","build"],cwd=root,check=True)
 (root/".cache").mkdir(exist_ok=True)
 target=Path(tempfile.mkdtemp(prefix="public-demo-",dir=root/".cache"))
