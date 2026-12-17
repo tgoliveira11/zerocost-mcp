@@ -88,7 +88,7 @@ Requirement: Independent fixtures and rights checklist for twenty-provider datas
 
 ### VAL-01 — Workload contract
 
-**Owner:** backend · **Dependencies:** CAT-03 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** CAT-03 · **Status:** LOCAL_TESTED
 
 Requirement: Normalize roles, capabilities, usage, geography, commercial use, account pools, horizon and peak scenarios.
 
@@ -96,7 +96,7 @@ Requirement: Normalize roles, capabilities, usage, geography, commercial use, ac
 
 ### VAL-02 — Exact math and units
 
-**Owner:** backend · **Dependencies:** VAL-01 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** VAL-01 · **Status:** LOCAL_TESTED
 
 Requirement: Use exact arithmetic and conservative conversion/rounding, canonical billing windows.
 
@@ -104,7 +104,7 @@ Requirement: Use exact arithmetic and conservative conversion/rounding, canonica
 
 ### VAL-03 — Scope and pooling
 
-**Owner:** backend · **Dependencies:** VAL-02 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** VAL-02 · **Status:** LOCAL_TESTED
 
 Requirement: Evaluate per-resource, project, region and shared-account rules including existing usage.
 
@@ -112,7 +112,7 @@ Requirement: Evaluate per-resource, project, region and shared-account rules inc
 
 ### VAL-04 — Eligibility and conditions
 
-**Owner:** backend · **Dependencies:** VAL-01,CAT-04 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** VAL-01,CAT-04 · **Status:** LOCAL_TESTED
 
 Requirement: Evaluate capabilities, geo, trial expiry, card, commercial terms, prerequisites, fair use, hard stops and overages.
 
@@ -120,7 +120,7 @@ Requirement: Evaluate capabilities, geo, trial expiry, card, commercial terms, p
 
 ### VAL-05 — Evidence freshness and statuses
 
-**Owner:** backend · **Dependencies:** VAL-03,VAL-04 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** VAL-03,VAL-04 · **Status:** LOCAL_TESTED
 
 Requirement: Evaluate valid/effective/review dates; classify pass, conditional, unknown, incompatible and exceeds.
 
@@ -128,7 +128,7 @@ Requirement: Evaluate valid/effective/review dates; classify pass, conditional, 
 
 ### VAL-06 — Architecture validation
 
-**Owner:** backend · **Dependencies:** VAL-05 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** VAL-05 · **Status:** LOCAL_TESTED
 
 Requirement: Return per-rule proof, usage, limit, units, scope, window, slack, evidence and status.
 
@@ -136,7 +136,7 @@ Requirement: Return per-rule proof, usage, limit, units, scope, window, slack, e
 
 ### VAL-07 — Capacity and bottlenecks
 
-**Owner:** backend · **Dependencies:** VAL-06 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** VAL-06 · **Status:** LOCAL_TESTED
 
 Requirement: Calculate maximum supported workload and ordered binding constraints.
 
@@ -144,7 +144,7 @@ Requirement: Calculate maximum supported workload and ordered binding constraint
 
 ### VAL-08 — Cost threshold
 
-**Owner:** backend · **Dependencies:** VAL-07 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** VAL-07 · **Status:** LOCAL_TESTED
 
 Requirement: Distinguish crossing free cap from service stop or metered overage; only calculate price with complete verified rules.
 
@@ -152,7 +152,7 @@ Requirement: Distinguish crossing free cap from service stop or metered overage;
 
 ### QA-02 — Validation regression
 
-**Owner:** qa · **Dependencies:** VAL-08 · **Status:** PROPOSED
+**Owner:** qa · **Dependencies:** VAL-08 · **Status:** LOCAL_TESTED
 
 Requirement: Independent golden/property tests for unit, windows, pooling, unknown, restrictive terms and threshold.
 

@@ -9,15 +9,15 @@ release,requirement_id,owner_role,title,dependencies,acceptance_test_id,acceptan
 0.1,ENG-01,engineering,Repository bootstrap,G0,AT-ENG-01,"Clean clone installs via lockfile and checks run; fork checks read-only, no paid runner or secret exposure.",LOCAL_TESTED,docs/engineering/G1.md
 0.1,OPS-01,finops,Hosting spike,ENG-01,AT-OPS-01,Benchmark and entitlement report meets HOSTING.md thresholds; owner selects eligible deployment or local-only; no paid spend.,LOCAL_TESTED,docs/engineering/G1.md
 0.1,QA-01,qa,Catalog evidence tests,"CAT-04,CAT-06,CAT-07",AT-QA-01,Every published fact traced; all missing/stale/invalid/ambiguous cases fail safe; review report accepted.,LOCAL_TESTED,docs/engineering/G1.md
-0.2,VAL-01,backend,Workload contract,CAT-03,AT-VAL-01,Reject incompatible units and invalid quantities; missing daily peak stays unknown; user-provided assumptions explicit.,PROPOSED,NOT_EXECUTED
-0.2,VAL-02,backend,Exact math and units,VAL-01,AT-VAL-02,"Decimal equality, GB/GiB, CPU-ms vs wall duration, calendar vs rolling window and zero-cap cases pass independent fixtures.",PROPOSED,NOT_EXECUTED
-0.2,VAL-03,backend,Scope and pooling,VAL-02,AT-VAL-03,Two workloads 60+50 vs cap100 fail; unknown existing account usage prevents verified pass; no double count.,PROPOSED,NOT_EXECUTED
-0.2,VAL-04,backend,Eligibility and conditions,"VAL-01,CAT-04",AT-VAL-04,Trial-only rejected by recurring requirement; known noncommercial restriction incompatible; vague fair use conditional/unknown.,PROPOSED,NOT_EXECUTED
-0.2,VAL-05,backend,Evidence freshness and statuses,"VAL-03,VAL-04",AT-VAL-05,Stale or conflicted required rule cannot verify; confirmed exceedance retained alongside unknown; evidence and inputs included.,PROPOSED,NOT_EXECUTED
-0.2,VAL-06,backend,Architecture validation,VAL-05,AT-VAL-06,Golden stack result matches independent manual calculation and stable sorted output.,PROPOSED,NOT_EXECUTED
-0.2,VAL-07,backend,Capacity and bottlenecks,VAL-06,AT-VAL-07,Cap100 with 2 requests/user -> capacity50; at 51 exceeds; nonnumeric blockers separate; unknown formula gives unknown.,PROPOSED,NOT_EXECUTED
-0.2,VAL-08,backend,Cost threshold,VAL-07,AT-VAL-08,Trial expiry and hard cap do not imply charge; unknown pricing yields unknown amount; no auto-upgrade.,PROPOSED,NOT_EXECUTED
-0.2,QA-02,qa,Validation regression,VAL-08,AT-QA-02,"All VAL tests pass; monotonic scenario property, permutation invariance and reproducibility tested.",PROPOSED,NOT_EXECUTED
+0.2,VAL-01,backend,Workload contract,CAT-03,AT-VAL-01,Reject incompatible units and invalid quantities; missing daily peak stays unknown; user-provided assumptions explicit.,LOCAL_TESTED,docs/engineering/G2.md
+0.2,VAL-02,backend,Exact math and units,VAL-01,AT-VAL-02,"Decimal equality, GB/GiB, CPU-ms vs wall duration, calendar vs rolling window and zero-cap cases pass independent fixtures.",LOCAL_TESTED,docs/engineering/G2.md
+0.2,VAL-03,backend,Scope and pooling,VAL-02,AT-VAL-03,Two workloads 60+50 vs cap100 fail; unknown existing account usage prevents verified pass; no double count.,LOCAL_TESTED,docs/engineering/G2.md
+0.2,VAL-04,backend,Eligibility and conditions,"VAL-01,CAT-04",AT-VAL-04,Trial-only rejected by recurring requirement; known noncommercial restriction incompatible; vague fair use conditional/unknown.,LOCAL_TESTED,docs/engineering/G2.md
+0.2,VAL-05,backend,Evidence freshness and statuses,"VAL-03,VAL-04",AT-VAL-05,Stale or conflicted required rule cannot verify; confirmed exceedance retained alongside unknown; evidence and inputs included.,LOCAL_TESTED,docs/engineering/G2.md
+0.2,VAL-06,backend,Architecture validation,VAL-05,AT-VAL-06,Golden stack result matches independent manual calculation and stable sorted output.,LOCAL_TESTED,docs/engineering/G2.md
+0.2,VAL-07,backend,Capacity and bottlenecks,VAL-06,AT-VAL-07,Cap100 with 2 requests/user -> capacity50; at 51 exceeds; nonnumeric blockers separate; unknown formula gives unknown.,LOCAL_TESTED,docs/engineering/G2.md
+0.2,VAL-08,backend,Cost threshold,VAL-07,AT-VAL-08,Trial expiry and hard cap do not imply charge; unknown pricing yields unknown amount; no auto-upgrade.,LOCAL_TESTED,docs/engineering/G2.md
+0.2,QA-02,qa,Validation regression,VAL-08,AT-QA-02,"All VAL tests pass; monotonic scenario property, permutation invariance and reproducibility tested.",LOCAL_TESTED,docs/engineering/G2.md
 0.3,DES-01,architecture,Architecture graph,VAL-06,AT-DES-01,Unsupported edge rejected or unknown; required role cannot disappear; shared pool semantics preserved.,PROPOSED,NOT_EXECUTED
 0.3,DES-02,backend,Candidate generation,DES-01,AT-DES-02,Small fixture matches brute-force independent oracle; cap violation truncates with coverage flag; no false infeasible.,PROPOSED,NOT_EXECUTED
 0.3,DES-03,backend,Ranking,DES-02,AT-DES-03,Identical snapshot/input gives same ranking; score components returned; non-comparable data not invented.,PROPOSED,NOT_EXECUTED

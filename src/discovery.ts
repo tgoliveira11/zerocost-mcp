@@ -2,6 +2,7 @@ import { z } from "zod";
 import { isRegionMarker } from "./catalog.ts";
 import { estimates, estimatesInput } from "./estimates.ts";
 import type { DiscoveryCatalog as Catalog } from "./release.ts";
+import { extensions } from "./tools.ts";
 
 const identifier = z
 	.string()
@@ -29,6 +30,9 @@ const list = z.strictObject({
 	cursor: z.string().min(1).max(2048).optional(),
 });
 export const inputs = {
+	...Object.fromEntries(
+		Object.entries(extensions).map(([k, v]) => [k, v.input]),
+	),
 	estimate_quota: estimatesInput,
 	find_free_services: list,
 	get_plan: z.strictObject({ ...pinned, plan_id: identifier }),
@@ -95,6 +99,24 @@ function page(catalog: Catalog, query: z.infer<typeof list>) {
 }
 
 function run(catalog: Catalog, name: string, input: unknown) {
+	if (Object.hasOwn(extensions, name)) {
+		const ext = extensions[name as keyof typeof extensions];
+		if (
+			input &&
+			typeof input === "object" &&
+			"snapshot" in input &&
+			typeof input.snapshot === "string" &&
+			input.snapshot !== catalog.digest
+		)
+			throw new DiscoveryError("SNAPSHOT_NOT_FOUND");
+		try {
+			return ext.run(catalog, input);
+		} catch (error) {
+			if (error instanceof z.ZodError || error instanceof RangeError)
+				throw new DiscoveryError("INVALID_INPUT");
+			throw error;
+		}
+	}
 	switch (name) {
 		case "estimate_quota":
 			return estimates(catalog, parse(inputs.estimate_quota, input, catalog));
@@ -129,7 +151,7 @@ export function callTool(catalog: Catalog, name: string, input: unknown) {
 		catalog_version: catalog.version,
 		catalog_sha256: catalog.digest,
 		synthetic: catalog.synthetic,
-		status: "UNKNOWN" as const,
+		status: "status" in result ? result.status : ("UNKNOWN" as const),
 		warnings:
 			name === "estimate_quota"
 				? [
@@ -139,7 +161,11 @@ export function callTool(catalog: Catalog, name: string, input: unknown) {
 					? [
 							"Synthetic examples only. No real provider eligibility is established.",
 						]
-					: ["Discovery does not assess workload eligibility."],
+					: [
+							Object.hasOwn(extensions, name)
+								? "Confirm assumptions and all provider conditions before use."
+								: "Discovery does not assess workload eligibility.",
+						],
 		result,
 	};
 	if (Buffer.byteLength(JSON.stringify(report)) > 65536)

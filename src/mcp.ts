@@ -7,6 +7,8 @@ import { z } from "zod";
 import { callTool, DiscoveryError, inputs } from "./discovery.ts";
 import { estimatesOutput } from "./estimates.ts";
 import { loadActiveCatalog, outputPlan } from "./release.ts";
+import { extensions } from "./tools.ts";
+import { verdict } from "./validation.ts";
 
 const envelope = {
 	schema_version: z.literal("0.1"),
@@ -49,13 +51,19 @@ const descriptions = {
 };
 function createServer() {
 	const server = new McpServer({ name: "zerocost-mcp", version: "0.1.0-dev" });
-	for (const name of Object.keys(inputs) as (keyof typeof inputs)[]) {
-		const inputSchema: z.ZodObject = inputs[name];
-		const outputSchema: z.ZodObject = outputs[name];
+	for (const [key, inputSchema] of Object.entries(inputs)) {
+		const ext = Object.hasOwn(extensions, key)
+			? extensions[key as keyof typeof extensions]
+			: undefined;
+		const name = key as keyof typeof outputs;
+
+		const outputSchema = ext
+			? z.strictObject({ ...envelope, status: verdict, result: ext.output })
+			: outputs[name];
 		server.registerTool(
 			name,
 			{
-				description: descriptions[name],
+				description: ext?.description ?? descriptions[name],
 				inputSchema,
 				outputSchema,
 				annotations: {
@@ -67,7 +75,7 @@ function createServer() {
 			},
 			async (args: unknown) => {
 				try {
-					const report = outputs[name].parse(
+					const report = outputSchema.parse(
 						callTool(loadActiveCatalog(), name, args),
 					);
 					const body = {
