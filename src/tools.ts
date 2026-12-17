@@ -6,6 +6,14 @@ import {
 } from "./comparison.ts";
 import { deployment, deploymentInput, deploymentOutput } from "./deployment.ts";
 import { design, designInput, designOutput } from "./design.ts";
+import {
+	assessImpact,
+	history,
+	historyInput,
+	historyOutput,
+	impactInput,
+	impactOutput,
+} from "./history.ts";
 import type { DiscoveryCatalog } from "./release.ts";
 import { evaluate, evaluation, workload } from "./validation.ts";
 export function tool<I extends z.ZodObject, O extends z.ZodObject>(
@@ -23,6 +31,18 @@ export function tool<I extends z.ZodObject, O extends z.ZodObject>(
 	};
 }
 export const extensions = {
+	get_plan_changes: tool(
+		historyInput,
+		historyOutput,
+		"Compare pinned historical generations and report freshness.",
+		history,
+	),
+	assess_change_impact: tool(
+		impactInput,
+		impactOutput,
+		"Replay one workload against two pinned snapshots.",
+		assessImpact,
+	),
 	compare_architectures: tool(
 		comparisonInput,
 		comparisonOutput,

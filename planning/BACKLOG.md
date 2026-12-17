@@ -246,7 +246,7 @@ Requirement: Validate ranking, sensitivity, dependency DAG, cycle rejection and 
 
 ### MON-01 — Source adapters
 
-**Owner:** data · **Dependencies:** CAT-05 · **Status:** PROPOSED
+**Owner:** data · **Dependencies:** CAT-05 · **Status:** LOCAL_TESTED
 
 Requirement: Implement allowlisted conditional HTTP retrieval and deterministic API/JSON/Markdown/HTML parsers.
 
@@ -254,7 +254,7 @@ Requirement: Implement allowlisted conditional HTTP retrieval and deterministic 
 
 ### MON-02 — Semantic diffs
 
-**Owner:** data · **Dependencies:** MON-01 · **Status:** PROPOSED
+**Owner:** data · **Dependencies:** MON-01 · **Status:** LOCAL_TESTED
 
 Requirement: Normalize rule-level differences, effective dates, addition/removal/expansion/restriction/conflict.
 
@@ -262,7 +262,7 @@ Requirement: Normalize rule-level differences, effective dates, addition/removal
 
 ### MON-03 — Scheduled checks
 
-**Owner:** devops · **Dependencies:** MON-01,ENG-01 · **Status:** PROPOSED
+**Owner:** devops · **Dependencies:** MON-01,ENG-01 · **Status:** LOCAL_TESTED
 
 Requirement: Bounded GitHub Actions with off-peak daily/weekly schedule, manual dispatch, minimal privileges and no paid runners.
 
@@ -270,7 +270,7 @@ Requirement: Bounded GitHub Actions with off-peak daily/weekly schedule, manual 
 
 ### MON-04 — Review and publish
 
-**Owner:** data · **Dependencies:** MON-02,MON-03 · **Status:** PROPOSED
+**Owner:** data · **Dependencies:** MON-02,MON-03 · **Status:** LOCAL_TESTED
 
 Requirement: Open proposed PR, isolate candidates, require independent approval and atomic release.
 
@@ -278,7 +278,7 @@ Requirement: Open proposed PR, isolate candidates, require independent approval 
 
 ### MON-05 — Historical changes
 
-**Owner:** backend · **Dependencies:** MON-04 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** MON-04 · **Status:** LOCAL_TESTED
 
 Requirement: Expose get_plan_changes, source evidence and observed/effective-date distinction.
 
@@ -286,7 +286,7 @@ Requirement: Expose get_plan_changes, source evidence and observed/effective-dat
 
 ### MON-06 — Impact analysis
 
-**Owner:** backend · **Dependencies:** MON-05,VAL-06 · **Status:** PROPOSED
+**Owner:** backend · **Dependencies:** MON-05,VAL-06 · **Status:** LOCAL_TESTED
 
 Requirement: Re-evaluate same workload across two snapshots and identify newly affected rules.
 
@@ -294,7 +294,7 @@ Requirement: Re-evaluate same workload across two snapshots and identify newly a
 
 ### MON-07 — Freshness and correction
 
-**Owner:** data · **Dependencies:** MON-04 · **Status:** PROPOSED
+**Owner:** data · **Dependencies:** MON-04 · **Status:** LOCAL_TESTED
 
 Requirement: Expose overdue reviews, blocked sources, pending diffs and takedown/correction path.
 
@@ -302,7 +302,7 @@ Requirement: Expose overdue reviews, blocked sources, pending diffs and takedown
 
 ### MON-08 — Recurring provider discovery
 
-**Owner:** data · **Dependencies:** MON-01,MON-03 · **Status:** PROPOSED
+**Owner:** data · **Dependencies:** MON-01,MON-03 · **Status:** LOCAL_TESTED
 
 Requirement: Periodically identify new providers through permitted feeds, registries and human submissions. Retain all three acquisition modes and keep new sources isolated until rights review. See the [catalog monitor](../agents/catalog-monitor.md).
 
@@ -310,7 +310,7 @@ Requirement: Periodically identify new providers through permitted feeds, regist
 
 ### QA-05 — Data pipeline review
 
-**Owner:** qa · **Dependencies:** MON-07,MON-06,MON-08 · **Status:** PROPOSED
+**Owner:** qa · **Dependencies:** MON-07,MON-06,MON-08 · **Status:** LOCAL_TESTED
 
 Requirement: Test parser drift, rights, injection, SSRF, freshness and candidate-to-release flow.
 
