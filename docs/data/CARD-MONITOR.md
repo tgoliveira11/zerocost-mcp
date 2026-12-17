@@ -21,3 +21,7 @@ Only normalized facts, project-authored caveats and links are stored as catalog 
 Run `python3 -B scripts/refresh_catalog.py` for a live dry run. Use --write in an isolated checkout to generate a candidate. Run `node --test test/references.test.ts` and `python3 -B scripts/propose_catalog.py` for offline validation and a proposed PR description. Run `python3 -B -m unittest discover -s test -p 'test_*.py'` for offline tests. Only the publish step receives GH_TOKEN. The job requests contents and pull requests write permissions. The repository enables GitHub's combined create-and-approve switch. Owner-only integration and mandatory checks remain independent. Keep unrelated workflows read-only.
 
 The previous issue monitor and issue #10 are historical evidence. The daily workflow no longer edits issues. If the publisher fails, inspect the run, verify the branch head and rerun from main. Do not force-push or weaken protection. [Capacity planning](../architecture/CATALOG-SCALE.md) tracks when to split the pipeline.
+
+## Owner notification
+
+The bot mentions @tgoliveira11 in the initial draft body so GitHub routes the notification through the account's participating and mention preferences. Keep email enabled for that category. No email address or mail credential is stored. Draft updates reuse the same thread.

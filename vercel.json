@@ -1,0 +1,111 @@
+{
+  "installCommand": "npm ci --include=dev --ignore-scripts --no-fund --no-audit",
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "data/{synthetic-*,admissions,source-queue}.json",
+      "maxDuration": 10,
+      "excludeFiles": "{private-evidence/**,data/references.json,data/candidates.json,dist/repo-local.js}"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/mcp",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/v1/inspect",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/v1/plans/:id/changes",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/v1/change-impact",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/v1/compare",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/v1/deployment-plan",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/v1/design",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/v1/validate",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/v1/capacity",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/v1/bottlenecks",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/v1/threshold",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/v1/quota",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/v1/plans",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/v1/plans/:id",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/v1/catalog/status",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/healthz",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/readyz",
+      "destination": "/api/index"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; connect-src 'self'; img-src 'self' data:; script-src 'sha256-vqdJWuEOcbNAO/lyqDrEZDFNwDHDsmkDJekf2DFLrPc='; style-src 'sha256-Ias/iLCPt9B//sYr75Q5rRJOfUrMLSWpUnMIMUFBeXo='"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ],
+  "buildCommand": "python3 scripts/vercel-build.py",
+  "outputDirectory": "public",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
+  }
+}
