@@ -6,6 +6,8 @@ Status: **G0 approved. Local G1 prototype in review.** Synthetic fixtures only. 
 
 G1 requires at least **20 distinct providers** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Periodic monitoring](agents/catalog-monitor.md) is planned for G5 and remains disabled.
 
+See the [research audit](docs/data/G1-AUDIT.md) and [offline approval procedure](docs/engineering/RELEASE-REVIEW.md).
+
 ## Try the local prototype
 
 Use Node 26.14.0, npm 11.21.3 and Python 3.9+ from a Git checkout. Installation uses the npm registry unless the lockfile packages are cached. The tools read only bundled examples.

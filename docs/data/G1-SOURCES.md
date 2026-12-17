@@ -59,12 +59,12 @@ Owner approval on 2026-12-16 covers G1-D01 through G1-D08. The same decision rai
 
 ## Expansion queue
 
-Twenty additional leads identified on 2026-12-16. These are research pointers only. No terms, service eligibility, numeric quotas or monitoring permissions have been approved for these leads. First resolve organizational aliases, recurring status, source permissions and possible charges. Never count a different product name alone as a new provider.
+Twenty additional leads identified on 2026-12-16. See the [follow-up review](G1-AUDIT.md) for updated evidence. These are research pointers only. No terms, service eligibility, numeric quotas or monitoring permissions have been approved for these leads. First resolve organizational aliases, recurring status, source permissions and possible charges. Never count a different product name alone as a new provider.
 
 | Potential provider and official source | Capability | First question for review |
 |---|---|---|
 | [GitLab](https://docs.gitlab.com/ci/pipelines/compute_minutes/) | CI | Review namespace pooling and [documentation share-alike conditions](https://github.com/gitlabhq/gitlabhq/blob/master/LICENSE). |
-| [Deno](https://docs.deno.com/deploy/usage/) | Edge compute | Match the [repository license](https://github.com/denoland/docs/blob/main/LICENSE) to the exact current plan file. |
+| [Deno](https://docs.deno.com/deploy/usage/) | Edge compute | Hold for the [announced retirement](https://deno.com/deploy/pricing). |
 | [Microsoft Azure](https://learn.microsoft.com/en-us/azure/cosmos-db/free-tier) | Document database | Check opt-in, eligible configurations, organizational independence and spillover. |
 | [MongoDB](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) | Managed database | Separate recurring clusters from promotional offers. |
 | [Grafana Labs](https://grafana.com/docs/grafana-cloud/learn-and-build/get-started/set-up-your-account/) | Observability | Separate trial from ongoing Free access. |
@@ -78,7 +78,7 @@ Twenty additional leads identified on 2026-12-16. These are research pointers on
 | [Fastly](https://www.fastly.com/documentation/guides/organizations-and-accounts/billing/account-types/) | Edge compute | Check automatic billing and possible refusal controls. |
 | [DigitalOcean](https://www.digitalocean.com/pricing/app-platform) | Static hosting | Check component types and bandwidth. |
 | [Koyeb](https://www.koyeb.com/docs/reference/instances) | Application hosting | Review organization pool, sleep and use restrictions. |
-| [Fly.io](https://fly.io/changelog/introducing-the-free-plan/) | Compute | Investigate transition to paid usage before consideration. |
+| [Fly.io](https://fly.io/changelog/introducing-the-free-plan/) | Compute | Prioritize the current [Free plan documentation](https://fly.io/docs/about/free-plan/) over the announcement. |
 | [Resend](https://resend.com/pricing) | Transactional email | Compare daily and monthly windows. |
 | [Convex](https://www.convex.dev/pricing) | Application backend | Verify regional pooling and plan selection. |
 | [Honeycomb](https://www.honeycomb.io/pricing/) | Observability | Check event volume and retention. |
