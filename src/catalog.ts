@@ -236,6 +236,17 @@ export function buildSnapshot(input: unknown, version: string): Catalog {
 	const plans = canonical(input);
 	if (plans.some((p) => p.source.rights !== "synthetic"))
 		throw new Error("UNAPPROVED_SOURCE");
+	// Snapshots represent a single point in time. Adjacent history belongs
+	// in separate generations. Reject any set with no common valid date.
+	const start = plans.reduce(
+		(day, p) =>
+			[day, p.source.checkedAt, ...p.rules.map((r) => r.effectiveFrom ?? "")]
+				.sort()
+				.at(-1) ?? day,
+		"",
+	);
+	if (!plans.every((p) => current(p, start)))
+		throw new Error("NO_SHARED_INTERVAL");
 	const payload = {
 		version: versionSchema.parse(version),
 		synthetic: true as const,
