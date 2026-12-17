@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.17",
+  "version": "2026.12.18",
   "plans": [
     {
       "id": "aiven-sample",
@@ -1161,6 +1161,931 @@
           "scope": "project",
           "condition": "Check current Hobby usage restrictions and commercial eligibility.",
           "aggregation": "current"
+        }
+      ]
+    },
+    {
+      "id": "index-anon-li",
+      "provider": "anon.li",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "email"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://anon.li/pricing",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/emailing.md#L34",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-anon-li-quota",
+          "limit": "500",
+          "metric": "api-requests",
+          "window": "month",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-aserto-com",
+      "provider": "Aserto",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "authentication"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://www.aserto.com/pricing",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/user-authentication.md#L23",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-aserto-com-quota",
+          "limit": "1000",
+          "metric": "active-users",
+          "window": "month",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-auth0-com",
+      "provider": "Auth0",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "authentication"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://auth0.com/pricing",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/user-authentication.md#L30",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-auth0-com-quota",
+          "limit": "7000",
+          "metric": "active-users",
+          "window": "month",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-bitbucket-org",
+      "provider": "Bitbucket Pipelines",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "ci"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://bitbucket.org/product/features/pipelines",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/continuous-integration-delivery.md#L31",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-bitbucket-org-quota",
+          "limit": "50",
+          "metric": "minutes",
+          "window": "month",
+          "unit": "minutes",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-bugsnag-com",
+      "provider": "Bugsnag",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "error-reporting"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://www.bugsnag.com/pricing",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/error-reporting.md#L18",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-bugsnag-com-quota",
+          "limit": "7500",
+          "metric": "events",
+          "window": "month",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-circleci-com",
+      "provider": "CircleCI",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "ci"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://circleci.com/pricing/",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/continuous-integration-delivery.md#L47",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-circleci-com-quota",
+          "limit": "1500",
+          "metric": "build-minutes",
+          "window": "month",
+          "unit": "minutes",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-cloud-google-com",
+      "provider": "Google App Engine",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "web-hosting"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://cloud.google.com/appengine",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/app-hosting.md#L93",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-cloud-google-com-quota",
+          "limit": "100",
+          "metric": "emails",
+          "window": "day",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-cloudamqp-com",
+      "provider": "CloudAMQP",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "messaging"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://www.cloudamqp.com/plans.html",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/messaging-queue-services.md#L14",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-cloudamqp-com-quota",
+          "limit": "1000000",
+          "metric": "messages",
+          "window": "month",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-codemagic-io",
+      "provider": "Codemagic",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "ci"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://codemagic.io/pricing/",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/continuous-integration-delivery.md#L61",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-codemagic-io-quota",
+          "limit": "500",
+          "metric": "build-minutes",
+          "window": "month",
+          "unit": "minutes",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-descope-com",
+      "provider": "Descope",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "authentication"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://www.descope.com/pricing",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/user-authentication.md#L46",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-descope-com-quota",
+          "limit": "7500",
+          "metric": "active-users",
+          "window": "month",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-elastic-co",
+      "provider": "Elastic APM",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "application-performance-monitoring"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://www.elastic.co/apm",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/application-performance-monitoring.md#L24",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-elastic-co-quota",
+          "limit": "500000",
+          "metric": "transactions",
+          "window": "month",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-elasticemail-com",
+      "provider": "Elastic Email",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "email"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://elasticemail.com/email-api-pricing",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/emailing.md#L43",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-elasticemail-com-quota",
+          "limit": "100",
+          "metric": "emails",
+          "window": "day",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-emaillabs-io",
+      "provider": "Emaillabs",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "email"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://emaillabs.io/en/pricing/",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/emailing.md#L51",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-emaillabs-io-quota",
+          "limit": "300",
+          "metric": "emails",
+          "window": "day",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-fairvalid-com",
+      "provider": "FairValid",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "email"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://fairvalid.com/en/pricing",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/emailing.md#L59",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-fairvalid-com-quota",
+          "limit": "300",
+          "metric": "credits",
+          "window": "month",
+          "unit": "credits",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-logbrew-co",
+      "provider": "LogBrew",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "error-reporting"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://logbrew.co/",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/error-reporting.md#L27",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-logbrew-co-quota",
+          "limit": "100000",
+          "metric": "errors",
+          "window": "month",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-mailazy-com",
+      "provider": "Mailazy",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "email"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://mailazy.com/pricing.html",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/emailing.md#L110",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-mailazy-com-quota",
+          "limit": "10000",
+          "metric": "emails",
+          "window": "month",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-mailtrap-io",
+      "provider": "Mailtrap",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "email"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://mailtrap.io/pricing/",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/emailing.md#L118",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-mailtrap-io-quota",
+          "limit": "4000",
+          "metric": "emails",
+          "window": "month",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-motomarks-io",
+      "provider": "Motomarks",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "content-as-a-service"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://motomarks.io/pricing",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/content-as-a-service.md#L73",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-motomarks-io-quota",
+          "limit": "1000",
+          "metric": "requests",
+          "window": "day",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-muscula-com",
+      "provider": "Muscula",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "error-reporting"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://www.muscula.com/",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/error-reporting.md#L45",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-muscula-com-quota",
+          "limit": "1000",
+          "metric": "errors",
+          "window": "month",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-postmarkapp-com",
+      "provider": "Postmark",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "email"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://postmarkapp.com/pricing",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/emailing.md#L86",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-postmarkapp-com-quota",
+          "limit": "100",
+          "metric": "emails",
+          "window": "month",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-pubnub-com",
+      "provider": "PubNub",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "activity-feeds"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://www.pubnub.com/pricing/",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/activity-feeds.md#L15",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-pubnub-com-quota",
+          "limit": "1000000",
+          "metric": "messages",
+          "window": "month",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-rollbar-com",
+      "provider": "Rollbar",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "error-reporting"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://rollbar.com/pricing/",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/error-reporting.md#L53",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-rollbar-com-quota",
+          "limit": "5000",
+          "metric": "events",
+          "window": "month",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-sendgrid-com",
+      "provider": "SendGrid",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "email"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://sendgrid.com/pricing/",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/emailing.md#L94",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-sendgrid-com-quota",
+          "limit": "100",
+          "metric": "emails",
+          "window": "day",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-sparkpost-com",
+      "provider": "SparkPost",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "email"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://www.sparkpost.com/pricing/",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/emailing.md#L102",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-sparkpost-com-quota",
+          "limit": "500",
+          "metric": "emails",
+          "window": "month",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+        }
+      ]
+    },
+    {
+      "id": "index-zuplo-com",
+      "provider": "Zuplo",
+      "name": "Free tier (unverified)",
+      "regions": [
+        "unknown"
+      ],
+      "capabilities": [
+        "api-management"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "method": "automatic",
+        "rights": "pending",
+        "reviewer": null,
+        "url": "https://zuplo.com/pricing",
+        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/api-management.md#L34",
+        "checkedAt": "2026-12-17",
+        "reviewDue": "2026-12-24"
+      },
+      "rules": [
+        {
+          "id": "index-zuplo-com-quota",
+          "limit": "100000",
+          "metric": "requests",
+          "window": "month",
+          "unit": "count",
+          "scope": "account",
+          "aggregation": "pending",
+          "resetZone": "unknown",
+          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
         }
       ]
     }

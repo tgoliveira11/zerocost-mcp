@@ -44,6 +44,14 @@ const scenario = z.strictObject({
 	...dimensions,
 	usage: amount,
 	limit: amount.optional(),
+	// Account meter totals already incorporate pooling, resets and aggregation.
+	meter: z
+		.strictObject({
+			limit: amount,
+			as_of: z.iso.date(),
+			current_period_total: z.literal(true),
+		})
+		.optional(),
 	plan_id: slug.optional(),
 	rule_id: slug.optional(),
 });
@@ -63,6 +71,7 @@ export const estimatesInput = z
 			scenarios.every(
 				(s) =>
 					Boolean(s.rule_id) === Boolean(s.plan_id) &&
+					(!s.meter || Boolean(s.rule_id)) &&
 					!(s.limit !== undefined && s.rule_id),
 			)
 		);
@@ -81,6 +90,18 @@ export const estimatesOutput = z.strictObject({
 			scenario: scenario.nullable(),
 			limit: amount.nullable(),
 			remaining: z.string().nullable(),
+			balance_source: z
+				.enum(["provider_meter_input", "catalog_estimate", "caller_limit"])
+				.nullable(),
+			missing: z.array(
+				z.enum([
+					"aggregation",
+					"reset_zone",
+					"expired_evidence",
+					"matched_rule",
+				]),
+			),
+
 			reference_difference: z.string().optional(),
 			basis: z.enum(["REFERENCE_ONLY", "REVIEWED_LIMIT", "UNKNOWN"]),
 			validation_required: z.literal(true),
@@ -211,6 +232,9 @@ export function estimates(
 			rule &&
 			(plan.source.reviewDue <= now ||
 				plan.source.checkedAt > now ||
+				(rule.termEvidence &&
+					(rule.termEvidence.checkedAt > now ||
+						rule.termEvidence.reviewDue <= now)) ||
 				(rule.effectiveFrom && rule.effectiveFrom > now) ||
 				(rule.effectiveTo && rule.effectiveTo <= now));
 		const formulaPending =
@@ -219,7 +243,22 @@ export function estimates(
 			rule &&
 			(rule.resetZone === "unknown" ||
 				(calendarWindow(rule.window) && !rule.resetZone));
-		const blocked = formulaPending || resetUnknown || stale;
+		const meter = s?.meter;
+		if (
+			meter &&
+			(!local ||
+				!rule ||
+				meter.as_of !== now ||
+				difference(rule.limit, meter.limit) !== "0")
+		)
+			throw new RangeError("METER_MISMATCH");
+		const missing = [
+			...(formulaPending ? ["aggregation" as const] : []),
+			...(resetUnknown ? ["reset_zone" as const] : []),
+			...(stale ? ["expired_evidence" as const] : []),
+			...(s && !rule && s.limit === undefined ? ["matched_rule" as const] : []),
+		];
+		const blocked = stale || (!meter && (formulaPending || resetUnknown));
 		const limit = s?.limit ?? rule?.limit ?? null;
 		const basis =
 			s?.limit !== undefined || (local && rule)
@@ -229,9 +268,16 @@ export function estimates(
 					: "UNKNOWN";
 		return {
 			provider: q.name,
-			verification_url: rule && plan ? plan.source.url : q.url,
+			verification_url:
+				rule && plan && rule.termEvidence?.fields.includes("limit")
+					? rule.termEvidence.urls[0]
+					: rule && plan
+						? plan.source.url
+						: q.url,
 			license_notice:
-				local && plan?.id.startsWith("index-")
+				local &&
+				plan?.id.startsWith("index-") &&
+				!(rule ?? plan.rules[0]).termEvidence?.fields.includes("limit")
 					? "Index-derived estimate. Check the index license and the provider terms separately."
 					: "Provider terms apply. No permission to reuse documentation is implied.",
 			limit_origin:
@@ -242,6 +288,15 @@ export function estimates(
 			...(local && rule && s
 				? { reference_difference: difference(rule.limit, s.usage) }
 				: {}),
+			missing,
+			balance_source:
+				!s || limit === null || blocked
+					? null
+					: meter
+						? "provider_meter_input"
+						: rule
+							? "catalog_estimate"
+							: "caller_limit",
 			remaining:
 				s && limit !== null && !blocked ? difference(limit, s.usage) : null,
 			basis,
@@ -254,10 +309,13 @@ export function estimates(
 				(local && rule
 					? "Reference difference is arithmetic only. Confirm the source and usage. "
 					: "") +
-				(formulaPending
+				(meter
+					? "Caller reports an already aggregated provider meter for the current period. Confirm the account, limit and scope. No reset forecast. "
+					: "") +
+				(formulaPending && !meter
 					? "Aggregation pending. No capacity conclusion. "
 					: "") +
-				(resetUnknown
+				(resetUnknown && !meter
 					? "Reset time unknown. No period balance or forecast. "
 					: "") +
 				(basis === "REFERENCE_ONLY"

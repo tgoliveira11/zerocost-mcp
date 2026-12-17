@@ -7738,6 +7738,31 @@
                   "maxLength": 64,
                   "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
                 },
+                "meter": {
+                  "type": "object",
+                  "properties": {
+                    "limit": {
+                      "type": "string",
+                      "maxLength": 64,
+                      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                    },
+                    "as_of": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "current_period_total": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "limit",
+                    "as_of",
+                    "current_period_total"
+                  ],
+                  "additionalProperties": false
+                },
                 "plan_id": {
                   "type": "string",
                   "maxLength": 80,
@@ -7901,6 +7926,31 @@
                               "maxLength": 64,
                               "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
                             },
+                            "meter": {
+                              "type": "object",
+                              "properties": {
+                                "limit": {
+                                  "type": "string",
+                                  "maxLength": 64,
+                                  "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                                },
+                                "as_of": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                },
+                                "current_period_total": {
+                                  "type": "boolean",
+                                  "const": true
+                                }
+                              },
+                              "required": [
+                                "limit",
+                                "as_of",
+                                "current_period_total"
+                              ],
+                              "additionalProperties": false
+                            },
                             "plan_id": {
                               "type": "string",
                               "maxLength": 80,
@@ -7945,6 +7995,33 @@
                         "null"
                       ]
                     },
+                    "balance_source": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "provider_meter_input",
+                            "catalog_estimate",
+                            "caller_limit"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "missing": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "aggregation",
+                          "reset_zone",
+                          "expired_evidence",
+                          "matched_rule"
+                        ]
+                      }
+                    },
                     "reference_difference": {
                       "type": "string"
                     },
@@ -7973,6 +8050,8 @@
                     "scenario",
                     "limit",
                     "remaining",
+                    "balance_source",
+                    "missing",
                     "basis",
                     "validation_required",
                     "notice"
@@ -8298,6 +8377,60 @@
                                 "minLength": 1,
                                 "maxLength": 512
                               },
+                              "resetBasis": {
+                                "type": "string",
+                                "enum": [
+                                  "calendar-day",
+                                  "calendar-month",
+                                  "billing-cycle"
+                                ]
+                              },
+                              "termEvidence": {
+                                "type": "object",
+                                "properties": {
+                                  "urls": {
+                                    "minItems": 1,
+                                    "maxItems": 8,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 1024,
+                                      "format": "uri"
+                                    }
+                                  },
+                                  "fields": {
+                                    "minItems": 1,
+                                    "maxItems": 4,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "enum": [
+                                        "aggregation",
+                                        "resetZone",
+                                        "resetBasis",
+                                        "limit"
+                                      ]
+                                    }
+                                  },
+                                  "checkedAt": {
+                                    "type": "string",
+                                    "format": "date",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                  },
+                                  "reviewDue": {
+                                    "type": "string",
+                                    "format": "date",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                  }
+                                },
+                                "required": [
+                                  "urls",
+                                  "fields",
+                                  "checkedAt",
+                                  "reviewDue"
+                                ],
+                                "additionalProperties": false
+                              },
                               "resetZone": {
                                 "type": "string",
                                 "maxLength": 80
@@ -8558,6 +8691,60 @@
                                 "type": "string",
                                 "minLength": 1,
                                 "maxLength": 512
+                              },
+                              "resetBasis": {
+                                "type": "string",
+                                "enum": [
+                                  "calendar-day",
+                                  "calendar-month",
+                                  "billing-cycle"
+                                ]
+                              },
+                              "termEvidence": {
+                                "type": "object",
+                                "properties": {
+                                  "urls": {
+                                    "minItems": 1,
+                                    "maxItems": 8,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 1024,
+                                      "format": "uri"
+                                    }
+                                  },
+                                  "fields": {
+                                    "minItems": 1,
+                                    "maxItems": 4,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "enum": [
+                                        "aggregation",
+                                        "resetZone",
+                                        "resetBasis",
+                                        "limit"
+                                      ]
+                                    }
+                                  },
+                                  "checkedAt": {
+                                    "type": "string",
+                                    "format": "date",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                  },
+                                  "reviewDue": {
+                                    "type": "string",
+                                    "format": "date",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                  }
+                                },
+                                "required": [
+                                  "urls",
+                                  "fields",
+                                  "checkedAt",
+                                  "reviewDue"
+                                ],
+                                "additionalProperties": false
                               },
                               "resetZone": {
                                 "type": "string",
@@ -9092,6 +9279,60 @@
                               "minLength": 1,
                               "maxLength": 512
                             },
+                            "resetBasis": {
+                              "type": "string",
+                              "enum": [
+                                "calendar-day",
+                                "calendar-month",
+                                "billing-cycle"
+                              ]
+                            },
+                            "termEvidence": {
+                              "type": "object",
+                              "properties": {
+                                "urls": {
+                                  "minItems": 1,
+                                  "maxItems": 8,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 1024,
+                                    "format": "uri"
+                                  }
+                                },
+                                "fields": {
+                                  "minItems": 1,
+                                  "maxItems": 4,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "enum": [
+                                      "aggregation",
+                                      "resetZone",
+                                      "resetBasis",
+                                      "limit"
+                                    ]
+                                  }
+                                },
+                                "checkedAt": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                },
+                                "reviewDue": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                }
+                              },
+                              "required": [
+                                "urls",
+                                "fields",
+                                "checkedAt",
+                                "reviewDue"
+                              ],
+                              "additionalProperties": false
+                            },
                             "resetZone": {
                               "type": "string",
                               "maxLength": 80
@@ -9352,6 +9593,60 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 512
+                            },
+                            "resetBasis": {
+                              "type": "string",
+                              "enum": [
+                                "calendar-day",
+                                "calendar-month",
+                                "billing-cycle"
+                              ]
+                            },
+                            "termEvidence": {
+                              "type": "object",
+                              "properties": {
+                                "urls": {
+                                  "minItems": 1,
+                                  "maxItems": 8,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 1024,
+                                    "format": "uri"
+                                  }
+                                },
+                                "fields": {
+                                  "minItems": 1,
+                                  "maxItems": 4,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "enum": [
+                                      "aggregation",
+                                      "resetZone",
+                                      "resetBasis",
+                                      "limit"
+                                    ]
+                                  }
+                                },
+                                "checkedAt": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                },
+                                "reviewDue": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                                }
+                              },
+                              "required": [
+                                "urls",
+                                "fields",
+                                "checkedAt",
+                                "reviewDue"
+                              ],
+                              "additionalProperties": false
                             },
                             "resetZone": {
                               "type": "string",

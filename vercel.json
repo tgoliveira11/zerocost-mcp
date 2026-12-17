@@ -83,7 +83,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; connect-src 'self'; img-src 'self' data:; script-src 'sha256-+o81BMyxcD5j/qUW7Ch9Vdi+2/wv5qwbTQ1Zvl06hCc='; style-src 'sha256-stypHAuEwiFQrIjC0OCPWzRk+YfFtB+P3us+k7B1q8A='"
+          "value": "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; connect-src 'self'; img-src 'self' data:; script-src 'sha256-EfG4Al8+uIbl7FF5xdk64XhFG8uYChfSBjq4RpyRk0A='; style-src 'sha256-Vk/HIL/oesNN7w/32rO7y8MUqOII7invkcNQLDBTTlE='"
         },
         {
           "key": "X-Content-Type-Options",

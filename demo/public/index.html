@@ -68,6 +68,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:260px;
 .endpoint input{font-family:ui-monospace,monospace;font-size:14px;padding:12px}
 .endpoint button{font-size:14px;white-space:nowrap}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.endpoint{flex-basis:100%;max-width:none}.intro p{font-size:16px}nav{gap:12px}.brand{font-size:16px;gap:6px}a{font-size:13px}header{flex-wrap:wrap}.connect{margin-top:8px}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -89,7 +90,14 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:260px;
 <p id="plan"></p>
 <label for="metric">Quota and time window</label>
 <select id="metric" required disabled></select>
-<div class="pair">
+<label for="mode">Usage source</label>
+<select id="mode"><option value="projection">Projected workload</option><option value="meter">Provider dashboard · current period</option></select>
+<div id="meterFields" hidden>
+<p class="note">Enter today’s total and allowance from the provider for this exact plan, metric, scope and active period. Use only an already aggregated meter. Never enter credentials.</p>
+<label for="meterLimit">Allowance shown in dashboard</label>
+<input id="meterLimit" inputmode="decimal" maxlength="64" pattern="(0|[1-9][0-9]*)(\.[0-9]+)?" disabled>
+</div>
+<div class="pair" id="projectionFields">
 <div><label for="users">Users</label>
 <input id="users" value="100" inputmode="numeric" required maxlength="9" pattern="0|[1-9][0-9]{0,8}" title="Enter a whole number from 0 to 999999999."></div>
 <div><label for="rate">Usage per user</label>
@@ -134,6 +142,8 @@ const run = byId('run');
 const proof = byId('proof');
 const message = byId('message');
 const text = (id,value) => { byId(id).textContent = value; };
+const meterMode=()=>byId('mode').value==='meter';
+const meterLimit=byId('meterLimit');
 const provider = byId('provider');
 const metric = byId('metric');
 const plans = [];
@@ -144,6 +154,7 @@ const pretty = n => n.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 const display = n => n.split('.').map((v,i)=>i?v:pretty(v)).join('.');
 function usage(){
   const [users,rate,existing] = inputs.map(field=>field.value);
+  if(meterMode())return existing;
   const scaled = v => {
     const [whole,part=''] = v.split('.');
     return BigInt(whole+part.padEnd(6,'0'));
@@ -157,21 +168,33 @@ function preview(){
   active = undefined;
   proof.hidden = true;
   const plan = selected(), r = rule();
+  const meter=meterMode();
+  byId('meterFields').hidden=!meter;
+  byId('projectionFields').hidden=meter;
+  inputs[0].disabled=inputs[1].disabled=meter;
+  meterLimit.disabled=!meter;
+  meterLimit.required=meter;
+  const normalize=v=>v.includes('.')?v.replace(/0+$/,'').replace(/\.$/,''):v;
+  meterLimit.setCustomValidity(meter && normalize(meterLimit.value)!==normalize(r.limit)?'The dashboard limit must match this catalog rule.':'');
   const unit = r.unit==='count' ? r.metric.replaceAll('-',' ') : r.unit;
   const period = r.window==='instant' ? 'at any time' : 'per '+r.window;
   text('heading',plan.provider+' · '+unit+' '+period+' per '+r.scope);
   text('total',display(r.limit));
   text('stage','Reference limit');
-  text('existingLabel','Existing usage in '+unit+' ('+r.scope+')');
-  text('condition',r.condition || '');
+  text('existingLabel',(meter?'Current dashboard total in ':'Existing usage in ')+unit+' ('+r.scope+')');
+  text('condition',[r.condition,'Aggregation · '+(r.aggregation||'pending'),'Reset · '+[r.resetBasis,r.resetZone].filter(Boolean).join(' ')].filter(Boolean).join(' / '));
   text('terms','Commercial use · '+plan.commercial+' / Card required · '+plan.card+' / Overage · '+plan.overage+' / Trial · '+plan.trial);
   const source = byId('source');
-  source.hidden = !plan.source.url.startsWith('https://');
-  if(!source.hidden)source.href=plan.source.url;
-  const stale = plan.source.reviewDue<=new Date().toISOString().slice(0,10);
-  text('date',' · '+(plan.id.startsWith('index-')?'Index estimate':'Observed')+' '+plan.source.checkedAt+(stale?' · Refresh due':''));
-  run.disabled = !inputs.every(field=>field.validity.valid);
-  text('formula',run.disabled?'Check the input format.':inputs[0].value+' × '+inputs[1].value+' + '+inputs[2].value+' = '+display(usage())+' '+unit);
+  const direct=r.termEvidence?.fields.includes('limit');
+  const link=direct ? r.termEvidence.urls[0] : plan.source.url;
+  source.hidden = !link.startsWith('https://');
+  if(!source.hidden)source.href=link;
+  const now=new Date().toISOString().slice(0,10);
+  const stale=[plan.source,r.termEvidence].some(e=>e && (e.reviewDue<=now||e.checkedAt>now));
+  const origin=plan.id.startsWith('index-')&&!direct?'Index estimate':'First-party reference';
+  text('date',' · '+origin+' '+plan.source.checkedAt+(r.termEvidence?' · Terms due '+r.termEvidence.reviewDue:'')+(stale?' · Refresh due':''));
+  run.disabled = !inputs.every(field=>field.validity.valid)||!meterLimit.validity.valid;
+  text('formula',run.disabled?(meter?'Confirm the dashboard limit matches this rule and check the total.':'Check the input format.'):meter?'Dashboard total · '+display(usage())+' '+unit:inputs[0].value+' × '+inputs[1].value+' + '+inputs[2].value+' = '+display(usage())+' '+unit);
   message.textContent = 'Check quota to compare your total usage with this limit.';
 }
 function choose(){
@@ -211,14 +234,21 @@ async function load(){
     message.textContent='Could not load the provider list. Reload this page to try again.';
   }
 }
-provider.addEventListener('change',choose);
-metric.addEventListener('change',preview);
+function clearMeter(){
+  meterLimit.value='';
+  if(meterMode())inputs[2].value='';
+}
+provider.addEventListener('change',()=>{clearMeter();choose()});
+metric.addEventListener('change',()=>{clearMeter();preview()});
+byId('mode').addEventListener('change',()=>{clearMeter();inputs[2].value=meterMode()?'':'0';preview()});
+meterLimit.addEventListener('input',preview);
 inputs.forEach(field=>field.addEventListener('input',preview));
 form.addEventListener('reset',()=>queueMicrotask(choose));
 form.addEventListener('submit',async event=>{
   event.preventDefault();
   if(!selected())return;
   preview();
+  if(run.disabled)return;
   const controller = new AbortController();
   active = controller;
   const timeout = setTimeout(()=>controller.abort(),15000);
@@ -226,6 +256,7 @@ form.addEventListener('submit',async event=>{
   message.textContent = 'Checking quota…';
   const plan=selected(),r=rule();
   const scenario={provider:plan.provider,plan_id:plan.id,rule_id:r.id,metric:r.metric,unit:r.unit,window:r.window,scope:r.scope,usage:usage()};
+  if(meterMode())scenario.meter={limit:meterLimit.value,as_of:new Date().toISOString().slice(0,10),current_period_total:true};
   try{
     const response=await fetch('/v1/quota',{method:'POST',credentials:'omit',redirect:'error',
       signal:controller.signal,headers:{'Content-Type':'application/json'},
@@ -242,11 +273,11 @@ form.addEventListener('submit',async event=>{
     text('margin',over?'Above reference limit':'Reference headroom');
     text('slack',display(row.reference_difference.replace(/^-/,'')));
     text('balance',row.remaining===null?'Unknown':display(row.remaining));
-    text('unknown',row.license_notice);
+    text('unknown',row.notice+' '+row.license_notice);
     text('evidence',JSON.stringify(report,null,2));
-    text('stage','Reference result');
+    text('stage',row.balance_source==='provider_meter_input'?'Dashboard input':'Reference result');
     proof.hidden=false;
-    message.textContent=over?'Usage exceeds the reference limit.':row.remaining===null?'Only the arithmetic difference is known. Confirm how usage is measured and reset.':'Usage fits this reference limit. Check any other applicable limits.';
+    message.textContent=over?'Usage exceeds the reference limit.':row.missing.includes('expired_evidence')?'Evidence needs a refresh. No balance is available.':row.remaining===null?'Only the arithmetic difference is known. Confirm how usage is measured and reset.':'Usage fits this reference limit. Check any other applicable limits.';
   }catch{
     if(active===controller)message.textContent='Calculation unavailable. Reload the catalog and try again.';
   }finally{

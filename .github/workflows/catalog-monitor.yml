@@ -25,7 +25,7 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-fund --no-audit
       - run: python3 -B -m unittest discover -s test -p 'test_*.py'
-      - name: Observe existing limits and discover new plans
+      - name: Observe allowances, aggregation and reset terms and discover new plans
         run: python3 -B scripts/refresh_catalog.py --write
       - name: Validate proposal against the application contract
         run: node --test test/references.test.ts

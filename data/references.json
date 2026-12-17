@@ -1,5 +1,5 @@
 {
-  "version": "2026.12.18",
+  "version": "2026.12.19",
   "plans": [
     {
       "id": "aiven-sample",
@@ -68,9 +68,23 @@
           "unit": "count",
           "window": "month",
           "scope": "account",
-          "condition": "Request allowance only. Compute and transfer can be charged separately.",
-          "resetZone": "unknown",
-          "aggregation": "sum"
+          "condition": "Monthly request allowance. UTC is inferred from AWS billing periods. Compute and transfer can be charged separately.",
+          "resetZone": "UTC",
+          "aggregation": "sum",
+          "resetBasis": "calendar-month",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "resetBasis",
+              "resetZone"
+            ],
+            "urls": [
+              "https://aws.amazon.com/lambda/pricing/",
+              "https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_payments_BillingPeriod.html"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -218,7 +232,19 @@
           "scope": "organization",
           "condition": "Check applicable credit and resource pricing.",
           "resetZone": "unknown",
-          "aggregation": "sum"
+          "aggregation": "sum",
+          "resetBasis": "billing-cycle",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "resetBasis"
+            ],
+            "urls": [
+              "https://docs.cockroachlabs.com/docs/cockroachcloud/plan-your-cluster-basic"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -369,7 +395,19 @@
           "scope": "account",
           "condition": "Compute meter only. Account terms can override the published rate.",
           "resetZone": "unknown",
-          "aggregation": "sum"
+          "aggregation": "sum",
+          "resetBasis": "billing-cycle",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "resetBasis"
+            ],
+            "urls": [
+              "https://www.fastly.com/documentation/guides/organizations-and-accounts/billing/about-the-charges-on-your-bill/"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -443,7 +481,19 @@
           "scope": "organization",
           "condition": "Verify eligibility and automatic paid conversion.",
           "resetZone": "unknown",
-          "aggregation": "sum"
+          "aggregation": "sum",
+          "resetBasis": "calendar-month",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "resetBasis"
+            ],
+            "urls": [
+              "https://docs.fly.io/about/free-plan"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -516,7 +566,19 @@
           "scope": "namespace",
           "condition": "Apply runner weights before summing namespace usage.",
           "resetZone": "unknown",
-          "aggregation": "sum"
+          "aggregation": "sum",
+          "resetBasis": "calendar-month",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "resetBasis"
+            ],
+            "urls": [
+              "https://docs.gitlab.com/ci/pipelines/compute_minutes/"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -818,7 +880,19 @@
           "scope": "account",
           "condition": "Credit-based accounts only. Include usage across projects.",
           "resetZone": "unknown",
-          "aggregation": "sum"
+          "aggregation": "sum",
+          "resetBasis": "billing-cycle",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "resetBasis"
+            ],
+            "urls": [
+              "https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/how-credits-work/"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -929,7 +1003,19 @@
           "scope": "workspace",
           "condition": "Sum running hours across eligible web services in a workspace.",
           "resetZone": "unknown",
-          "aggregation": "sum"
+          "aggregation": "sum",
+          "resetBasis": "calendar-month",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "resetBasis"
+            ],
+            "urls": [
+              "https://render.com/docs/free"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -969,7 +1055,19 @@
           "scope": "account",
           "condition": "Both daily and monthly sending limits apply.",
           "resetZone": "unknown",
-          "aggregation": "sum"
+          "aggregation": "sum",
+          "resetBasis": "billing-cycle",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "resetBasis"
+            ],
+            "urls": [
+              "https://resend.com/docs/knowledge-base/account-quotas-and-limits"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         },
         {
           "id": "resend-quota",
@@ -1183,7 +1281,7 @@
         "rights": "pending",
         "reviewer": null,
         "url": "https://anon.li/pricing",
-        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/emailing.md#L34",
+        "locator": "https://anon.li/pricing",
         "checkedAt": "2026-12-17",
         "reviewDue": "2026-12-24"
       },
@@ -1195,9 +1293,20 @@
           "window": "month",
           "unit": "count",
           "scope": "account",
-          "aggregation": "pending",
+          "aggregation": "sum",
           "resetZone": "unknown",
-          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+          "condition": "Public allowance. Confirm the account scope. Verify the plan, eligibility, pooling, reset and charges with the provider.",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "limit"
+            ],
+            "urls": [
+              "https://anon.li/pricing"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -1257,21 +1366,31 @@
         "rights": "pending",
         "reviewer": null,
         "url": "https://auth0.com/pricing",
-        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/user-authentication.md#L30",
+        "locator": "https://auth0.com/pricing",
         "checkedAt": "2026-12-17",
         "reviewDue": "2026-12-24"
       },
       "rules": [
         {
           "id": "index-auth0-com-quota",
-          "limit": "7000",
+          "limit": "25000",
           "metric": "active-users",
           "window": "month",
           "unit": "count",
           "scope": "account",
           "aggregation": "pending",
           "resetZone": "unknown",
-          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+          "condition": "Public allowance. Confirm the account scope. Verify the plan, eligibility, pooling, reset and charges with the provider.",
+          "termEvidence": {
+            "fields": [
+              "limit"
+            ],
+            "urls": [
+              "https://auth0.com/pricing"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -1405,7 +1524,7 @@
         "rights": "pending",
         "reviewer": null,
         "url": "https://cloud.google.com/appengine",
-        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/app-hosting.md#L93",
+        "locator": "https://docs.cloud.google.com/appengine/docs/standard/quotas?hl=en",
         "checkedAt": "2026-12-17",
         "reviewDue": "2026-12-24"
       },
@@ -1413,13 +1532,27 @@
         {
           "id": "index-cloud-google-com-quota",
           "limit": "100",
-          "metric": "emails",
+          "metric": "non-admin-email-recipients",
           "window": "day",
           "unit": "count",
-          "scope": "account",
-          "aggregation": "pending",
-          "resetZone": "unknown",
-          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+          "scope": "application",
+          "aggregation": "sum",
+          "resetZone": "America/Los_Angeles",
+          "condition": "Mail to non-admin recipients per application. Count each recipient separately. Confirm API access and other sending limits.",
+          "resetBasis": "calendar-day",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "limit",
+              "resetBasis",
+              "resetZone"
+            ],
+            "urls": [
+              "https://docs.cloud.google.com/appengine/docs/standard/quotas?hl=en"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -1442,7 +1575,7 @@
         "rights": "pending",
         "reviewer": null,
         "url": "https://www.cloudamqp.com/plans.html",
-        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/messaging-queue-services.md#L14",
+        "locator": "https://www.cloudamqp.com/plans.html",
         "checkedAt": "2026-12-17",
         "reviewDue": "2026-12-24"
       },
@@ -1453,10 +1586,24 @@
           "metric": "messages",
           "window": "month",
           "unit": "count",
-          "scope": "account",
-          "aggregation": "pending",
+          "scope": "resource",
+          "aggregation": "sum",
           "resetZone": "unknown",
-          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+          "condition": "Little Lemur shared instance. Verify message counting and connection restrictions.",
+          "resetBasis": "calendar-month",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "limit",
+              "resetBasis"
+            ],
+            "urls": [
+              "https://www.cloudamqp.com/docs/faq/",
+              "https://www.cloudamqp.com/plans.html"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -1479,21 +1626,32 @@
         "rights": "pending",
         "reviewer": null,
         "url": "https://codemagic.io/pricing/",
-        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/continuous-integration-delivery.md#L61",
+        "locator": "https://codemagic.io/pricing/",
         "checkedAt": "2026-12-17",
         "reviewDue": "2026-12-24"
       },
       "rules": [
         {
           "id": "index-codemagic-io-quota",
-          "limit": "500",
+          "limit": "250",
           "metric": "build-minutes",
           "window": "month",
           "unit": "minutes",
           "scope": "account",
-          "aggregation": "pending",
+          "aggregation": "sum",
           "resetZone": "unknown",
-          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+          "condition": "Individual users only. Check eligible build machines and billing conditions.",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "limit"
+            ],
+            "urls": [
+              "https://codemagic.io/pricing/"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -1516,7 +1674,7 @@
         "rights": "pending",
         "reviewer": null,
         "url": "https://www.descope.com/pricing",
-        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/user-authentication.md#L46",
+        "locator": "https://www.descope.com/pricing",
         "checkedAt": "2026-12-17",
         "reviewDue": "2026-12-24"
       },
@@ -1530,7 +1688,17 @@
           "scope": "account",
           "aggregation": "pending",
           "resetZone": "unknown",
-          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+          "condition": "Public allowance. Confirm the account scope. Verify the plan, eligibility, pooling, reset and charges with the provider.",
+          "termEvidence": {
+            "fields": [
+              "limit"
+            ],
+            "urls": [
+              "https://www.descope.com/pricing"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -1627,7 +1795,7 @@
         "rights": "pending",
         "reviewer": null,
         "url": "https://emaillabs.io/en/pricing/",
-        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/emailing.md#L51",
+        "locator": "https://emaillabs.io/en/pricing/",
         "checkedAt": "2026-12-17",
         "reviewDue": "2026-12-24"
       },
@@ -1639,9 +1807,20 @@
           "window": "day",
           "unit": "count",
           "scope": "account",
-          "aggregation": "pending",
+          "aggregation": "sum",
           "resetZone": "unknown",
-          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+          "condition": "Public allowance. Confirm the account scope. Verify the plan, eligibility, pooling, reset and charges with the provider.",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "limit"
+            ],
+            "urls": [
+              "https://emaillabs.io/en/pricing/"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -1664,7 +1843,7 @@
         "rights": "pending",
         "reviewer": null,
         "url": "https://fairvalid.com/en/pricing",
-        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/emailing.md#L59",
+        "locator": "https://fairvalid.com/en/pricing",
         "checkedAt": "2026-12-17",
         "reviewDue": "2026-12-24"
       },
@@ -1676,9 +1855,22 @@
           "window": "month",
           "unit": "credits",
           "scope": "account",
-          "aggregation": "pending",
+          "aggregation": "sum",
           "resetZone": "unknown",
-          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+          "condition": "Public allowance. Confirm the account scope. Verify the plan, eligibility, pooling, reset and charges with the provider.",
+          "resetBasis": "billing-cycle",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "limit",
+              "resetBasis"
+            ],
+            "urls": [
+              "https://fairvalid.com/en/pricing"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -1738,21 +1930,32 @@
         "rights": "pending",
         "reviewer": null,
         "url": "https://mailazy.com/pricing.html",
-        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/emailing.md#L110",
+        "locator": "https://mailazy.com/pricing.html",
         "checkedAt": "2026-12-17",
         "reviewDue": "2026-12-24"
       },
       "rules": [
         {
           "id": "index-mailazy-com-quota",
-          "limit": "10000",
+          "limit": "5000",
           "metric": "emails",
           "window": "month",
           "unit": "count",
           "scope": "account",
-          "aggregation": "pending",
+          "aggregation": "sum",
           "resetZone": "unknown",
-          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+          "condition": "Free newsletter allowance. Confirm account scope and sending restrictions.",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "limit"
+            ],
+            "urls": [
+              "https://mailazy.com/pricing.html"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -1775,7 +1978,7 @@
         "rights": "pending",
         "reviewer": null,
         "url": "https://mailtrap.io/pricing/",
-        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/emailing.md#L118",
+        "locator": "https://mailtrap.io/pricing/",
         "checkedAt": "2026-12-17",
         "reviewDue": "2026-12-24"
       },
@@ -1787,9 +1990,20 @@
           "window": "month",
           "unit": "count",
           "scope": "account",
-          "aggregation": "pending",
+          "aggregation": "sum",
           "resetZone": "unknown",
-          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+          "condition": "Public allowance. Confirm the account scope. Verify the plan, eligibility, pooling, reset and charges with the provider.",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "limit"
+            ],
+            "urls": [
+              "https://mailtrap.io/pricing/"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -1812,7 +2026,7 @@
         "rights": "pending",
         "reviewer": null,
         "url": "https://motomarks.io/pricing",
-        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/content-as-a-service.md#L73",
+        "locator": "https://motomarks.io/pricing",
         "checkedAt": "2026-12-17",
         "reviewDue": "2026-12-24"
       },
@@ -1824,9 +2038,20 @@
           "window": "day",
           "unit": "count",
           "scope": "account",
-          "aggregation": "pending",
+          "aggregation": "sum",
           "resetZone": "unknown",
-          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+          "condition": "Public allowance. Confirm the account scope. Verify the plan, eligibility, pooling, reset and charges with the provider.",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "limit"
+            ],
+            "urls": [
+              "https://motomarks.io/pricing"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -1886,7 +2111,7 @@
         "rights": "pending",
         "reviewer": null,
         "url": "https://postmarkapp.com/pricing",
-        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/emailing.md#L86",
+        "locator": "https://postmarkapp.com/pricing",
         "checkedAt": "2026-12-17",
         "reviewDue": "2026-12-24"
       },
@@ -1898,9 +2123,20 @@
           "window": "month",
           "unit": "count",
           "scope": "account",
-          "aggregation": "pending",
+          "aggregation": "sum",
           "resetZone": "unknown",
-          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+          "condition": "Public allowance. Confirm the account scope. Verify the plan, eligibility, pooling, reset and charges with the provider.",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "limit"
+            ],
+            "urls": [
+              "https://postmarkapp.com/pricing"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -1960,7 +2196,7 @@
         "rights": "pending",
         "reviewer": null,
         "url": "https://rollbar.com/pricing/",
-        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/error-reporting.md#L53",
+        "locator": "https://rollbar.com/pricing/",
         "checkedAt": "2026-12-17",
         "reviewDue": "2026-12-24"
       },
@@ -1972,9 +2208,24 @@
           "window": "month",
           "unit": "count",
           "scope": "account",
-          "aggregation": "pending",
-          "resetZone": "unknown",
-          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+          "aggregation": "sum",
+          "resetZone": "America/Los_Angeles",
+          "condition": "Count occurrences, not grouped errors. The account cycle renews on the signup anniversary at midnight Pacific.",
+          "resetBasis": "billing-cycle",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "limit",
+              "resetBasis",
+              "resetZone"
+            ],
+            "urls": [
+              "https://docs.rollbar.com/docs/billing",
+              "https://rollbar.com/pricing/"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     },
@@ -2011,7 +2262,7 @@
           "scope": "account",
           "aggregation": "pending",
           "resetZone": "unknown",
-          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+          "condition": "Indexed estimate. New accounts may have a 60-day trial only. Confirm plan availability and expiry before calculating."
         }
       ]
     },
@@ -2071,7 +2322,7 @@
         "rights": "pending",
         "reviewer": null,
         "url": "https://zuplo.com/pricing",
-        "locator": "https://github.com/255kb/stack-on-a-budget/blob/db224edf8a456319517fd88c7e38f0b144d82864/pages/api-management.md#L34",
+        "locator": "https://zuplo.com/pricing",
         "checkedAt": "2026-12-17",
         "reviewDue": "2026-12-24"
       },
@@ -2083,9 +2334,20 @@
           "window": "month",
           "unit": "count",
           "scope": "account",
-          "aggregation": "pending",
+          "aggregation": "sum",
           "resetZone": "unknown",
-          "condition": "Index estimate only. Account scope is assumed. Verify the plan, eligibility, pooling, reset and charges with the provider."
+          "condition": "Public allowance. Confirm the account scope. Verify the plan, eligibility, pooling, reset and charges with the provider.",
+          "termEvidence": {
+            "fields": [
+              "aggregation",
+              "limit"
+            ],
+            "urls": [
+              "https://zuplo.com/pricing"
+            ],
+            "checkedAt": "2026-12-17",
+            "reviewDue": "2026-12-24"
+          }
         }
       ]
     }

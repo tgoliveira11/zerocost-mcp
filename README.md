@@ -28,6 +28,8 @@ See [manual GitHub Releases and automatic Vercel delivery](docs/engineering/PUBL
 
 ## Reference calculations
 
+Compare projected workloads or enter current-period totals from a provider dashboard. Read the [meter instructions](docs/USAGE.md#estimate-a-balance-from-a-provider-dashboard) and [quota evidence](docs/data/CARD-MONITOR.md#quota-evidence).
+
 Use `npm run --silent cli -- catalog status` or `npm run --silent mcp` for the latest merged references. Use `npm run http:local` on a trusted machine. The explicit ZEROCOST_CATALOG=references setting also selects them in the compiled CLI. The synthetic examples below use direct node commands. Reference values always carry uncertainty. Source licensing is informational. The app does not grant rights to provider materials.
 
 ## Try the local prototype

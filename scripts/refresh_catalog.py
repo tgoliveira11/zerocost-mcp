@@ -12,6 +12,7 @@ import sys
 from discover_providers import discover
 from extract_facts import extract
 from public_source import read_page
+from quota_terms import observe_terms, apply_terms, validate
 
 TARGET = Path(__file__).resolve().parents[1] / "data/references.json"
 
@@ -20,7 +21,7 @@ def observe(plan):
     return extract(plan, read_page(plan["source"]["url"]))
 
 
-def refresh(original, today, scan=observe, search=discover):
+def refresh(original, today, scan=observe, search=discover, terms=None):
     result = deepcopy(original)
     plans = result["plans"]
     primary = [p for p in plans if not p["id"].startswith("index-")]
@@ -33,7 +34,38 @@ def refresh(original, today, scan=observe, search=discover):
         indexed = {}
         failures.append("discovery")
 
+    counts.update(term_observations=0, term_updates=0, term_fetch_failures=[])
     def observations(plan):
+        pages = {}
+        failed = set()
+        def fetch(url):
+            if url not in pages:
+                try:
+                    pages[url] = read_page(url)
+                except Exception:
+                    failed.add(url)
+                    raise
+            return pages[url]
+        facts, urls = {}, []
+        try:
+            if terms:
+                facts, urls = terms(plan, fetch) if terms is observe_terms else terms(plan)
+                for r in plan["rules"]:
+                    if r["id"] in facts:
+                        validate(facts[r["id"]], r)
+        except Exception:
+            facts, urls = {}, []
+        if failed:
+            counts["term_fetch_failures"].append(plan["id"])
+        direct = {key: f["limit"] for key, f in facts.items() if "limit" in f}
+        if direct and urls and set(direct) == {r["id"] for r in plan["rules"]}:
+            return direct, facts, urls, True
+        # Never silently replace direct evidence with an older index value.
+        if any("limit" in r.get("termEvidence", {}).get("fields", []) for r in plan["rules"]):
+            return {}, facts, urls, True
+        return numeric(plan, fetch), facts, urls, False
+
+    def numeric(plan, fetch):
         try:
             if plan["id"].startswith("index-"):
                 entry = indexed.get(plan["id"])
@@ -42,12 +74,19 @@ def refresh(original, today, scan=observe, search=discover):
                     if all(new[k] == old[k] for k in ("metric", "unit", "window", "scope", "id")):
                         return {old["id"]: new["limit"]}
                 return {}
-            return scan(plan)
+            return extract(plan, fetch(plan["source"]["url"])) if scan is observe else scan(plan)
         except Exception:
             return {}
 
     with ThreadPoolExecutor(max_workers=5) as pool:
-        for plan, values in zip(plans, pool.map(observations, plans)):
+        for plan, (values, facts, urls, direct) in zip(plans, pool.map(observations, plans)):
+            updates = 0
+            old_limits = {r["id"]: r["limit"] for r in plan["rules"]}
+            if terms:
+                updates, missing = apply_terms(plan, facts, urls, today)
+                counts["term_observations"] += len(facts)
+                counts["term_updates"] += updates
+                failures.extend("terms-" + key for key in missing)
             counts["checked"] += 1
             # The date belongs to the full card. Never renew partial evidence.
             if not values or set(values) != {r["id"] for r in plan["rules"]}:
@@ -59,25 +98,33 @@ def refresh(original, today, scan=observe, search=discover):
                 continue
             counts["observed_rules"] += len(values)
             source = plan["source"]
-            changed = [r for r in plan["rules"] if values[r["id"]] != r["limit"]]
+            changed = [r for r in plan["rules"] if values[r["id"]] != old_limits[r["id"]]]
             due = dt.date.fromisoformat(source["reviewDue"]) <= today + dt.timedelta(days=1)
-            if not changed and not due:
+            if not changed and not due and not (direct and updates):
                 continue
             for rule in changed:
                 rule["limit"] = values[rule["id"]]
             counts["changed_rules"] += len(changed)
             counts["renewed"] += 1
-            if plan["id"].startswith("index-"):
+            if direct:
+                source["locator"] = urls[0]
+            elif plan["id"].startswith("index-"):
                 source["locator"] = indexed[plan["id"]]["source"]["locator"]
             source.update(checkedAt=today.isoformat(), reviewDue=(today + dt.timedelta(days=7)).isoformat(),
                           method="automatic")
 
+    counts["term_fetch_failures"].sort()
     names = {p["provider"].casefold() for p in plans}
     for key, entry in sorted(indexed.items()):
         if key not in ids and key.startswith("index-") and entry["provider"].casefold() not in names:
             plans.append(entry)
             names.add(entry["provider"].casefold())
             counts["added"] += 1
+    counts["unresolved"] = [r["id"] for p in plans for r in p["rules"]
+        if r.get("aggregation") in (None, "pending") or r.get("resetZone") == "unknown"
+        or (r["window"] in ("day","week","month","year") and not r.get("resetZone"))
+        or r.get("termEvidence", {}).get("reviewDue", "9999") <= today.isoformat()
+        or p["source"]["reviewDue"] <= today.isoformat()]
     if result != original:
         # Last component is a monotone revision, not necessarily a calendar day.
         year, month, revision = map(int, original["version"].split("."))
@@ -92,13 +139,13 @@ def main():
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     original = json.loads(TARGET.read_text())
-    data, counts, failures = refresh(original, dt.datetime.now(dt.timezone.utc).date())
+    data, counts, failures = refresh(original, dt.datetime.now(dt.timezone.utc).date(), terms=observe_terms)
     report = json.dumps({**counts, "retry_next_run": failures}, sort_keys=True)
     print(report)
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
             summary.write("### Catalog observations\n\n```json\n" + report + "\n```\n")
-    if not counts["observed_rules"] and not counts["added"]:
+    if not counts["observed_rules"] and not counts["added"] and not counts["term_updates"]:
         sys.exit("No usable observations")
     if args.write and data != original:
         TARGET.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")

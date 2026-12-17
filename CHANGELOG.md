@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- feat: Track quota aggregation, reset calendars, timezones and independent evidence expiry. Propose term changes through the daily monitor.
+- feat: Calculate conditional balances from matching current-period dashboard readings in the calculator, REST and MCP.
+- fix: Correct Auth0, Codemagic and Mailazy allowances, Google recipient counting and CloudAMQP scope. Decode bounded compressed pricing responses.
+
 - feat: Serve all merged reference plans and quota rules in the browser, REST and MCP with visible uncertainty and licensing notices.
 - feat: Compare previous and current public catalogs and replay workloads across them. Keep private overrides isolated.
 
