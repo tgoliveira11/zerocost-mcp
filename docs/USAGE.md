@@ -1,5 +1,7 @@
 # Using ZeroCost MCP
 
+[Domain rollout and legacy client continuity](engineering/DUAL-HOST.md)
+
 [Try the calculator](https://zerocost-mcp.vercel.app/) · [OpenAPI](https://zerocost-mcp.vercel.app/openapi.json) · [Local review](engineering/CANDIDATE.md)
 
 ## Choose a mode

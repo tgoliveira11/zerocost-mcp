@@ -20,6 +20,20 @@ import { observe, observeRejection } from "./telemetry.ts";
 import { matches, validator } from "./validators.ts";
 
 const host = "127.0.0.1";
+// Only hosted() reaches this branch after verifying the production environment and ref.
+// The platform's preferred production URL can change when a domain is attached.
+function acceptsAuthority(authority: string) {
+	if (
+		process.env.VERCEL === "1" &&
+		(authority === "zerocost-mcp.vercel.app" ||
+			authority === "zerocost.tgoliveira11.tech")
+	)
+		return true;
+	return (
+		authority === process.env.VERCEL_URL ||
+		authority === process.env.VERCEL_PROJECT_PRODUCTION_URL
+	);
+}
 const bodyLimit = 65536;
 export const postRoutes = new Map([
 	["/v1/quota", "estimate_quota"],
@@ -94,14 +108,7 @@ async function handle(
 		? req.headers.host
 		: `${host}:${req.socket.localPort}`;
 	const origin = (remote ? "https://" : "http://") + authority;
-	if (
-		remote &&
-		(!authority ||
-			![
-				process.env.VERCEL_URL,
-				process.env.VERCEL_PROJECT_PRODUCTION_URL,
-			].includes(authority))
-	)
+	if (remote && (!authority || !acceptsAuthority(authority)))
 		return fail(res, 403, "FORBIDDEN");
 	const load = remote ? publicCatalog : loadActiveCatalog;
 	const headers = req.headers;
@@ -109,6 +116,7 @@ async function handle(
 		(!remote && req.socket.remoteAddress !== host) ||
 		headers.host !== authority ||
 		req.headersDistinct.host?.length !== 1 ||
+		(req.headersDistinct.origin?.length ?? 0) > 1 ||
 		(headers.origin !== undefined && headers.origin !== origin) ||
 		headers.authorization !== undefined ||
 		headers["proxy-authorization"] !== undefined ||
