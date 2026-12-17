@@ -11,6 +11,7 @@ import {
 	peerKey,
 	rpcOperation,
 } from "./admission.ts";
+import { concurrency } from "./concurrency.ts";
 import { callTool, DiscoveryError } from "./discovery.ts";
 import { serverFor } from "./mcp.ts";
 import { loadActiveCatalog, publicCatalog } from "./release.ts";
@@ -220,6 +221,7 @@ function makeHandler(
 			logger: {},
 		},
 	);
+	const reserve = concurrency();
 	const policy = admission(limits),
 		secret = instanceSecret();
 	const serve = async (req: IncomingMessage, res: ServerResponse) => {
@@ -231,6 +233,11 @@ function makeHandler(
 			return fail(res, 429, "RATE_LIMITED");
 		}
 		const key = peerKey(req, secret);
+		const release = reserve(key);
+		if (!release) {
+			res.setHeader("Retry-After", 1);
+			return fail(res, 429, "CONCURRENCY_LIMITED");
+		}
 		try {
 			await handle(req, res, mcp, remote, (tool) => policy.tool(key, tool));
 		} catch (error) {
@@ -250,6 +257,8 @@ function makeHandler(
 				return fail(res, status, error.message);
 			}
 			fail(res, 503, "SERVICE_UNAVAILABLE");
+		} finally {
+			release();
 		}
 	};
 	return { serve, close: () => mcp.close() };

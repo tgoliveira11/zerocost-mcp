@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat: ZC-152 Bound concurrent requests and release reservations on completion.
 - feat: ZC-151 Bound HTTP client request rates by peer and operation.
 - feat: ZC-153 Define bounded execution policies for registered tools.
 - docs: ZC-156 Define telemetry privacy and rejection policy.
