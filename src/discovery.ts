@@ -113,7 +113,7 @@ function run(catalog: Catalog, name: string, input: unknown) {
 
 export function callTool(catalog: Catalog, name: string, input: unknown) {
 	const result = run(catalog, name, input);
-	return {
+	const report = {
 		schema_version: "0.1",
 		engine_version: "0.1.0",
 		catalog_version: catalog.version,
@@ -127,4 +127,7 @@ export function callTool(catalog: Catalog, name: string, input: unknown) {
 			: ["Discovery does not assess workload eligibility."],
 		result,
 	};
+	if (Buffer.byteLength(JSON.stringify(report)) > 65536)
+		throw new DiscoveryError("RESPONSE_TOO_LARGE");
+	return report;
 }

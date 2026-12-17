@@ -3,6 +3,11 @@
 from pathlib import Path
 import csv, re, json, subprocess, graphlib
 root=Path(__file__).resolve().parents[1]
+tracked=subprocess.check_output(['git','ls-files','-z'],cwd=root).decode().split('\0')
+paths={root/f for f in tracked if f}
+for path in paths:
+    assert path.resolve()==path and path.is_file(), path
+targets=paths | {parent for path in paths for parent in path.parents if parent.is_relative_to(root)}
 rows=list(csv.DictReader((root/'planning/TRACEABILITY.csv').open()))
 ids={r['requirement_id'] for r in rows}
 assert len(ids)==len(rows), 'duplicate requirement IDs'
@@ -21,12 +26,11 @@ assert len(tuple(graphlib.TopologicalSorter(graph).static_order()))==53
 def ancestors(key):
     return {key}.union(*(ancestors(x) for x in graph.get(key,[])))
 assert ids <= ancestors('REL-09')
-tracked=subprocess.check_output(['git','ls-files','-z'],cwd=root).decode().split('\0')
 for path in (root/f for f in tracked if f.endswith('.json')):
     json.loads(path.read_text())
 for path in (root/f for f in tracked if f.endswith('.md')):
     for target in re.findall(r'\[[^\]]+\]\(([^ )]+)\)',path.read_text()):
         if target.startswith(('http:', 'https:', '#', 'mailto:')): continue
-        assert (path.parent/target.split('#')[0]).exists(), (path,target)
+        assert (path.parent/target.split('#')[0]).resolve() in targets, (path,target)
 print(f'PASS: {len(rows)} requirements / {len(ids)} unique IDs / 7 roadmap releases; owner roles, dependencies, acceptance IDs, JSON parsing and relative Markdown links checked.')
 print('No implementation, independent agent review, provider fact validation or deployment was tested.')

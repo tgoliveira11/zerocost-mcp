@@ -1,5 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/server";
-import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
+import {
+	StdioServerTransport,
+	serveStdio,
+} from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 import { loadCatalog, PlanSchema } from "./catalog.ts";
 import { callTool, DiscoveryError, inputs } from "./discovery.ts";
@@ -40,45 +43,57 @@ const descriptions = {
 	find_free_services:
 		"Filter local plans by exact flags and region and all requested capabilities. Card means a payment card is required. Unknown flags never match a requested value.",
 };
-const server = new McpServer({ name: "zerocost-mcp", version: "0.1.0-dev" });
-for (const name of Object.keys(inputs) as (keyof typeof inputs)[]) {
-	const inputSchema: z.ZodObject = inputs[name];
-	const outputSchema: z.ZodObject = outputs[name];
-	server.registerTool(
-		name,
-		{
-			description: descriptions[name],
-			inputSchema,
-			outputSchema,
-			annotations: {
-				readOnlyHint: true,
-				openWorldHint: false,
-				idempotentHint: true,
-				destructiveHint: false,
+function createServer() {
+	const server = new McpServer({ name: "zerocost-mcp", version: "0.1.0-dev" });
+	for (const name of Object.keys(inputs) as (keyof typeof inputs)[]) {
+		const inputSchema: z.ZodObject = inputs[name];
+		const outputSchema: z.ZodObject = outputs[name];
+		server.registerTool(
+			name,
+			{
+				description: descriptions[name],
+				inputSchema,
+				outputSchema,
+				annotations: {
+					readOnlyHint: true,
+					openWorldHint: false,
+					idempotentHint: true,
+					destructiveHint: false,
+				},
 			},
-		},
-		async (args: unknown) => {
-			try {
-				const report = outputs[name].parse(callTool(loadCatalog(), name, args));
-				return {
-					structuredContent: report,
-					content: [{ type: "text" as const, text: JSON.stringify(report) }],
-				};
-			} catch (error) {
-				return {
-					isError: true as const,
-					content: [
-						{
-							type: "text" as const,
-							text:
-								error instanceof DiscoveryError
-									? error.message
-									: "SERVICE_UNAVAILABLE",
-						},
-					],
-				};
-			}
-		},
-	);
+			async (args: unknown) => {
+				try {
+					const report = outputs[name].parse(
+						callTool(loadCatalog(), name, args),
+					);
+					const body = {
+						structuredContent: report,
+						content: [{ type: "text" as const, text: JSON.stringify(report) }],
+					};
+					if (Buffer.byteLength(JSON.stringify(body)) > 196608)
+						throw new DiscoveryError("RESPONSE_TOO_LARGE");
+					return body;
+				} catch (error) {
+					return {
+						isError: true as const,
+						content: [
+							{
+								type: "text" as const,
+								text:
+									error instanceof DiscoveryError
+										? error.message
+										: "SERVICE_UNAVAILABLE",
+							},
+						],
+					};
+				}
+			},
+		);
+	}
+	return server;
 }
-await server.connect(new StdioServerTransport());
+serveStdio(createServer, {
+	transport: new StdioServerTransport(process.stdin, process.stdout, {
+		maxBufferSize: 65536,
+	}),
+});

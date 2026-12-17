@@ -72,37 +72,73 @@ test("AT-CAT-07 discovery pages stay pinned to snapshot and filters", () => {
 	assert.throws(() => find({ snapshot: "0".repeat(64) }), /SNAPSHOT_NOT_FOUND/);
 });
 
-test("AT-CAT-07 SDK client discovers tools and matches CLI outputs over stdio", {
-	timeout: 20000,
-}, async () => {
-	const client = new Client({ name: "local-test", version: "1.0.0" });
-	try {
-		await client.connect(
-			new StdioClientTransport({
-				command: process.execPath,
-				args: ["src/mcp.ts"],
-			}),
+for (const mode of ["legacy", { pin: "2026-07-28" }] as const)
+	test(`AT-CAT-07 SDK client matches CLI over stdio ${JSON.stringify(mode)}`, {
+		timeout: 20000,
+	}, async () => {
+		const client = new Client(
+			{ name: "local-test", version: "1.0.0" },
+			{ versionNegotiation: { mode } },
 		);
-		const { tools } = await client.listTools();
-		assert.deepEqual(
-			tools.map((t) => t.name).sort(),
-			Object.keys(inputs).sort(),
-		);
-		for (const { name, outputSchema } of tools) {
-			assert.ok(outputSchema);
-			const args = name === "get_plan" ? { plan_id: "synthetic-api" } : {};
-			const rpc = await client.callTool({ name, arguments: args });
-			assert.ok(!rpc.isError, JSON.stringify(rpc.content));
-			const run = cli(name, JSON.stringify(args));
-			assert.equal(run.status, 0, run.stderr);
-			assert.deepEqual(rpc.structuredContent, JSON.parse(run.stdout));
+		try {
+			await client.connect(
+				new StdioClientTransport({
+					command: process.execPath,
+					args: ["src/mcp.ts"],
+				}),
+			);
+			const { tools } = await client.listTools();
+			assert.deepEqual(
+				tools.map((t) => t.name).sort(),
+				Object.keys(inputs).sort(),
+			);
+			for (const { name, outputSchema } of tools) {
+				assert.ok(outputSchema);
+				const args = name === "get_plan" ? { plan_id: "synthetic-api" } : {};
+				const rpc = await client.callTool({ name, arguments: args });
+				assert.ok(!rpc.isError, JSON.stringify(rpc.content));
+				const run = cli(name, JSON.stringify(args));
+				assert.equal(run.status, 0, run.stderr);
+				assert.deepEqual(rpc.structuredContent, JSON.parse(run.stdout));
+			}
+			const absent = await client.callTool({
+				name: "get_plan",
+				arguments: { plan_id: "missing" },
+			});
+			assert.equal(absent.isError, true);
+		} finally {
+			await client.close();
 		}
-		const absent = await client.callTool({
-			name: "get_plan",
-			arguments: { plan_id: "missing" },
+	});
+
+test("AT-CAT-07 oversized stdio frames close without echo, with or without newline", () => {
+	for (const suffix of ["", "\n"]) {
+		const frame = JSON.stringify({
+			jsonrpc: "2.0",
+			method: "tools/list",
+			id: 1,
+			params: { canary: "x".repeat(68000) },
 		});
-		assert.equal(absent.isError, true);
-	} finally {
-		await client.close();
+		const result = spawnSync(process.execPath, ["src/mcp.ts"], {
+			encoding: "utf8",
+			timeout: 5000,
+			input: frame + suffix,
+		});
+		assert.equal(result.status, 0);
+		assert.equal(result.stdout, "");
+		assert.equal(result.stderr, "");
 	}
+});
+test("AT-CAT-07 large result rejected before transport", () => {
+	const catalog = loadCatalog();
+	const p = catalog.plans[0];
+	p.rules = Array.from({ length: 100 }, (_, i) => ({
+		...p.rules[0],
+		id: `test-${i}`,
+		condition: `test-${i}-${"×".repeat(490)}`,
+	}));
+	assert.throws(
+		() => callTool(catalog, "get_plan", { plan_id: p.id }),
+		/RESPONSE_TOO_LARGE/,
+	);
 });

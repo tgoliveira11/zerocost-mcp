@@ -94,7 +94,29 @@ export const PlanSchema = z.strictObject({
 	overage: flag,
 	trial: flag,
 	source: Source,
-	rules: z.array(Rule).min(1).max(100),
+	rules: z
+		.array(Rule)
+		.min(1)
+		.max(100)
+		.refine((rules) => {
+			return rules.every((a, i) =>
+				rules
+					.slice(i + 1)
+					.every(
+						(b) =>
+							a.metric !== b.metric ||
+							a.scope !== b.scope ||
+							a.window !== b.window ||
+							a.condition !== b.condition ||
+							(!!a.effectiveTo &&
+								!!b.effectiveFrom &&
+								a.effectiveTo <= b.effectiveFrom) ||
+							(!!b.effectiveTo &&
+								!!a.effectiveFrom &&
+								b.effectiveTo <= a.effectiveFrom),
+					),
+			);
+		}, "Conflicting rule definitions"),
 });
 export type Plan = z.infer<typeof PlanSchema>;
 const Plans = z
@@ -146,25 +168,69 @@ function current(p: Plan, asOf: string) {
 		)
 	);
 }
-// Entries require a separately reviewed change to this trust root. The digest
-// binds each decision to the complete normalized plan, including evidence.
-type Approval = {
-	digest: string;
-	reviewer: string;
-	decisionUrl: string;
-	providerId: string;
-};
-const approvals: readonly Approval[] = [];
-export function coverage(input: unknown, asOf: string) {
+// Review is offline only. Never accept approval records in discovery requests.
+const Decision = z
+	.strictObject({
+		planId: slug,
+		digest: z.hash("sha256"),
+		providerId: slug,
+		author: slug,
+		reviewer: slug,
+		reviewedAt: date,
+		decisionUrl: z.url({ protocol: /^https$/ }),
+		collectionBasis: text,
+		redistributionBasis: text,
+		conflict: z.literal(false),
+	})
+	.refine((d) => d.author !== d.reviewer, "Independent reviewer required");
+const approvedDecisions: readonly z.infer<typeof Decision>[] = [];
+export function planDigest(input: unknown) {
+	return hash(canonical([input])[0]);
+}
+// Used by review tests and maintainers to preview the impact of a proposed
+// decision list. Only coverage() reads the repository trust root.
+export function previewReview(
+	input: unknown,
+	decisions: unknown,
+	asOf: string,
+) {
 	date.parse(asOf);
+	const plans = canonical(input);
+	const records = z.array(Decision).max(1000).parse(decisions);
+	const byId = new Map(records.map((r) => [r.planId, r]));
+	if (
+		byId.size !== records.length ||
+		records.some((r) => !plans.some((p) => p.id === r.planId))
+	)
+		throw new Error("CONFLICTING_OR_ORPHAN_REVIEW");
 	const providers = new Set<string>();
-	for (const p of canonical(input)) {
-		if (p.source.rights === "synthetic" || !current(p, asOf)) continue;
-		const a = approvals.find((a) => a.digest === hash(p));
-		if (a?.reviewer && a.decisionUrl && a.providerId)
-			providers.add(a.providerId);
+	const identities = new Map<string, string>();
+	const accepted: string[] = [];
+	const excluded: string[] = [];
+	for (const p of plans) {
+		const d = byId.get(p.id);
+		if (
+			!d ||
+			p.source.rights === "synthetic" ||
+			!current(p, asOf) ||
+			d.reviewedAt < p.source.checkedAt ||
+			d.reviewedAt > asOf ||
+			d.digest !== hash(p)
+		) {
+			excluded.push(p.id);
+			continue;
+		}
+		const provider = p.provider.normalize("NFKC").toLowerCase();
+		if (identities.has(provider) && identities.get(provider) !== d.providerId)
+			throw new Error("CONFLICTING_PROVIDER");
+		identities.set(provider, d.providerId);
+		providers.add(d.providerId);
+		accepted.push(p.id);
 	}
-	return providers.size >= 10;
+	return { accepted, excluded, providerCount: providers.size };
+}
+export function coverage(input: unknown, asOf: string) {
+	return previewReview(input, approvedDecisions, asOf).providerCount >= 10;
 }
 export function buildSnapshot(input: unknown, version: string): Catalog {
 	const plans = canonical(input);
