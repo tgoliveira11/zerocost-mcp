@@ -10,3 +10,5 @@ Status: structural checks passed; G0 not approved.
 - No secret scan executed in this environment; script requires Gitleaks before committing and publishing. Review staged contents before publication.
 
 Remaining G0 blockers: competitive research, independent review, owner approval, provider collection rights, host eligibility/benchmark, protocol compatibility. See REVIEW-GATE.md and REVIEW-LOG.md.
+
+Historical package report above. See [subsequent reviews](REVIEW-LOG.md). The legacy publication script and operator handoff are retained privately.
