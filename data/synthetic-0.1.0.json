@@ -1,0 +1,112 @@
+{
+  "version": "0.1.0",
+  "synthetic": true,
+  "plans": [
+    {
+      "id": "synthetic-api",
+      "provider": "Synthetic api",
+      "name": "Example api",
+      "capabilities": [
+        "api"
+      ],
+      "regions": [
+        "global"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "url": "https://example.invalid/api",
+        "locator": "Synthetic example",
+        "checkedAt": "2026-01-01",
+        "reviewDue": "2099-01-01",
+        "method": "manual",
+        "rights": "synthetic",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "api-daily",
+          "metric": "requests",
+          "limit": "100",
+          "unit": "count",
+          "window": "day",
+          "scope": "account",
+          "condition": "Synthetic example only"
+        }
+      ]
+    },
+    {
+      "id": "synthetic-storage",
+      "provider": "Synthetic storage",
+      "name": "Example storage",
+      "capabilities": [
+        "storage"
+      ],
+      "regions": [
+        "global"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "url": "https://example.invalid/storage",
+        "locator": "Synthetic example",
+        "checkedAt": "2026-01-01",
+        "reviewDue": "2099-01-01",
+        "method": "manual",
+        "rights": "synthetic",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "storage-daily",
+          "metric": "requests",
+          "limit": "110",
+          "unit": "count",
+          "window": "day",
+          "scope": "account",
+          "condition": "Synthetic example only"
+        }
+      ]
+    },
+    {
+      "id": "synthetic-web",
+      "provider": "Synthetic web",
+      "name": "Example web",
+      "capabilities": [
+        "web"
+      ],
+      "regions": [
+        "global"
+      ],
+      "commercial": "unknown",
+      "card": "unknown",
+      "overage": "unknown",
+      "trial": "unknown",
+      "source": {
+        "url": "https://example.invalid/web",
+        "locator": "Synthetic example",
+        "checkedAt": "2026-01-01",
+        "reviewDue": "2099-01-01",
+        "method": "manual",
+        "rights": "synthetic",
+        "reviewer": null
+      },
+      "rules": [
+        {
+          "id": "web-daily",
+          "metric": "requests",
+          "limit": "120",
+          "unit": "count",
+          "window": "day",
+          "scope": "account",
+          "condition": "Synthetic example only"
+        }
+      ]
+    }
+  ],
+  "digest": "2e58b950b2656225a5d56bc1ac7e9f34f4a7b8ec06e371ca4612e31b6cd860f8"
+}

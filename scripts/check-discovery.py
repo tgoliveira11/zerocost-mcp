@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check discovery artifact structure; does not test product implementation."""
 from pathlib import Path
-import csv, re, json
+import csv, re, json, subprocess, graphlib
 root=Path(__file__).resolve().parents[1]
 rows=list(csv.DictReader((root/'planning/TRACEABILITY.csv').open()))
 ids={r['requirement_id'] for r in rows}
@@ -16,9 +16,15 @@ for row in rows:
     for dep in row['dependencies'].split(','):
         assert dep=='G0' or dep in ids, (row,dep)
     assert row['status']=='PROPOSED' and row['evidence']=='NOT_EXECUTED'
-for path in root.rglob('*.json'):
+graph={r['requirement_id']:r['dependencies'].split(',') for r in rows}
+assert len(tuple(graphlib.TopologicalSorter(graph).static_order()))==53
+def ancestors(key):
+    return {key}.union(*(ancestors(x) for x in graph.get(key,[])))
+assert ids <= ancestors('REL-09')
+tracked=subprocess.check_output(['git','ls-files','-z'],cwd=root).decode().split('\0')
+for path in (root/f for f in tracked if f.endswith('.json')):
     json.loads(path.read_text())
-for path in root.rglob('*.md'):
+for path in (root/f for f in tracked if f.endswith('.md')):
     for target in re.findall(r'\[[^\]]+\]\(([^ )]+)\)',path.read_text()):
         if target.startswith(('http:', 'https:', '#', 'mailto:')): continue
         assert (path.parent/target.split('#')[0]).exists(), (path,target)
