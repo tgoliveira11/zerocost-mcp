@@ -16,7 +16,7 @@ header,.row{justify-content:space-between}
 header{padding:22px 0;border-bottom:1px solid #d3dbd2}
 .brand{font-weight:750;font-size:19px;letter-spacing:-.7px;gap:10px}
 .logo{width:33px;height:33px;background:var(--ink);border-radius:10px}
-nav{gap:24px}
+nav{gap:24px;flex-wrap:wrap}
 a{color:inherit;text-underline-offset:4px;font-size:14px;font-weight:600}
 nav a:hover{color:#246644}
 .result a{color:var(--green)}
@@ -74,7 +74,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:260px;
 <body>
 <header>
 <div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#bdfa8b" stroke-width="3"><circle cx="20" cy="20" r="11"/><path d="M10 33 30 7"/></g></svg>ZeroCost MCP</div>
-<nav aria-label="Developer resources"><a href="/openapi.json">OpenAPI</a><a href="https://github.com/tgoliveira11/zerocost-mcp">GitHub ↗</a></nav>
+<nav aria-label="Developer resources"><a href="/providers">Providers</a><a href="/status">Status</a><a href="/openapi.json">OpenAPI</a><a href="https://github.com/tgoliveira11/zerocost-mcp">GitHub ↗</a></nav>
 </header>
 <main>
 <section class="intro">
@@ -235,11 +235,14 @@ async function load(){
     if(!plans.length)throw new Error();
     plans.sort((a,b)=>a.provider.localeCompare(b.provider,'en'));
     provider.replaceChildren(...plans.map(p=>new Option(p.provider,p.id)));
-    const first=[...provider.options].find(o=>o.value==='cloudflare-workers-free') || provider.options[0];
+    const requested=new URLSearchParams(location.search).get('plan');
+    const match=[...provider.options].find(o=>o.value===requested);
+    const first=match || [...provider.options].find(o=>o.value==='cloudflare-workers-free') || provider.options[0];
     first.defaultSelected=first.selected=true;
     provider.disabled=false;
     text('count',new Set(plans.map(p=>p.provider)).size+' providers · '+plans.reduce((sum,p)=>sum+p.rules.length,0)+' limits');
     choose();
+    if(requested && !match)message.textContent='The requested plan is unavailable. Check the default selection before calculating.';
   }catch{
     text('count','Catalog unavailable');
     message.textContent='Could not load the provider list. Reload this page to try again.';

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: ZC-166 ZC-167 Add provider browsing, calculator links and manually requested status checks.
+- feat: ZC-161 Add a private offline operator dashboard.
 - feat: ZC-165 Revalidate eligible GET representations with weak entity tags.
 - docs: ZC-160 Assess telemetry destinations without activating export.
 - feat: ZC-163 ZC-164 Add provider and coverage discovery across CLI, REST and MCP.

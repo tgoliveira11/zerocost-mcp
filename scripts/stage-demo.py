@@ -31,7 +31,9 @@ for name in ("source-queue","admissions","references","references-previous"):
 if json.loads((target/"data/admissions.json").read_text()):
     raise ValueError("Demo requires empty public grants")
 copy("demo/api/index.js","api/index.js")
-copy("demo/public/index.html","public/index.html")
+pages=("index","providers","status")
+for page in pages:
+    copy(f"demo/public/{page}.html",f"public/{page}.html")
 copy("LICENSE","public/LICENSE.txt")
 copy("NOTICE","public/NOTICE.txt")
 api=json.loads((root/"contracts/openapi-v1.json").read_text())
@@ -46,7 +48,7 @@ lock=json.loads((root/"package-lock.json").read_text())
 lock["packages"][""]={k:v for k,v in manifest.items() if k not in ["type","private"]}
 lock["packages"]={k:v for k,v in lock["packages"].items() if not v.get("dev")}
 write("package-lock.json",lock)
-html=(target/"public/index.html").read_text()
+html="\n".join((target/f"public/{page}.html").read_text() for page in pages)
 def hashes(tag):
     contents=re.findall("<"+tag+r"(?:\s[^>]*)?>(.*?)</"+tag+">",html,re.S)
     return " ".join("'sha256-"+base64.b64encode(hashlib.sha256(t.encode()).digest()).decode()+"'" for t in contents)
@@ -54,7 +56,7 @@ csp="default-src 'none'; base-uri 'none'; frame-ancestors 'none'; connect-src 's
 write("vercel.json",{
     "installCommand":"npm ci --ignore-scripts --no-fund --no-audit",
     "functions":{"api/index.js":{"includeFiles":"data/*.json","maxDuration":10}},
-    "rewrites":[{"source":route,"destination":"/api/index"} for route in ["/mcp",*[path.replace("{id}",":id") for path in api["paths"]]]],
+    "rewrites":[{"source":route,"destination":"/api/index"} for route in ["/mcp",*[path.replace("{id}",":id") for path in api["paths"]]]]+[{"source":"/"+page,"destination":"/"+page+".html"} for page in pages[1:]],
     "headers":[{"source":"/(.*)","headers":[{"key":k,"value":v} for k,v in {
         "Content-Security-Policy":csp,"X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Robots-Tag":"noindex, nofollow"
     }.items()]}]})

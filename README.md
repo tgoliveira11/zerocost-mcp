@@ -1,5 +1,7 @@
 # ZeroCost MCP
 
+See the [candidate directory, status page and offline dashboard](docs/USAGE.md#candidate-pages-and-operator-report) for their availability and limits.
+
 The owner selected local CLI and stdio MCP for 1.0.0 under ZC-19. The remote benchmark exception applies only to that local scope. Stable release remains on hold. See [delivery boundaries and open gates](planning/ZC-132.md).
 
 **Architecture intelligence for zero-dollar infrastructure.**
