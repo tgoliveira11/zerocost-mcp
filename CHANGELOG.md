@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- ci: ZC-62 Restrict production delivery to verified owner-published GitHub Releases, including release candidates.
 - docs: ZC-145 DISC-014 Prepare 39 unsent technical clarification packets and an evidence intake register.
 - docs: ZC-143 DISC-012 Record active-series sampling gaps and bounded offline statistical comparisons.
 - docs: ZC-141 DISC-010 investigate exact storage integration and prorated shared allowances.

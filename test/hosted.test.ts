@@ -162,3 +162,25 @@ test("AT-REL-06 hosted operations cannot return an injected local reference pack
 		expected,
 	);
 });
+
+test("ZC-62 hosted adapter accepts only production release branch on Vercel", async (t) => {
+	const { get } = await fixture(t);
+	const saved = { ...process.env };
+	t.after(() => {
+		for (const k of ["VERCEL", "VERCEL_ENV", "VERCEL_GIT_COMMIT_REF"]) {
+			if (saved[k] === undefined) delete process.env[k];
+			else process.env[k] = saved[k];
+		}
+	});
+	process.env.VERCEL = "1";
+	for (const [stage, ref, status] of [
+		["preview", "vercel-production", 503],
+		["production", "main", 503],
+		["production", "", 503],
+		["production", "vercel-production", 200],
+	] as const) {
+		process.env.VERCEL_ENV = stage;
+		process.env.VERCEL_GIT_COMMIT_REF = ref;
+		assert.equal((await get()).status, status);
+	}
+});

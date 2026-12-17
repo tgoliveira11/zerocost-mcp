@@ -2,7 +2,7 @@
 
 The hosted adapter reads data/references.json independently of local overrides. The prior merged snapshot powers previous/current history and impact analysis. Synthetic IDs remain local fixtures. The browser uses the same paginated discovery and quota endpoints as clients. A missing public snapshot fails closed. Treat all values as estimates. A null balance means arithmetic alone is insufficient. No private evidence is deployed.
 
-Before merge run `node scripts/check-hosted.mjs` against the staged application. After merge verify the production alias commit and run `node scripts/verify-demo.mjs` to compare all operations and paginated coverage to the merged checkout. If verification fails, restore the previous tested deployment and prepare a corrective PR.
+Before merge run `node scripts/check-hosted.mjs` against the staged application. After an authorized release promotion and separate cost clearance, verify the production alias commit and run `node scripts/verify-demo.mjs` to compare all operations and paginated coverage to the published tag. If verification fails, restore the previous tested deployment and prepare a corrective PR.
 
 ## Historical authorization
 
@@ -10,7 +10,7 @@ The owner authorized a public synthetic demonstration with project-specific auto
 
 ## Current operation
 
-The project tracks main through native Vercel Git integration. [Publication procedures](PUBLISHING.md) supersede the manual-only deployment steps below. Commit 45a2ffb was deployed as dpl_2P7FfUy2sF1dVG54xTd6Hqv2Yvbp with engine 1.0.0-rc.4. All 14 REST and MCP operations and both probes passed after alias propagation. The project budget is USD 5 with notifications at 50, 75 and 100 percent and automatic pausing at 100 percent. This is a reactive usage control. Check current team credits and the upcoming invoice separately.
+The release-only configuration targets vercel-production through native Git integration. Confirm the external settings before activation. [Publication procedures](PUBLISHING.md) supersede the manual-only deployment steps below. Commit 45a2ffb was deployed as dpl_2P7FfUy2sF1dVG54xTd6Hqv2Yvbp with engine 1.0.0-rc.4. All 14 REST and MCP operations and both probes passed after alias propagation. The project budget is USD 5 with notifications at 50, 75 and 100 percent and automatic pausing at 100 percent. This is a reactive usage control. Check current team credits and the upcoming invoice separately.
 
 ## Historical evidence · 2026-12-17
 

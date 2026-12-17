@@ -100,12 +100,12 @@
       ]
     }
   ],
-  "buildCommand": "python3 scripts/vercel-build.py",
+  "buildCommand": "python3 scripts/vercel-build.py --production",
   "outputDirectory": "public",
   "git": {
     "deploymentEnabled": {
       "**": false,
-      "main": true
+      "vercel-production": true
     }
   }
 }

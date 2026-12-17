@@ -242,6 +242,16 @@ function makeHandler(remote: boolean) {
 }
 let deployment: ReturnType<typeof makeHandler> | undefined;
 export function hosted(req: IncomingMessage, res: ServerResponse) {
+	if (
+		(process.env.VERCEL ||
+			process.env.VERCEL_ENV ||
+			process.env.VERCEL_GIT_COMMIT_REF ||
+			process.env.VERCEL_GIT_COMMIT_SHA) &&
+		(process.env.VERCEL !== "1" ||
+			process.env.VERCEL_ENV !== "production" ||
+			process.env.VERCEL_GIT_COMMIT_REF !== "vercel-production")
+	)
+		return fail(res, 503, "SERVICE_UNAVAILABLE");
 	deployment ??= makeHandler(true);
 	return deployment.serve(req, res);
 }

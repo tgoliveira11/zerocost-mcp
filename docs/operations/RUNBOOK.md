@@ -4,7 +4,7 @@ The [G7 candidate review](../engineering/CANDIDATE.md) records the implemented l
 
 ## Pre-release
 
-Check host account plan and quotas, owner-approved terms, no paid add-ons, secrets stored only in platform/CI, rate/size limits, fail-closed mode, snapshot digest, rollback artifact, telemetry redaction, client compatibility and docs. Record current measured quota baseline. The [Git integration](../engineering/PUBLISHING.md) automatically deploys main, including documentation merges. Check preview and production cost exposure before remote actions. Keep release publication separate and blocked. No deploy by untrusted PR. Static docs may use existing Vercel if eligible or GitHub Pages subject to applicable policy.
+Check host account plan and quotas, owner-approved terms, no paid add-ons, secrets stored only in platform/CI, rate/size limits, fail-closed mode, snapshot digest, rollback artifact, telemetry redaction, client compatibility and docs. Record current measured quota baseline. The [Git integration](../engineering/PUBLISHING.md) targets vercel-production only. Confirm exclusive branch protection, production mapping, ignore rules, the published tag, both asset digests and the deployed SHA. Merges to main do not promote a release. Check preview and production cost exposure before remote actions. Keep release publication separate and blocked. No deploy by untrusted PR. Static docs may use existing Vercel if eligible or GitHub Pages subject to applicable policy.
 
 ## Normal operations
 

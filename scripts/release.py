@@ -1,4 +1,5 @@
 """Plan a release from Git history, then verify the reviewed snapshot before publication."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -47,16 +48,102 @@ def read(ref, path):
     return subprocess.check_output(["git", "show", f"{ref}:{path}"]).decode()
 
 
-def previous():
-    releases = json.loads(run("gh", "api", "--paginate", "--slurp", f"repos/{REPO}/releases?per_page=100"))
-    published = [r for page in releases for r in page if not r["draft"]]
-    if not published:
+PRODUCTION = "vercel-production"
+INITIAL = "ae666febede43a560b0be477458951b8d3b224fd"
+
+
+def published():
+    pages = json.loads(run("gh", "api", "--paginate", "--slurp", f"repos/{REPO}/releases?per_page=100"))
+    rows = sorted((r for page in pages for r in page if r["draft"] is False),
+                  key=lambda r: (r["published_at"], r["id"]), reverse=True)
+    require(all(r["published_at"] for r in rows), "Incomplete publication history")
+    require(len({r["tag_name"] for r in rows}) == len(rows), "Duplicate release tag")
+    return rows
+
+
+def released_commit(rows):
+    if not rows:
         return BASE
-    tag = max(published, key=lambda r: r["published_at"])["tag_name"]
+    tag = rows[0]["tag_name"]
     require(re.fullmatch("v" + VERSION, tag), "Unexpected latest release tag")
-    sha = run("git", "rev-parse", f"{tag}^{{commit}}")
+    sha = run("git", "rev-parse", f"refs/tags/{tag}^{{commit}}")
     require("v" + json.loads(read(sha, FILES[0]))["version"] == tag, "Release version mismatch")
     return sha
+
+
+def reference(path):
+    ref = json.loads(run("gh", "api", f"repos/{REPO}/git/ref/{path}"))
+    require(ref["ref"] == "refs/" + path and ref["object"]["type"] == "commit",
+            "Expected exact lightweight Git reference")
+    sha = ref["object"]["sha"]
+    require(re.fullmatch("[a-f0-9]{40}", sha), "Invalid Git reference")
+    return sha
+
+
+def tested_assets(version):
+    folder = Path("release-artifacts")
+    package = folder / f"zerocost-mcp-{version}.tgz"
+    manifest = folder / "SHA256SUMS"
+    require(not folder.is_symlink() and all(p.is_file() and not p.is_symlink() and p.stat().st_size
+            for p in (package, manifest)), "Missing tested package or checksum")
+    digest = hashlib.sha256(package.read_bytes()).hexdigest()
+    require(manifest.read_bytes() == f"{digest}  {package.name}\n".encode(), "Invalid tested checksum")
+    return {p.name: ("sha256:" + hashlib.sha256(p.read_bytes()).hexdigest(), p.stat().st_size)
+            for p in (package, manifest)}
+
+
+def check_publication(head, tag, body, assets, prior):
+    history = published()
+    require(history and history[0]["tag_name"] == tag and
+            [r["id"] for r in history[1:]] == [r["id"] for r in prior],
+            "Release history changed")
+    release = json.loads(run("gh", "api", f"repos/{REPO}/releases/tags/{tag}"))
+    require(release["id"] == history[0]["id"] and release["draft"] is False and release["published_at"]
+            and release["prerelease"] is ("-rc." in tag) and release["target_commitish"] == head
+            and release["tag_name"] == release["name"] == tag
+            and release["author"]["login"] == "github-actions[bot]"
+            and release["body"].replace("\r\n", "\n").rstrip() == body.rstrip(),
+            "Published release does not match dispatch")
+    uploaded = release["assets"]
+    require(len(uploaded) == len(assets) and {a["name"] for a in uploaded} == set(assets)
+            and all(a["state"] == "uploaded" and (a.get("digest"), a["size"]) == assets[a["name"]]
+                    for a in uploaded), "Published assets do not match tested files")
+    require(reference("tags/" + tag) == head, "Release tag drift")
+    if prior:
+        require(reference("tags/" + prior[0]["tag_name"]) == released_commit(prior),
+                "Prior release tag drift")
+
+
+def publish(head, prior, retry):
+    last = released_commit(prior)
+    version, notes = verify(last, head)
+    tag = "v" + version
+    body = notes + f"\nPublished commit {head}"
+    assets = tested_assets(version)
+    path = "heads/" + PRODUCTION
+    before = reference(path)
+    expected = last if prior else INITIAL
+    require(before == expected or (retry and before == head), "Unexpected production baseline")
+    run("git", "merge-base", "--is-ancestor", expected, head)
+    if not retry:
+        require(not run("git", "tag", "--list", tag), "Release tag already exists")
+        current(head)
+        run("gh", "api", f"repos/{REPO}/git/refs", "-f", f"ref=refs/tags/{tag}", "-f", f"sha={head}")
+        print(run("gh", "release", "create", tag, "--verify-tag", "--target", head, "--title", tag,
+                  "--notes", body, *(["--prerelease"] if "-rc." in version else []),
+                  *(str(Path("release-artifacts") / name) for name in assets)))
+    check_publication(head, tag, body, assets, prior)
+    current(head)
+    require(reference(path) == before, "Production advanced during verification")
+    if before == head:
+        print("Published release already promoted.")
+        return
+    # The Git API checks ancestry again at write time. Never create or force a production ref.
+    result = json.loads(run("gh", "api", "--method", "PATCH", f"repos/{REPO}/git/refs/{path}",
+                            "-f", f"sha={head}", "-F", "force=false"))
+    require(result["ref"] == "refs/" + path and result["object"]["sha"] == head
+            and reference(path) == head, "Production ref update unconfirmed")
+    print("Production ref confirmed at " + head)
 
 
 def plan(last, head):
@@ -132,7 +219,11 @@ def main(mode):
     require(head == env["GITHUB_SHA"] and not run("git", "status", "--porcelain", "--untracked-files=no"),
             "Expected clean dispatch checkout")
     current(head)
-    last = previous()
+    history = published()
+    last = released_commit(history)
+    if mode == "publish" and history and last == head:
+        publish(head, history[1:], retry=True)
+        return
     if run("git", "rev-parse", last + "^{tree}") == run("git", "rev-parse", head + "^{tree}"):
         print("No unpublished changes.")
         return
@@ -156,17 +247,7 @@ def main(mode):
         print(run("gh", "pr", "create", "--draft", "--base", "main", "--head", name,
                   "--title", title, "--body", notes + "\nMerge this exact diff before dispatching publish."))
     else:
-        version, notes = verify(last, head)
-        folder = Path("release-artifacts")
-        asset = folder / f"zerocost-mcp-{version}.tgz"
-        require(asset.is_file(), "Missing tested package")
-        run("sh", "-c", "cd release-artifacts && sha256sum --check SHA256SUMS")
-        require(not run("git", "tag", "--list", "v" + version), "Release tag already exists")
-        current(head)
-        run("gh", "api", f"repos/{REPO}/git/refs", "-f", f"ref=refs/tags/v{version}", "-f", f"sha={head}")
-        print(run("gh", "release", "create", "v" + version, "--verify-tag", "--target", head, "--title", "v" + version,
-                  "--notes", notes + f"\nPublished commit {head}", *(["--prerelease"] if "-rc." in version else []),
-                  str(asset), str(folder / "SHA256SUMS")))
+        publish(head, history, retry=False)
 
 
 if __name__ == "__main__":

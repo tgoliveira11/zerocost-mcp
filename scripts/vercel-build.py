@@ -5,16 +5,15 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from release_evidence import authorize_build
 
-if os.getenv("VERCEL") and (os.getenv("VERCEL_GIT_COMMIT_REF") != "main"
-                            or os.getenv("VERCEL_ENV") != "production"):
-    raise SystemExit("Only production main is eligible")
+authorize_build(os.environ, json.loads(Path("package.json").read_text())["version"], sys.argv[1:])
 stage = Path(subprocess.check_output(
     [sys.executable, "scripts/stage-demo.py"], text=True).splitlines()[-1])
 config = json.loads((stage / "vercel.json").read_text())
-config.update(buildCommand="python3 scripts/vercel-build.py", outputDirectory="public",
+config.update(buildCommand="python3 scripts/vercel-build.py --production", outputDirectory="public",
               installCommand="npm ci --include=dev --ignore-scripts --no-fund --no-audit",
-              git={"deploymentEnabled": {"**": False, "main": True}})
+              git={"deploymentEnabled": {"**": False, "vercel-production": True}})
 config["functions"]["api/index.js"].update(
     includeFiles="data/{references,references-previous,admissions,source-queue}.json",
     excludeFiles="{private-evidence/**,data/synthetic-*.json,data/candidates.json,dist/repo-local.js}")
@@ -24,5 +23,5 @@ elif config != json.loads(Path("vercel.json").read_text()):
     raise SystemExit("Regenerate routing and CSP with python3 scripts/vercel-build.py --config")
 if Path("api/index.js").read_bytes() != (stage / "api/index.js").read_bytes():
     raise SystemExit("Public adapter drift")
-if len(sys.argv) == 1:
+if sys.argv[1:] in ([], ["--production"]):
     shutil.copytree(stage / "public", "public")
