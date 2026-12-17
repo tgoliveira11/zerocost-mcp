@@ -2,8 +2,12 @@
 
 ## Unreleased
 
+## 1.5.0-rc.1 · 2026-12-17
+
 - feat: ZC-254 ZC-244 Count every eligible production invocation once with explicit opt-in and rollback.
 - feat: ZC-233 ZC-235 ZC-237 Use the verified custom MCP address in client setup and add on-demand domain checks.
+
+[Compare source changes](https://github.com/tgoliveira11/zerocost-mcp/compare/a2b168eab58306bdcb3ec40c5589cada4e2f1657...5d24624020904495113e12ba43547b619c788863)
 
 ## 1.4.0-rc.1 · 2026-12-17
 
