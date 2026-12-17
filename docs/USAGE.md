@@ -199,3 +199,9 @@ No migration or new dependency is required. Roll back code, generated contracts,
 ## Conditional catalog reads · ZC-165
 
 Hosted public and local synthetic REST catalog GET responses permit private storage with mandatory revalidation. Send the previous ETag in If-None-Match. A matching weak or strong tag or a standalone wildcard on a valid representation returns 304 with no body. Malformed or overlong lists are ignored. Decoded query keys and deduplicated values are sorted after validation. Explicit defaults may differ from absent fields. The hash covers the route, query and complete current envelope including snapshot, warnings, versions and coverage day. Recompute on every read. This may reduce transfer, never assume fewer invocations. No shared CDN cache. Private local reference and approved snapshots, errors, POST, MCP and probes remain no-store. Remove the validator branch to restore no-store everywhere.
+
+## Candidate pages and operator report
+
+In the staged web app, open [Providers](engineering/ZC-166.md) at `/providers`, expand a provider and select a plan. The calculator resolves the ID against the current catalog. Check the selected plan and its conditions before calculating. Open [Status](engineering/ZC-167.md) at `/status` for a manual observation. An unknown result cannot establish availability. These routes have only been staged locally.
+
+For the [private dashboard](engineering/ZC-161.md), run `node scripts/dashboard.ts 2026-12-17` from a checkout with a date appropriate to the analysis. Optional aggregate input stays outside the public package. The report does not measure live spend.

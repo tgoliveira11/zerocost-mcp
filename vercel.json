@@ -91,6 +91,14 @@
     {
       "source": "/readyz",
       "destination": "/api/index"
+    },
+    {
+      "source": "/providers",
+      "destination": "/providers.html"
+    },
+    {
+      "source": "/status",
+      "destination": "/status.html"
     }
   ],
   "headers": [
@@ -99,7 +107,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; connect-src 'self'; img-src 'self' data:; script-src 'sha256-C3UdZxeXh9vB6V2tb4VBZEfxDfE7dXByfMrNhXdz1WU='; style-src 'sha256-Vk/HIL/oesNN7w/32rO7y8MUqOII7invkcNQLDBTTlE='"
+          "value": "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; connect-src 'self'; img-src 'self' data:; script-src 'sha256-pT025v+0CDPNrlTzHEToxtWiLa0IiZFdz6qvgwAOuYs=' 'sha256-Rxtw2fBL4Kub/ByZNAzfSc1wBZIt+lGPLrdzYllFNuI=' 'sha256-oC8G/Ak2Bi/jeuV5TCb8q7VB920no3LYjI2myoZq3Ck='; style-src 'sha256-/QWj3t5/32Nt0RqO9l4EMyodHi9CH5BBYgbHWLn2SMw=' 'sha256-oQnduCBnOkxaEajuk/AcfwrdD957DvtkHxqXk84uRUQ=' 'sha256-c232+mymuJuu/Ne5eWmfhIhQlf1bHu+4no4ijIGOJs4='"
         },
         {
           "key": "X-Content-Type-Options",

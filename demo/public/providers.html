@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>ZeroCost MCP · Provider directory</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.5 system-ui,sans-serif;color:#112e29;background:#f5f6f0}
+body{max-width:1160px;margin:auto;padding:0 clamp(16px,5vw,50px) 48px}
+header,.brand,form,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;padding:22px 0;border-bottom:1px solid #d3dbd2}
+.brand{font-size:19px;font-weight:750;letter-spacing:-.7px}
+.logo{width:33px;height:33px;background:#112e29;border-radius:10px}
+h1{font-size:clamp(36px,6vw,68px);line-height:1.06;letter-spacing:-.055em;margin:36px 0 16px}
+h2,h3,p{margin:0;overflow-wrap:anywhere}
+h2{font-size:22px;letter-spacing:-.6px}
+h3{font-size:16px}
+p{color:#50625b}
+a,summary,button,label{font-size:14px;font-weight:650}
+a{color:#155344;text-underline-offset:4px}
+button,summary{cursor:pointer}
+button,input{font:inherit;border-radius:10px;padding:11px 16px;min-height:44px}
+form{margin:24px 0;background:#112e29;color:white;border-radius:20px;padding:20px;align-items:end}
+label{flex:1 1 230px;min-width:0}
+input{width:100%;margin-top:6px;color:#112e29;border:1px solid #b7c8bf}
+button{font-weight:650;background:#bdfa8b;color:#112e29;border:0}
+button[type=reset]{background:transparent;color:white;text-decoration:underline}
+button:disabled{opacity:.65;cursor:wait}
+:focus-visible{outline:3px solid #287bdd;outline-offset:3px}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start;gap:14px;margin:14px 0}
+article{padding:20px;border:1px solid #d3dbd2;background:white;border-radius:18px;min-width:0}
+article p{font-size:14px;margin:8px 0}
+article section{border-top:1px solid #d3dbd2;padding:16px 0}
+summary{padding:12px 0;color:#155344}
+.actions{justify-content:space-between}
+.warning{color:#78410b;font-weight:650}
+#more{background:#112e29;color:white}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#bdfa8b" stroke-width="3"><circle cx="20" cy="20" r="11"/><path d="M10 33 30 7"/></g></svg>ZeroCost MCP</div>
+<a href="/">Quota calculator</a>
+</header>
+<main>
+<h1>Provider directory</h1>
+<p>Explore free tiers and check the limits that matter to your workload. Confirm eligibility, usage and pricing with each provider. Separate source licenses apply.</p>
+<form id="filters" role="search">
+<label>Provider name or ID<input id="search" type="search" maxlength="80" placeholder="e.g. Grafana"></label>
+<label>Exact category<input id="category" list="suggestions" maxlength="80" pattern="[a-z0-9]+(?:\-[a-z0-9]+)*" placeholder="e.g. postgresql"></label>
+<datalist id="suggestions"></datalist>
+<button type="submit">Find providers</button><button type="reset">Clear filters</button>
+</form>
+<noscript>Enable JavaScript or use the <a href="/v1/providers">provider API</a>.</noscript>
+<p role="status" id="status">Loading providers…</p>
+<div id="cards"></div>
+<button type="button" id="more" hidden>Load more providers</button>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const node = (type, text) => {
+  const element = document.createElement(type);
+  if (text !== undefined) element.textContent = text;
+  return element;
+};
+const safeId = value => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+async function request(path, query) {
+  const response = await fetch(path + '?' + query, {credentials:'omit', redirect:'error'});
+  if (!response.ok) throw Error();
+  const data = await response.json();
+  if (!data.catalog_sha256 || (query.has('snapshot') && query.get('snapshot') !== data.catalog_sha256)) throw Error();
+  return data;
+}
+function planCard(plan) {
+  const section = node('section');
+  const source = plan.source;
+  const expired = source.reviewDue <= new Date().toISOString().slice(0,10);
+  section.append(node('h3',plan.name), node('p','Checked ' + source.checkedAt + ' · Review due ' + source.reviewDue));
+  const warning = node('p',expired ? 'Review overdue. Verify current terms before estimating.' : 'Reference limits. Confirm eligibility and actual usage.');
+  warning.className = 'warning';
+  section.append(warning);
+  for (const rule of plan.rules) {
+    section.append(node('p',rule.metric + ' · ' + rule.limit + ' ' + rule.unit + ' / ' + rule.window + ' · ' + rule.scope));
+    if (!rule.aggregation || rule.aggregation === 'pending' || rule.resetZone === 'unknown') {
+      section.append(node('p','Balance may be unknown. The counting method or reset time needs confirmation.'));
+    }
+    if (rule.condition) section.append(node('p',rule.condition));
+  }
+  const actions = node('div');
+  actions.className = 'actions';
+  const calc = node('a','Open calculator →');
+  if (!safeId(plan.id)) throw Error();
+  calc.href = '/?plan=' + encodeURIComponent(plan.id);
+  actions.append(calc);
+  const url = new URL(source.url);
+  if (url.protocol === 'https:' && !url.username && !url.password) {
+    const link = node('a','Provider terms ↗');
+    link.href = url.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    actions.append(link);
+  }
+  section.append(actions);
+  return section;
+}
+function providerCard(row,pin) {
+  if (!safeId(row.provider_id)) throw Error();
+  const card = node('article');
+  const details = node('details');
+  const label = node('summary','View plans and limits (' + row.plan_count + ')');
+  const note = node('p');
+  note.setAttribute('role','status');
+  const plans = node('div');
+  const more = node('button','More plans');
+  more.hidden = true;
+  const query = new URLSearchParams({snapshot:pin,limit:'5'});
+  async function loadPlans() {
+    more.disabled = true;
+    note.textContent = 'Loading plans…';
+    try {
+      const {result} = await request('/v1/providers/' + row.provider_id + '/plans',query);
+      plans.append(...result.plans.map(planCard));
+      note.textContent = plans.childElementCount + ' plans shown';
+      more.hidden = !result.next_cursor;
+      if (result.next_cursor) query.set('cursor',result.next_cursor);
+      more.textContent = 'More plans';
+    } catch {
+      note.textContent = 'Plans unavailable. Retry later or refresh the directory.';
+      more.hidden = false;
+      more.textContent = 'Retry plans';
+    } finally { more.disabled = false; }
+  }
+  details.addEventListener('toggle',function first() {
+    if (!details.open) return;
+    details.removeEventListener('toggle',first);
+    loadPlans();
+  });
+  more.addEventListener('click',loadPlans);
+  details.append(label,plans,note,more);
+  card.append(node('h2',row.name),node('p',row.categories.join(' · ')),details);
+  if (row.details_truncated) card.append(node('p','Summary limited. Open the plans for full details.'));
+  return card;
+}
+const more = byId('more'), cards = byId('cards'), statusLine = byId('status');
+const categories = new Set();
+let query, generation = 0;
+async function browse(append) {
+  const current = ++generation;
+  if (!append) {
+    query = new URLSearchParams({limit:'12'});
+    for (const field of ['category','search']) {
+      const value = byId(field).value.trim();
+      if (value) query.set(field,value);
+    }
+    cards.replaceChildren();
+  }
+  more.disabled = true;
+  statusLine.textContent = 'Loading providers…';
+  try {
+    const data = await request('/v1/providers',query);
+    if (generation !== current) return;
+    const {providers,next_cursor} = data.result;
+    const page = providers.map(row=>providerCard(row,data.catalog_sha256));
+    cards.append(...page);
+    for (const row of providers) for (const category of row.categories) categories.add(category);
+    byId('suggestions').replaceChildren(...Array.from(categories).sort().map(c=>node('option',c)));
+    const count = cards.childElementCount;
+    statusLine.textContent = count ? count + ' providers shown' + (next_cursor ? ' · More available' : ' · End of results') : 'No matches. Clear the filters or try another category.';
+    more.hidden = !next_cursor;
+    if (next_cursor) {
+      query.set('snapshot',data.catalog_sha256);
+      query.set('cursor',next_cursor);
+    }
+    if (append && page.length) page[0].querySelector('summary').focus();
+  } catch {
+    if (generation !== current) return;
+    statusLine.textContent = 'Directory unavailable or updated. Select Find providers to restart.';
+    more.hidden = true;
+  } finally { if (generation === current) more.disabled = false; }
+}
+byId('filters').addEventListener('submit',event=>{event.preventDefault();browse(false);});
+byId('filters').addEventListener('reset',()=>queueMicrotask(()=>browse(false)));
+more.addEventListener('click',()=>browse(true));
+browse(false);
+</script>
+</body>
+</html>
