@@ -1,6 +1,31 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { z } from "zod";
-import queue from "../data/source-queue.json" with { type: "json" };
+
+function readQueue() {
+	const rows = z
+		.array(
+			z.strictObject({
+				name: text,
+				url: z.url({ protocol: /^https$/ }),
+				mode: acquisitionMode.nullable(),
+				status: text,
+			}),
+		)
+		.min(1)
+		.parse(
+			JSON.parse(
+				readFileSync(
+					new URL("../data/source-queue.json", import.meta.url),
+					"utf8",
+				),
+			),
+		);
+	if (new Set(rows.map((row) => row.name)).size !== rows.length)
+		throw new Error("AMBIGUOUS_QUEUE");
+	return rows;
+}
+
 import { acquisitionMode, slug, text } from "./catalog.ts";
 import type { DiscoveryCatalog } from "./release.ts";
 
@@ -31,7 +56,7 @@ export const estimatesInput = z
 		scenarios: z.array(scenario).max(50).optional(),
 	})
 	.refine(({ scenarios = [] }) => {
-		const names = new Set(queue.map((q) => q.name));
+		const names = new Set(readQueue().map((q) => q.name));
 		return (
 			new Set(scenarios.map((s) => s.provider)).size === scenarios.length &&
 			scenarios.every(
@@ -78,6 +103,7 @@ export function estimates(
 	catalog: DiscoveryCatalog,
 	input: z.infer<typeof estimatesInput>,
 ) {
+	const queue = readQueue();
 	const byProvider = new Map(input.scenarios?.map((s) => [s.provider, s]));
 	const providers = queue.map((q) => {
 		const s = byProvider.get(q.name);

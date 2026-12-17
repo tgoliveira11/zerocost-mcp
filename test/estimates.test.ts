@@ -49,3 +49,33 @@ test("AT-CAT-07 absence is unknown, zero and negative headroom stay exact", () =
 	])
 		assert.throws(() => estimate(bad), /INVALID_INPUT/);
 });
+
+test("a reference provider never inherits reviewed status from a similarly named record", () => {
+	const p = loadCatalog().plans[0];
+	const record = {
+		...p,
+		provider: "Netlify",
+		rules: [
+			{
+				...p.rules[0],
+				metric: sample.metric,
+				window: "day" as const,
+				scope: "account" as const,
+				unit: "count" as const,
+			},
+		],
+	};
+	const { result } = callTool(
+		{ ...catalog, plans: [record] },
+		"estimate_quota",
+		{
+			scenarios: [
+				{ ...sample, limit: undefined, plan_id: p.id, rule_id: p.rules[0].id },
+			],
+		},
+	);
+	assert.ok("providers" in result);
+	const row = result.providers.find((r) => r.provider === "Netlify");
+	assert.equal(row?.basis, "UNKNOWN");
+	assert.equal(row?.remaining, null);
+});
