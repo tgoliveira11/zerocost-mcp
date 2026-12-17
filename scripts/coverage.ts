@@ -92,6 +92,7 @@ export function coverage(
 					: "reference-only";
 		return {
 			id,
+			accountAnchorRequired: r.resetBasis === "billing-cycle",
 			category,
 			dashboard,
 			missingAggregation,
@@ -135,6 +136,7 @@ export function coverage(
 		indicators: Object.fromEntries(
 			(
 				[
+					"accountAnchorRequired",
 					"dashboard",
 					"missingAggregation",
 					"missingReset",
@@ -162,6 +164,9 @@ export function coverage(
 					b &&
 					(a.p.id !== b.p.id ||
 						a.p.provider !== b.p.provider ||
+						(["commercial", "trial", "overage", "card", "name"] as const).some(
+							(k) => a.p[k] !== b.p[k],
+						) ||
 						changed(a.r, b.r))
 				);
 			}),

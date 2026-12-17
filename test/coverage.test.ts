@@ -90,3 +90,16 @@ test("ZC-147 empty universe, corrected, added and removed rules", () => {
 	rule.limit = rule.limit === "42" ? "43" : "42";
 	assert.deepEqual(coverage(c, a, day).delta.corrected, [rule.id]);
 });
+test("ZC-147 account requirements and eligibility-only edits remain visible", () => {
+	const c = structuredClone(a);
+	const p = c.plans[0];
+	p.commercial = p.commercial === "yes" ? "no" : "yes";
+	const r = coverage(c, a, day);
+	assert.deepEqual(r.delta.corrected, p.rules.map((x) => x.id).sort());
+	assert.equal(
+		r.indicators.accountAnchorRequired,
+		c.plans
+			.flatMap((x) => x.rules)
+			.filter((x) => x.resetBasis === "billing-cycle").length,
+	);
+});

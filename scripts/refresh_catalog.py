@@ -179,7 +179,7 @@ def main():
     started = time.monotonic()
     data, counts, failures = refresh(original, today, terms=observe_terms)
     health = dict(durationMs=int((time.monotonic()-started)*1000),
-                  failed=not any(counts[k] for k in ("observed_rules", "added", "term_updates")),
+                  failed=not any(counts.get(k) for k in ("observed_rules", "added", "term_updates", "dispute_updates")),
                   failures=len(failures), termFailures=len(counts["term_fetch_failures"]),
                   discovered=counts["added"])
     report = json.dumps({**counts, "retry_next_run": failures}, sort_keys=True)
