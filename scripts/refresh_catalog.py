@@ -182,6 +182,7 @@ def main():
                   failed=not any(counts.get(k) for k in ("observed_rules", "added", "term_updates", "dispute_updates")),
                   failures=len(failures), termFailures=len(counts["term_fetch_failures"]),
                   discovered=counts["added"])
+    counts["unresolved_definition"] = "Legacy aggregation, reset and freshness checks plus active disputes. See currentUnresolved for account-aware coverage."
     report = json.dumps({**counts, "retry_next_run": failures}, sort_keys=True)
     print(report)
     if os.getenv("GITHUB_STEP_SUMMARY"):
