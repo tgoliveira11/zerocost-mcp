@@ -2,7 +2,12 @@
 
 ## Unreleased
 
+## 1.10.0-rc.2 · 2026-12-18
+
 - fix: ZC-259 Verify the signed Linux publisher without third-party Actions and check repository policy before signed distribution.
+
+[Compare source changes](https://github.com/tgoliveira11/zerocost-mcp/compare/1dc0df786a6b9058e42dc92348dee814b22bf777...aac149be217764d9412d55794b1421ad339f6995)
+
 ## 1.10.0-rc.1 · 2026-12-18
 
 - fix: ZC-259 Keep MCP server metadata and the output schema on one version constant so longer release numbers preserve formatting.
