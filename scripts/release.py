@@ -157,6 +157,9 @@ def publish(head, prior, retry):
     require(result["ref"] == "refs/" + path and result["object"]["sha"] == head
             and reference(path) == head, "Production ref update unconfirmed")
     print("Production ref confirmed at " + head)
+    if os.environ.get("ZC_PROMOTION_OUTPUT") == "1":
+        with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+            print("promoted=" + head, file=out)
 
 
 def plan(last, head):

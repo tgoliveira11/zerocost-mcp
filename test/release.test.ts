@@ -277,19 +277,53 @@ test("AT-ENG-01 scope verification, catalog and manual release permissions", () 
 	const files = paths.stdout.trim().split("\n");
 	assert.deepEqual(files, [
 		".github/workflows/catalog-monitor.yml",
+		".github/workflows/distribution.yml",
 		".github/workflows/peer-check.yml",
 		".github/workflows/release.yml",
 		".github/workflows/verify.yml",
 	]);
 	for (const file of files) {
-		const yaml = readFileSync(file, "utf8");
+		const original = readFileSync(file, "utf8");
+		const distribution = file.endsWith("/distribution.yml");
+		const yaml = distribution
+			? original.replace("      id-token: write", "")
+			: original;
 		assert.doesNotMatch(
 			yaml,
 			/pull_request_target|workflow_run|write-all|secrets\.|self-hosted|id-token: write|packages: write|persist-credentials: true/,
 		);
-		for (const step of yaml.matchAll(/uses:\s+(\S+)/g))
+		for (const step of yaml.matchAll(/uses:\s+(\S+)/g)) {
+			if (
+				distribution &&
+				step[1] ===
+					"sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6"
+			)
+				continue;
 			assert.match(step[1], /^actions\/(checkout|setup-node)@[a-f0-9]{40}$/);
+		}
 		assert.match(yaml, /persist-credentials: false/);
+		if (distribution) {
+			assert.match(
+				original,
+				/  registry:\n    needs: verify\n    environment: mcp-registry\n    runs-on: ubuntu-latest\n    timeout-minutes: 8\n    permissions:\n      contents: read\n      id-token: write\n    steps:/,
+			);
+			assert.doesNotMatch(
+				yaml,
+				/: write|schedule:|pull_request|push:|secrets|^  release:/m,
+			);
+			assert.match(yaml, /workflow_dispatch:/);
+			assert.match(yaml, /github.event.repository.private == false/);
+			assert.match(yaml, /github.actor == 'tgoliveira11'/);
+			assert.match(yaml, /github.triggering_actor == 'tgoliveira11'/);
+			assert.match(yaml, /github.ref == 'refs\/heads\/main'/);
+			assert.match(yaml, /vars.ZC_DISTRIBUTION == 'enabled-v1'/);
+			assert.match(
+				yaml,
+				/vars.ZC_DISTRIBUTION_POLICY == 'approved-zero-increment-v1'/,
+			);
+			assert.match(yaml, /scripts.distribution_gate/);
+			continue;
+		}
 		if (file.endsWith("verify.yml")) assert.doesNotMatch(yaml, /: write/);
 		else if (file.endsWith("peer-check.yml")) {
 			assert.match(yaml, /workflow_dispatch:/);

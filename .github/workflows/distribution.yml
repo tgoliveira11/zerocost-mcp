@@ -1,0 +1,74 @@
+name: Confirmed release distribution
+run-name: Distribution at ${{ github.sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      release_id:
+        type: string
+        required: true
+      expiry:
+        type: string
+        required: true
+      proof:
+        type: string
+        required: true
+permissions: {}
+concurrency:
+  group: zerocost-registry-distribution
+  cancel-in-progress: false
+env:
+  ZC_DISTRIBUTION: ${{ vars.ZC_DISTRIBUTION }}
+  ZC_DISTRIBUTION_POLICY: ${{ vars.ZC_DISTRIBUTION_POLICY }}
+  ZC_SIGNER: ${{ vars.ZC_SIGNER }}
+  ZC_RELEASE_ID: ${{ inputs.release_id }}
+  ZC_EXPIRY: ${{ inputs.expiry }}
+  ZC_PROOF: ${{ inputs.proof }}
+jobs:
+  verify:
+    if: github.event.repository.private == false && github.repository == 'tgoliveira11/zerocost-mcp' && github.ref == 'refs/heads/main' && github.actor == 'tgoliveira11' && github.triggering_actor == 'tgoliveira11' && github.run_attempt == 1 && vars.ZC_DISTRIBUTION == 'enabled-v1' && vars.ZC_DISTRIBUTION_POLICY == 'approved-zero-increment-v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 -B -m scripts.distribution_gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Alert owner on incomplete run
+        if: failure() || cancelled()
+        run: |
+          echo "::error::Owner review required. Distribution incomplete. Reconcile read-only."
+          echo "### HOLD · $(date -u +%FT%TZ)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Commit $GITHUB_SHA · Registry and Glama completion unconfirmed. Treat missing metadata as unverified." >> "$GITHUB_STEP_SUMMARY"
+  registry:
+    needs: verify
+    environment: mcp-registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6
+        with:
+          cosign-release: v3.0.5
+      - id: deliver
+        run: python3 -B -m scripts.distribution_registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Glama version verified
+        if: steps.deliver.outputs.visible == 'yes'
+        run: echo "Exact listing version observed"
+      - name: Alert owner on incomplete run
+        if: failure() || cancelled()
+        run: |
+          echo "::error::Owner review required. Distribution incomplete. Reconcile read-only."
+          echo "### HOLD · $(date -u +%FT%TZ)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Commit $GITHUB_SHA · Registry and Glama completion unconfirmed. Treat missing metadata as unverified." >> "$GITHUB_STEP_SUMMARY"
