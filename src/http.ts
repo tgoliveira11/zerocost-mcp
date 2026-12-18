@@ -9,6 +9,7 @@ import {
 	admission,
 	instanceSecret,
 	peerKey,
+	peerWitness,
 	platformPeerKey,
 	rpcOperation,
 } from "./admission.ts";
@@ -329,6 +330,9 @@ function makeHandler(
 		},
 	);
 	const reserve = concurrency();
+	const witness = peerWitness(
+		direct ? process.env.ZEROCOST_PEER_WITNESS : undefined,
+	);
 	const policy = admission(limits),
 		secret = instanceSecret();
 	const serve = async (req: IncomingMessage, res: ServerResponse) => {
@@ -354,7 +358,17 @@ function makeHandler(
 				res,
 				mcp,
 				remote,
-				(tool) => policy.tool(key, tool),
+				(tool) => {
+					const retry = policy.tool(key, tool);
+					const marker = req.headersDistinct["x-zc-check"];
+					if (
+						direct &&
+						marker?.length === 1 &&
+						witness(key, tool, retry, marker[0])
+					)
+						res.setHeader("X-ZC-Observed", "yes");
+					return retry;
+				},
 				guard,
 			);
 		} catch (error) {
@@ -418,9 +432,19 @@ function validDeployment(direct: boolean) {
 		(!direct || /^[0-9a-f]{40}$/.test(VERCEL_GIT_COMMIT_SHA ?? ""))
 	);
 }
+let deployedDirect: boolean | undefined;
 let deployment: ReturnType<typeof makeHandler> | undefined;
 export function hosted(req: IncomingMessage, res: ServerResponse) {
-	deployment ??= createHostedHandler();
+	const setting = process.env.ZEROCOST_PEER_POLICY;
+	if (setting !== undefined && setting !== "direct-vercel-v1")
+		return fail(res, 503, "SERVICE_UNAVAILABLE");
+	const directVercel = setting === "direct-vercel-v1";
+	if (directVercel && !validDeployment(true))
+		return fail(res, 503, "SERVICE_UNAVAILABLE");
+	if (deployment && deployedDirect !== directVercel)
+		return fail(res, 503, "SERVICE_UNAVAILABLE");
+	deployedDirect = directVercel;
+	deployment ??= createHostedHandler({ directVercel });
 	return deployment.serve(req, res);
 }
 export async function startHttp(

@@ -1,0 +1,30 @@
+name: Single independent admission check
+on:
+  workflow_dispatch:
+    inputs:
+      approved_sha:
+        description: Exact deployed release commit on main
+        required: true
+        type: string
+      at:
+        description: UTC millisecond timestamp agreed with the first operator
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: peer-check
+  cancel-in-progress: false
+jobs:
+  independent:
+    if: github.repository == 'tgoliveira11/zerocost-mcp' && github.ref == 'refs/heads/main' && github.sha == inputs.approved_sha && github.actor == 'tgoliveira11' && github.triggering_actor == 'tgoliveira11' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check one independent operation
+        env:
+          CHECK_AT: ${{ inputs.at }}
+        run: node scripts/peer-check.mjs --independent "$CHECK_AT"
