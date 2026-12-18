@@ -28,6 +28,7 @@ class Reporting(TestCase):
         run.assert_not_called()
 
     @patch.object(registry.sys,"argv",["registry"])
+    @patch.object(registry, "event_context", new=lambda env: {})
     @patch.object(registry,"verify_request",return_value=E)
     @patch.object(registry,"deliver")
     @patch("scripts.distribution_glama.observe")
@@ -43,11 +44,44 @@ class Reporting(TestCase):
             observe.assert_not_called()
             self.assertIn("HOLD",target.read_text())
             deliver.return_value = registry.Result("ACTIVE","YES")
+            for status in ("MISSING", "DUPLICATE", "UNAVAILABLE", "STALE"):
+                target.write_text("")
+                observe.return_value = report.Observation(status)
+                self.assertRaises(ValueError, registry.main)
+                text = target.read_text()
+                self.assertIn("HOLD", text)
+                self.assertIn("ACTIVE", text)
+                self.assertIn(status, text)
+                self.assertFalse(output.exists())
             observe.return_value = report.Observation("VISIBLE")
             registry.main()
-            self.assertIn("PENDING",target.read_text())
-            self.assertFalse(output.exists())
+            self.assertEqual(output.read_text(), "visible=UNVERIFIED\n")
+            self.assertIn("CONNECTOR VISIBLE", target.read_text())
+            self.assertIn("version UNVERIFIED", target.read_text())
+            output.write_text("")
             observe.return_value = report.Observation("VISIBLE","VERIFIED")
             registry.main()
-            self.assertEqual(output.read_text(),"visible=yes\n")
+            self.assertEqual(output.read_text(),"visible=VERIFIED\n")
             self.assertNotIn("PRIVATE-DATA",target.read_text())
+
+    @patch.object(registry.sys, "argv", ["registry"])
+    @patch.object(registry, "event_context", new=lambda env: {})
+    @patch.object(registry, "verify_request", return_value=E)
+    @patch.object(registry, "deliver", return_value=registry.Result("ACTIVE", "YES"))
+    @patch("scripts.distribution_glama.observe")
+    def test_mismatch_alert_redacts_untrusted_version(self, observe, deliver, gate):
+        body = PAGE + "<dt>Version</dt><dd>UNTRUSTED-CANARY</dd>"
+        observe.return_value = report.parse(body.encode(), E.version)
+        with TemporaryDirectory() as tmp, redirect_stdout(StringIO()) as alerts:
+            target = Path(tmp) / "summary"
+            output = Path(tmp) / "output"
+            with patch.dict(report.os.environ, GITHUB_STEP_SUMMARY=str(target), GITHUB_OUTPUT=str(output)):
+                self.assertRaises(ValueError, registry.main)
+            summary = target.read_text()
+            self.assertIn("STALE", summary)
+            self.assertIn("MISMATCH", summary)
+            self.assertNotIn("UNTRUSTED-CANARY", summary + alerts.getvalue())
+            self.assertIn("::error::", alerts.getvalue())
+            self.assertFalse(output.exists())
+            deliver.assert_called_once_with(E)
+            observe.assert_called_once_with(E.version)

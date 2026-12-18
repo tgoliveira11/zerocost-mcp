@@ -94,7 +94,7 @@ def verified_tool(record, directory):
 
 def github(path, *args):
     check(os.environ.get("GH_HOST", "github.com") == "github.com")
-    return subprocess.run(["gh", "api", "--hostname", "github.com", f"repos/{REPO}/{path}", *args],
+    return subprocess.run(["gh", "api", "--hostname", "github.com", f"repos/{REPO}/{path}".rstrip("/"), *args],
                           capture_output=True, timeout=60, check=True).stdout
 
 

@@ -22,6 +22,7 @@ class Registry(TestCase):
     def setUp(self):
         self.read = self.enterContext(patch.object(r, "read"))
         self.invoke = self.enterContext(patch.object(r, "invoke"))
+        self.enterContext(patch.object(r, "event_context", return_value={}))
         self.gate = self.enterContext(patch.object(r, "verify_request", return_value=E))
         self.enterContext(patch.object(r, "verified_tool", side_effect=tool))
         self.enterContext(patch.object(r.time, "sleep"))
@@ -72,6 +73,24 @@ class Registry(TestCase):
         self.read.side_effect = [None, listing("1.8.0"), None, listing("1.9.0")]
         self.assertRaises(ValueError, r.deliver, E)
         self.assertEqual([c.args[1][0] for c in self.invoke.call_args_list], ["login","logout"])
+
+
+    def test_reconcile_uncertain_commit_does_not_retry_publication(self):
+        self.read.side_effect = [None, listing("1.8.0"), None, listing("1.8.0"), TimeoutError(), None, None]
+        self.invoke.side_effect = [None, TimeoutError(), None]
+        self.assertEqual(r.deliver(E).status, "UNKNOWN")
+        self.assertEqual([c.args[1][0] for c in self.invoke.call_args_list], ["login", "publish", "logout"])
+        self.assertEqual(self.read.call_count, 7)
+        self.invoke.reset_mock()
+        self.read.side_effect = [listing(), listing()]
+        self.assertEqual(r.deliver(E), r.Result("ACTIVE", "YES"))
+        self.invoke.assert_not_called()
+
+    def test_identical_stable_release_needs_no_publish(self):
+        stable = verify(*sample("v1.9.0"))
+        self.read.side_effect = [listing(stable.version), listing(stable.version)]
+        self.assertEqual(r.deliver(stable), r.Result("ACTIVE", "YES"))
+        self.invoke.assert_not_called()
 
 
 class Transport(TestCase):

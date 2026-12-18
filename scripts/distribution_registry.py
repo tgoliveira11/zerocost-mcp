@@ -10,7 +10,7 @@ import time
 import sys
 from urllib.parse import quote
 
-from scripts.distribution_gate import verify_request
+from scripts.distribution_gate import event_context, verify_request
 from scripts.distribution_manifest import NAME, TAG, check, digest, verified_tool
 
 HOST = "registry.modelcontextprotocol.io"
@@ -124,7 +124,7 @@ def deliver(record):
     with TemporaryDirectory() as tmp:
         work = Path(tmp)
         binary, path = verified_tool(record, work)
-        check(verify_request(os.environ) == record)
+        check(verify_request(event_context(os.environ)) == record)
         try:
             invoke(binary, ["login", "github-oidc"], work, oidc=True)
             second = inspect(record)
@@ -132,7 +132,7 @@ def deliver(record):
                 result = second
             else:
                 check(previous == read("latest"))
-                check(verify_request(os.environ) == record)
+                check(verify_request(event_context(os.environ)) == record)
                 check(digest(path.read_bytes()) == record.manifest and path.read_bytes() == record.data())
                 try:
                     invoke(binary, ["publish", "--retry-timeout", "0", "server.json"], work)
@@ -159,23 +159,23 @@ def main():
         return
     from scripts.distribution_glama import Observation, observe
     from scripts.distribution_report import report
-    record = verify_request(os.environ)
+    record = verify_request(event_context(os.environ))
     result = Result("HOLD")
     observation = Observation("NOT_CHECKED")
     try:
         result = deliver(record)
         check(result.status == "ACTIVE")
         observation = observe(record.version)
-        check(observation.status != "DUPLICATE")
-        if observation.version == "VERIFIED":
+        if observation.accepted:
             with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-                print("visible=yes", file=output)
+                print("visible=" + observation.version, file=output)
     finally:
         report(record, result, observation)
+    check(observation.accepted)
 
 
 if __name__ == "__main__":
     try:
         main()
     except Exception:
-        raise SystemExit("Registry HOLD. Reconcile read-only before any further decision.") from None
+        raise SystemExit("Distribution HOLD. Reconcile read-only before any further decision.") from None

@@ -16,7 +16,7 @@ VERSION = "1.7.0-rc.1"
 REPO = "tgoliveira11/zerocost-mcp"
 OWNER = {"id": 46231393, "login": "tgoliveira11"}
 REPOSITORY = {"id": 1499972621, "owner": OWNER, "default_branch": "main", "full_name": REPO}
-RUN = dict(id=456, head_sha=HEAD, head_branch="main", event="workflow_dispatch",
+RUN = dict(run_attempt=1, id=456, head_sha=HEAD, head_branch="main", event="workflow_dispatch",
            path=".github/workflows/release.yml", actor=OWNER, triggering_actor=OWNER,
            status="completed", conclusion="success")
 RELEASE = dict(id=7, target_commitish=HEAD, tag_name="v" + VERSION,
@@ -204,7 +204,7 @@ class Launcher(TestCase):
         self.recover.assert_not_called()
 
     def test_run_mismatch_and_timeout(self):
-        for change in (dict(head_sha=OTHER), dict(head_branch="dev"), dict(triggering_actor={"id": 1}),
+        for change in (dict(run_attempt=2), dict(head_sha=OTHER), dict(head_branch="dev"), dict(triggering_actor={"id": 1}),
                        dict(conclusion="failure"), dict(event="push"), dict(path="other.yml")):
             self.api.side_effect = [{**RUN, **change}]
             with self.assertRaises(ValueError):
@@ -273,3 +273,60 @@ class Launcher(TestCase):
         self.process.assert_called_once()
         self.recover.assert_called_once_with("confirm", HEAD)
         self.assertEqual(json.loads(self.process.call_args.kwargs["input"])["serving"], OTHER)
+
+    def test_candidate_in_flight_requires_fresh_ready_evidence(self):
+        self.production.side_effect = [OLD, launcher.DeploymentPending(HEAD), HEAD]
+        launcher.publish(HEAD)
+        self.sleep.assert_called_once_with(15)
+        self.process.assert_called_once()
+        self.recover.assert_called_once_with("confirm", HEAD)
+
+    def test_pending_drift_aborts(self):
+        self.production.side_effect = [OLD, launcher.DeploymentPending(OTHER)]
+        with self.assertRaises(ValueError):
+            launcher.publish(HEAD)
+        self.recover.assert_not_called()
+        self.sleep.assert_not_called()
+
+    def test_lost_confirmation_requires_exact_readback(self):
+        self.call.side_effect = [STABLE, STAGED, CONFIRMED]
+        self.production.side_effect = [OLD, HEAD, HEAD]
+        self.recover.side_effect = TimeoutError()
+        self.assertEqual(launcher.publish(HEAD), "Confirmed exact revision on both production aliases")
+        self.process.assert_called_once()
+        self.recover.assert_called_once_with("confirm", HEAD)
+        self.assertTrue(all(c.args == ("inspect",) for c in self.call.call_args_list))
+
+    def test_ambiguous_confirmation_never_repeats_write(self):
+        self.recover.side_effect = ConnectionError()
+        for change in (dict(phase="staged"), dict(previous=OTHER), dict(primary=OTHER),
+                       dict(candidate=OTHER), dict(releaseId=8), dict(expiresAt=0)):
+            self.recover.reset_mock()
+            self.call.side_effect = [{**CONFIRMED, **change}]
+            with self.assertRaises(ValueError):
+                launcher.confirm_staged(STAGED)
+            self.recover.assert_called_once_with("confirm", HEAD)
+        self.process.assert_not_called()
+
+
+class Visibility(TestCase):
+    def test_short_lived_404_retries_only_exact_read(self):
+        failure = launcher.subprocess.CalledProcessError(1, "gh", output="HTTP/2.0 404 Not Found\n")
+        success = "HTTP/2.0 200 OK\nX: test\n\n" + json.dumps(RUN)
+        with patch.object(launcher.subprocess, "check_output", side_effect=[failure, success]) as read, \
+                patch.object(launcher.time, "sleep") as sleep:
+            launcher.await_run("456", HEAD)
+            self.assertEqual(read.call_count, 2)
+            self.assertEqual(read.call_args_list[0], read.call_args_list[1])
+            self.assertEqual(read.call_args.args[0][-1], f"repos/{REPO}/actions/runs/456")
+            sleep.assert_called_once_with(1)
+
+    def test_visibility_exhaustion_and_other_errors(self):
+        for status, attempts in ((404, 4), (403, 1), (502, 1)):
+            failure = launcher.subprocess.CalledProcessError(1, "gh", output=f"HTTP/2.0 {status} error\n")
+            with patch.object(launcher.subprocess, "check_output", side_effect=failure) as read, \
+                    patch.object(launcher.time, "sleep") as sleep:
+                with self.assertRaises(launcher.subprocess.CalledProcessError):
+                    launcher.await_run("456", HEAD)
+                self.assertEqual(read.call_count, attempts)
+                self.assertEqual(sleep.call_count, attempts - 1)

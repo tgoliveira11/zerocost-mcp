@@ -28,13 +28,13 @@ def summary(record, registry, glama, phase):
 
 
 def report(record, registry, glama):
-    pending = registry.status == "ACTIVE" and glama.version != "VERIFIED" and glama.status != "DUPLICATE"
-    phase = "PENDING local observation" if pending else (
-        "VERIFIED" if registry.status == "ACTIVE" and glama.version == "VERIFIED" else "HOLD")
+    accepted = registry.status == "ACTIVE" and glama.accepted
+    phase = "CONNECTOR VISIBLE" if accepted else "HOLD"
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as target:
         print(summary(record, registry, glama, phase), file=target)
-    if pending:
-        print("::warning::Owner action required. Glama version pending local verification.")
+    if not accepted:
+        print("::error::Distribution incomplete. Review the channel summary and reconcile read-only. "
+              "Do not republish or redeploy.")
 
 
 def replay(release, tag, archive, sums, exact, latest, page):
