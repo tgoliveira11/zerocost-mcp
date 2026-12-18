@@ -2,6 +2,8 @@
 
 [ZC-229](https://tgoliveira11.atlassian.net/browse/ZC-229) · [ZC-230](https://tgoliveira11.atlassian.net/browse/ZC-230) · [ZC-232](https://tgoliveira11.atlassian.net/browse/ZC-232) · [ZC-234](https://tgoliveira11.atlassian.net/browse/ZC-234) · [ZC-236](https://tgoliveira11.atlassian.net/browse/ZC-236)
 
+For future decisions see [commercial domain migration](ZC-239.md) and [MCP Registry publisher identity](ZC-240.md). Both are research recommendations.
+
 ## Endpoint selection
 
 [ZC-233](https://tgoliveira11.atlassian.net/browse/ZC-233) and [ZC-235](https://tgoliveira11.atlassian.net/browse/ZC-235) · Use the currently published address in the [client setup guide](../USAGE.md). Both domains passed production verification on 2026-12-17 with release v1.4.0-rc.1. All 18 tools returned the expected REST and MCP results. The two origins served identical OpenAPI and HTML files. The Vercel address remains a direct fallback with no automatic replay.

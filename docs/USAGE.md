@@ -10,6 +10,8 @@ For the [provider directory](https://zerocost.tgoliveira11.tech/providers) or [s
 
 When enabled, [operational metrics](engineering/ZC-254.md) count every eligible hosted call. Use local CLI or stdio to avoid hosted processing.
 
+Operators can [replay catalog coverage](engineering/ZC-249.md) or [assess scheduled monitor summaries](engineering/ZC-250.md) offline. Neither report accesses providers or requires a telemetry account.
+
 ## Choose a mode
 
 | Goal | Entry point | Data |

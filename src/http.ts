@@ -9,6 +9,7 @@ import {
 	admission,
 	instanceSecret,
 	peerKey,
+	platformPeerKey,
 	rpcOperation,
 } from "./admission.ts";
 import { toolBudget } from "./budgets.ts";
@@ -24,12 +25,24 @@ import {
 import { canCountCall, settleBundle } from "./hosted-metrics.ts";
 import { serverFor } from "./mcp.ts";
 import { loadActiveCatalog, publicCatalog } from "./release.ts";
-import type { resourcePolicy } from "./resources.ts";
 import { observe, observeRejection } from "./telemetry.ts";
 import { matches, validator } from "./validators.ts";
 
+type Guard = { allows(operation: string): boolean };
+function permitted(guard: Guard, operation: string) {
+	try {
+		const decision = guard.allows(operation);
+		if (decision === true) return true;
+		// A malformed asynchronous guard can never authorize a request.
+		if (typeof decision !== "boolean")
+			void Promise.resolve(decision).catch(() => {});
+	} catch {
+		/* Fail closed without exposing the cause. */
+	}
+	return false;
+}
 const host = "127.0.0.1";
-// Only hosted() reaches this branch after verifying the production environment and ref.
+// A hosted handler reaches this branch after verifying the production environment and ref.
 // The platform's preferred production URL can change when a domain is attached.
 function acceptsAuthority(authority: string) {
 	if (
@@ -131,7 +144,7 @@ async function handle(
 	mcp: ReturnType<typeof createMcpHandler>,
 	remote: boolean,
 	charge: (tool: string) => number,
-	guard?: ReturnType<typeof resourcePolicy>,
+	guard?: Guard,
 ) {
 	const authority = remote
 		? req.headers.host
@@ -231,7 +244,7 @@ async function handle(
 				: "get_catalog_status");
 	const operation = rpc ? rpcOperation(body) : name;
 	if (
-		(guard && !guard.allows(operation)) ||
+		(guard && !permitted(guard, operation)) ||
 		(remote &&
 			fleetConfigured() &&
 			!operationsMode() &&
@@ -303,7 +316,8 @@ async function handle(
 function makeHandler(
 	remote: boolean,
 	limits: Parameters<typeof admission>[0] = {},
-	guard?: ReturnType<typeof resourcePolicy>,
+	guard?: Guard,
+	direct = false,
 ) {
 	const mcp = createMcpHandler(
 		() => serverFor(remote ? publicCatalog : loadActiveCatalog, "mcp"),
@@ -320,12 +334,15 @@ function makeHandler(
 	const serve = async (req: IncomingMessage, res: ServerResponse) => {
 		res.setHeader("Cache-Control", "no-store");
 		res.setHeader("X-Content-Type-Options", "nosniff");
+		if (remote && !validDeployment(direct))
+			return fail(res, 503, "SERVICE_UNAVAILABLE");
 		const wait = policy.request();
 		if (wait) {
 			res.setHeader("Retry-After", wait);
 			return fail(res, 429, "RATE_LIMITED");
 		}
-		const key = peerKey(req, secret);
+		const key = direct ? platformPeerKey(req, secret) : peerKey(req, secret);
+		if (key === null) return fail(res, 403, "FORBIDDEN");
 		const release = reserve(key);
 		if (!release) {
 			res.setHeader("Retry-After", 1);
@@ -365,25 +382,51 @@ function makeHandler(
 	};
 	return { serve, close: () => mcp.close() };
 }
+// Only trusted operator code can configure controls. No request option.
+export function createHostedHandler({
+	limits = {},
+	guard,
+	directVercel = false,
+}: {
+	limits?: Parameters<typeof admission>[0];
+	guard?: Guard;
+	directVercel?: boolean;
+} = {}) {
+	if (
+		typeof directVercel !== "boolean" ||
+		(directVercel && !validDeployment(true))
+	)
+		throw Error("UNVERIFIED_INGRESS");
+	if (guard !== undefined && (!guard || typeof guard.allows !== "function"))
+		throw Error("INVALID_GUARD");
+	return makeHandler(true, limits, guard, directVercel);
+}
+function validDeployment(direct: boolean) {
+	const { VERCEL, VERCEL_ENV, VERCEL_GIT_COMMIT_REF, VERCEL_GIT_COMMIT_SHA } =
+		process.env;
+	if (
+		!direct &&
+		[VERCEL, VERCEL_ENV, VERCEL_GIT_COMMIT_REF, VERCEL_GIT_COMMIT_SHA].every(
+			(value) => value === undefined,
+		)
+	)
+		return true;
+	return (
+		VERCEL === "1" &&
+		VERCEL_ENV === "production" &&
+		VERCEL_GIT_COMMIT_REF === "vercel-production" &&
+		(!direct || /^[0-9a-f]{40}$/.test(VERCEL_GIT_COMMIT_SHA ?? ""))
+	);
+}
 let deployment: ReturnType<typeof makeHandler> | undefined;
 export function hosted(req: IncomingMessage, res: ServerResponse) {
-	if (
-		(process.env.VERCEL ||
-			process.env.VERCEL_ENV ||
-			process.env.VERCEL_GIT_COMMIT_REF ||
-			process.env.VERCEL_GIT_COMMIT_SHA) &&
-		(process.env.VERCEL !== "1" ||
-			process.env.VERCEL_ENV !== "production" ||
-			process.env.VERCEL_GIT_COMMIT_REF !== "vercel-production")
-	)
-		return fail(res, 503, "SERVICE_UNAVAILABLE");
-	deployment ??= makeHandler(true);
+	deployment ??= createHostedHandler();
 	return deployment.serve(req, res);
 }
 export async function startHttp(
 	port = 0,
 	limits: Parameters<typeof admission>[0] = {},
-	guard?: ReturnType<typeof resourcePolicy>,
+	guard?: Guard,
 ) {
 	if (!Number.isInteger(port) || port < 0 || port > 65535)
 		throw new RangeError("INVALID_PORT");

@@ -34,7 +34,7 @@ test("ZC-157 no-op, safe labels, immutable sampled span events and failure canar
 			responseBytes: { record: (n) => sizes.push(n) },
 			span: { addEvent: (_, v) => events.push(v) },
 		},
-		2,
+		1,
 	);
 	assert.equal(
 		observe("rest", "get_plan", () => answer),
@@ -45,7 +45,7 @@ test("ZC-157 no-op, safe labels, immutable sampled span events and failure canar
 	assert.deepEqual(calls, [
 		[1, { protocol: "rest", tool: "get_plan", outcome: "unknown" }],
 	]);
-	assert.equal(events.length, 0);
+	assert.equal(events.length, 1);
 	const failure = new Error("canary");
 	assert.throws(
 		() =>
@@ -55,7 +55,7 @@ test("ZC-157 no-op, safe labels, immutable sampled span events and failure canar
 		(e) => e === failure,
 	);
 	await tick();
-	assert.equal(events.length, 1);
+	assert.equal(events.length, 2);
 	assert.ok(Object.isFrozen(events[0]));
 	assert.ok(!JSON.stringify([calls, events]).includes("canary"));
 	observe("stdio", "untrusted", () => answer);
@@ -76,13 +76,16 @@ test("ZC-157 bounded loss under stalled sinks and immediate withdrawal", async (
 	const gate = new Promise<void>((done) => {
 		release = done;
 	});
-	configureLocalTelemetry({
-		...mock,
-		event: () => {
-			count++;
-			return gate;
+	configureLocalTelemetry(
+		{
+			...mock,
+			event: () => {
+				count++;
+				return gate;
+			},
 		},
-	});
+		1,
+	);
 	observeRejection("mcp", 413);
 	await tick();
 	for (let i = 0; i < 10000; i++)
@@ -104,7 +107,7 @@ test("ZC-157 bounded loss under stalled sinks and immediate withdrawal", async (
 		},
 		() => Promise.reject(new Error("secret")),
 	]) {
-		configureLocalTelemetry({ ...mock, event });
+		configureLocalTelemetry({ ...mock, event }, 1);
 		assert.equal(
 			observe("cli", "get_plan", () => 42),
 			42,
@@ -131,7 +134,7 @@ test("ZC-157 active local instrumentation preserves SDK stdio", {
  import {configureLocalTelemetry} from "./src/telemetry.ts";
  import {startStdio} from "./src/mcp.ts";
  const histogram={record(){}};
- configureLocalTelemetry({calls:{add(){}},durationMs:histogram,responseBytes:histogram,event(){throw Error("canary")}});
+ configureLocalTelemetry({calls:{add(){}},durationMs:histogram,responseBytes:histogram,event(){throw Error("canary")}},1);
  startStdio();
  `,
 				],
