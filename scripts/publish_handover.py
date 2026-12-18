@@ -8,12 +8,14 @@ import re
 import subprocess
 import sys
 import time
-from http.client import HTTPSConnection
+from http.client import HTTPException, HTTPSConnection
 
 if __package__:
+    from .handover_vercel import DeploymentPending
     from . import release as git
     from .reconcile_release import credential, recover, call, production
 else:
+    from handover_vercel import DeploymentPending
     import release as git
     from reconcile_release import credential, recover, call, production
 
@@ -72,7 +74,22 @@ def dispatch(inputs):
 
 
 def api(path):
-    return json.loads(git.run("gh", "api", path))
+    if not re.fullmatch(f"repos/{REPO}/actions/runs/[1-9][0-9]*", path):
+        return json.loads(git.run("gh", "api", path))
+    # A freshly returned run URL can precede API visibility. Retry this GET only.
+    for attempt in range(4):
+        try:
+            raw = subprocess.check_output(["gh", "api", "--hostname", "github.com",
+                                           "--include", path], text=True, timeout=15,
+                                          stderr=subprocess.DEVNULL)
+        except subprocess.CalledProcessError as error:
+            if attempt == 3 or not re.match(r"HTTP/[^ ]+ 404(?: |\n)", error.output or ""):
+                raise
+            time.sleep(2 ** attempt)
+            continue
+        status, _, body = raw.partition("\n\n")
+        git.require(re.match(r"HTTP/[^ ]+ 200(?: |$)", status.split("\n")[0]), "Missing run")
+        return json.loads(body)
 
 
 def validate_identity(head):
@@ -90,7 +107,7 @@ def validate_identity(head):
 def await_run(run_id, head):
     for _ in range(100):
         run = api(f"repos/{REPO}/actions/runs/{run_id}")
-        git.require(str(run["id"]) == run_id and run["head_sha"] == head
+        git.require(run["run_attempt"] == 1 and str(run["id"]) == run_id and run["head_sha"] == head
                     and run["head_branch"] == "main" and run["event"] == "workflow_dispatch"
                     and run["path"] == ".github/workflows/release.yml"
                     and run["actor"]["id"] == run["triggering_actor"]["id"] == 46231393,
@@ -112,6 +129,26 @@ def published_sha(row):
     sha = git.reference("tags/" + tag)
     git.require(sha == row["target_commitish"], "Release tag drift")
     return sha
+
+
+def confirm_staged(pair):
+    head = pair["candidate"]
+    started = int(time.time() * 1000)
+    try:
+        recover("confirm", head)
+        return
+    except (OSError, HTTPException):
+        # The coordinator might have committed before the connection dropped.
+        # Never issue another confirm. Require fresh proof of the exact transition.
+        pass
+    final = call("inspect")
+    git.require(final["phase"] == "confirmed" and final["primary"] == final["candidate"] == head
+                and final["previous"] == pair["previous"] and final["releaseId"] == pair["releaseId"]
+                and type(final["expiresAt"]) is int
+                and started - 5000 <= final["expiresAt"] - 1800000 <= time.time() * 1000 + 5000
+                and git.reference("heads/vercel-production") == head and production() == head,
+                "Confirmation unverified. Inspect existing pair.")
+    git.current(head)
 
 
 def publish(head):
@@ -156,41 +193,44 @@ def publish(head):
         return "Already confirmed"
     git.require(pair["primary"] == previous, "Staging mismatch")
     for _ in range(20):
-        live = production()
+        try:
+            live = production()
+        except DeploymentPending as pending:
+            git.require(pending.sha == head, "Unexpected pending deployment")
+            time.sleep(15)
+            continue
         if live == head:
-            recover("confirm", head)
+            confirm_staged(pair)
             return "Confirmed exact revision on both production aliases"
         git.require(live == previous, "Unexpected production deployment")
         time.sleep(15)
     raise TimeoutError()
 
 
+def orchestrate(head, resume=False):
+    from scripts.distribution_gate import configured, launch, preflight
+    validate_identity(head)
+    enabled = configured()
+    if enabled:
+        preflight()
+    if resume:
+        git.require(enabled, "Distribution disabled")
+    else:
+        result = publish(head)
+        print(result, flush=True)
+        if not enabled or result == "Already confirmed":
+            return
+    url = launch(head)
+    git.require(url.startswith("https://"), "Prior dispatch. Reconcile read-only.")
+    print(url, flush=True)
+
+
 if __name__ == "__main__":
     try:
-        if (sys.argv[2:] not in ([], ["--distribute"], ["--resume-distribution"]) or len(sys.argv) < 2 or not sys.stdin.isatty() or "CI" in os.environ
-                or any(k.startswith(("GITHUB_", "VERCEL")) for k in os.environ)):
+        if (sys.argv[2:] not in ([], ["--resume-distribution"]) or len(sys.argv) < 2 or not sys.stdin.isatty()
+                or "CI" in os.environ or any(k.startswith(("GITHUB_", "VERCEL")) for k in os.environ)):
             raise ValueError()
-        distribute = bool(sys.argv[2:])
-        if distribute:
-            sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-            from scripts.distribution_gate import cleared, launch, policy_preflight
-            git.require(cleared(os.environ), "Distribution disabled")
-            validate_identity(sys.argv[1])
-            policy_preflight()
-        if sys.argv[2:] == ["--resume-distribution"]:
-            validate_identity(sys.argv[1])
-        else:
-            result = publish(sys.argv[1])
-            print(result)
-            if result == "Already confirmed":
-                sys.exit(0)
-        if distribute:
-            from scripts.distribution_glama import watch
-            url = launch(sys.argv[1])
-            print(url, flush=True)
-            if not url.startswith("https://"):
-                sys.exit("Prior dispatch. Reconcile read-only.")
-            if watch(sys.argv[1], url).version != "VERIFIED":
-                sys.exit("Glama incomplete. Inspect channel evidence without republishing.")
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        orchestrate(sys.argv[1], bool(sys.argv[2:]))
     except Exception:
         sys.exit("HOLD. Verify existing workflow, release and aliases before resuming the same revision.")

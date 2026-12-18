@@ -30,6 +30,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
+    outputs:
+      binding: ${{ steps.operation.outputs.binding }}
     if: github.repository == 'tgoliveira11/zerocost-mcp' && github.ref == 'refs/heads/main' && github.actor == 'tgoliveira11' && github.triggering_actor == 'tgoliveira11'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -53,6 +55,8 @@ jobs:
       - name: Apply the selected operation
         id: operation
         env:
+          ZC_DISTRIBUTION: ${{ vars.ZC_DISTRIBUTION }}
+          ZC_DISTRIBUTION_POLICY: ${{ vars.ZC_DISTRIBUTION_POLICY }}
           ZC_PROMOTION_OUTPUT: "1"
           GH_TOKEN: ${{ github.token }}
           OPERATION: ${{ inputs.operation }}
@@ -60,3 +64,12 @@ jobs:
       - name: Production ref advanced
         if: inputs.operation == 'publish' && steps.operation.outputs.promoted == github.sha
         run: echo 'Verified release promotion'
+  evidence:
+    needs: release
+    if: github.event.repository.private == false && inputs.operation == 'publish' && needs.release.outputs.binding != ''
+    name: Distribution ${{ needs.release.outputs.binding }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 1
+    steps:
+      - run: echo 'Recorded promotion commitment'

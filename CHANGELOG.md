@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: ZC-260 ZC-261 ZC-262 Automate release distribution after verified production confirmation with one-time evidence, isolated OIDC and read-only reconciliation.
+
 ## 1.10.0-rc.2 · 2026-12-18
 
 - fix: ZC-259 Verify the signed Linux publisher without third-party Actions and check repository policy before signed distribution.

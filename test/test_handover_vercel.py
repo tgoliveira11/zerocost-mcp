@@ -97,3 +97,16 @@ class HandoverVercel(TestCase):
             self.run_cli.side_effect = [failure]
             with self.assertRaisesRegex(ValueError, "^Production deployment evidence unavailable or inconsistent$"):
                 verifier.production()
+
+    def test_pending_is_never_ready_and_requires_bound_source(self):
+        for change in ({"readyState": "BUILDING"}, {"readyState": "QUEUED"}, {"alias": []}):
+            with self.assertRaises(verifier.DeploymentPending) as error:
+                self.query(details={**DETAILS, **change})
+            self.assertEqual(error.exception.sha, SHA)
+        for change in ({"readyState": "ERROR"}, {"readyState": "CANCELED"},
+                       {"readyState": "BUILDING", "projectId": "prj_other"},
+                       {"readyState": "QUEUED", "env": []},
+                       {"readyState": "BUILDING", "meta": dict(META, githubCommitRef="main")}):
+            with self.assertRaises(ValueError) as error:
+                self.query(details={**DETAILS, **change})
+            self.assertNotIsInstance(error.exception, verifier.DeploymentPending)

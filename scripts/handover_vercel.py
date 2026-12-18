@@ -13,6 +13,14 @@ _FLEET = {"ZEROCOST_FLEET", "ZEROCOST_FLEET_ORIGIN", "ZEROCOST_FLEET_TOKEN",
           "ZEROCOST_FLEET_SHA"}
 
 
+class DeploymentPending(ValueError):
+    """A known in-flight state, never sufficient to establish readiness."""
+
+    def __init__(self, sha):
+        super().__init__(_ERROR)
+        self.sha = sha
+
+
 def _require(condition):
     if not condition:
         raise ValueError(_ERROR)
@@ -80,16 +88,24 @@ def production() -> str:
         target = current["targets"]["production"]
         deployment_id = target["id"]
         _require(re.fullmatch(r"dpl_[A-Za-z0-9]{1,128}", deployment_id))
-        _require(target.get("readyState", "READY") == "READY")
         deployment = _metadata(f"/v13/deployments/{deployment_id}", team)
         _require(deployment["id"] == deployment_id and deployment["projectId"] == project
-                 and deployment["name"] == _NAME and deployment["readyState"] == "READY"
+                 and deployment["name"] == _NAME
                  and deployment["target"] == "production")
-        _require(isinstance(deployment["alias"], list) and _ALIASES.issubset(deployment["alias"]))
+        sha = _verify_source(target, deployment, current.get("link"))
+        states = (target.get("readyState", "READY"), deployment["readyState"])
+        _require(all(state in ("READY", "QUEUED", "INITIALIZING", "BUILDING", "PENDING")
+                     for state in states))
+        aliases = deployment["alias"]
+        _require(isinstance(aliases, list) and all(isinstance(a, str) for a in aliases))
         keys = deployment["env"]
         _require(isinstance(keys, list) and all(isinstance(k, str) for k in keys)
                  and _FLEET.issubset(keys))
-        return _verify_source(target, deployment, current.get("link"))
+        if states != ("READY", "READY") or not _ALIASES.issubset(aliases):
+            raise DeploymentPending(sha)
+        return sha
+    except DeploymentPending:
+        raise
     except (ValueError, LookupError, TypeError, AttributeError, OSError,
             subprocess.SubprocessError, RecursionError):
         # CLI errors and JSON failures can contain identifiers or sensitive content.

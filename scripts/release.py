@@ -112,6 +112,7 @@ def check_publication(head, tag, body, assets, prior):
     if prior:
         require(reference("tags/" + prior[0]["tag_name"]) == released_commit(prior),
                 "Prior release tag drift")
+    return release
 
 
 def synchronize(action, previous, head, version):
@@ -142,12 +143,18 @@ def publish(head, prior, retry):
         print(run("gh", "release", "create", tag, "--verify-tag", "--target", head, "--title", tag,
                   "--notes", body, *(["--prerelease"] if "-rc." in version else []),
                   *(str(Path("release-artifacts") / name) for name in assets)))
-    check_publication(head, tag, body, assets, prior)
+    row = check_publication(head, tag, body, assets, prior)
     current(head)
     require(reference(path) == before, "Production advanced during verification")
     if before == head:
         print("Published release already promoted.")
         return
+    binding = None
+    if os.environ.get("ZC_PROMOTION_OUTPUT") == "1":
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from scripts.distribution_gate import cleared, marker
+        if cleared(os.environ):
+            binding = marker(row, head, Path("release-artifacts"), os.environ)
     synchronize("stage", expected, head, version)
     current(head)
     require(reference(path) == before, "Production changed while staging")
@@ -160,6 +167,8 @@ def publish(head, prior, retry):
     if os.environ.get("ZC_PROMOTION_OUTPUT") == "1":
         with open(os.environ["GITHUB_OUTPUT"], "a") as out:
             print("promoted=" + head, file=out)
+            if binding:
+                print("binding=" + binding, file=out)
 
 
 def plan(last, head):

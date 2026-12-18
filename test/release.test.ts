@@ -299,7 +299,7 @@ test("AT-ENG-01 scope verification, catalog and manual release permissions", () 
 		if (distribution) {
 			assert.match(
 				original,
-				/  registry:\n    needs: verify\n    environment: mcp-registry\n    runs-on: ubuntu-latest\n    timeout-minutes: 8\n    permissions:\n      contents: read\n      id-token: write\n    steps:/,
+				/  registry:\n    needs: verify\n    environment: mcp-registry-automatic\n    runs-on: ubuntu-latest\n    timeout-minutes: 8\n    permissions:\n      contents: read\n      id-token: write\n    steps:/,
 			);
 			assert.doesNotMatch(
 				yaml,
@@ -310,7 +310,7 @@ test("AT-ENG-01 scope verification, catalog and manual release permissions", () 
 			assert.match(yaml, /github.actor == 'tgoliveira11'/);
 			assert.match(yaml, /github.triggering_actor == 'tgoliveira11'/);
 			assert.match(yaml, /github.ref == 'refs\/heads\/main'/);
-			assert.match(yaml, /vars.ZC_DISTRIBUTION == 'enabled-v1'/);
+			assert.match(yaml, /vars.ZC_DISTRIBUTION == 'automatic-v2'/);
 			assert.match(
 				yaml,
 				/vars.ZC_DISTRIBUTION_POLICY == 'approved-zero-increment-v1'/,
