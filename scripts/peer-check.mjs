@@ -1,7 +1,6 @@
 // Bounded owner-operated verification only. Never log addresses, headers or bodies.
 
 import { execFileSync } from "node:child_process";
-import { createHash, createHmac } from "node:crypto";
 import { pathToFileURL } from "node:url";
 
 const design = {
@@ -24,82 +23,127 @@ const design = {
 		},
 	],
 };
-export async function check(role, at, send, now, sleep, record) {
-	if (!["--primary", "--independent"].includes(role) || !/^\d{13}$/.test(at))
+function schedule(role, at, sha, now) {
+	if (
+		!["--primary", "--independent"].includes(role) ||
+		!/^\d{13}$/.test(at) ||
+		!/^[0-9a-f]{40}$/.test(sha ?? "")
+	)
 		throw Error();
 	const target = Number(at);
-	const first = target - (role === "--primary" ? 32000 : 0);
-	if (first < now() || target - now() > 150000) throw Error();
+	const first = target - (role === "--primary" ? 37000 : 0);
+	if (target % 60000 !== 40000 || first < now || target - now > 150000)
+		throw Error();
+	return { target, first };
+}
+
+// The operator observes delivery independently of routing. Every response must
+// identify the approved release and shared limiter. Never emit raw diagnostics.
+export async function check(role, at, sha, send, now, sleep, record) {
+	const { target, first } = schedule(role, at, sha, now());
+	const origin =
+		role === "--primary"
+			? "https://zerocost.tgoliveira11.tech"
+			: "https://zerocost-mcp.vercel.app";
 	async function wait(t) {
 		await sleep(Math.max(0, t - now()));
-		if (now() < t || now() > t + 1500) throw Error();
+		const current = now();
+		if (current < t || current > t + 1500) throw Error();
 	}
-	async function attempt(expected, rpc = false, firstCall = false) {
+	async function attempt(expected, rpc = false) {
 		const start = now();
-		const response = await send(rpc, expected === 429, firstCall);
-		const status = response.status;
-		const end = now();
-		const retry = response.headers.get("retry-after");
-		if (
-			(firstCall || expected === 429 || role === "--independent") &&
-			response.headers.get("x-zc-observed") !== "yes"
-		)
-			throw Error();
-		if (
-			status !== expected ||
-			(expected === 429 && (!/^[1-9]\d?$/.test(retry) || Number(retry) > 60))
-		)
-			throw Error();
-		if (expected === 429 && (await response.json()).error !== "RATE_LIMITED")
-			throw Error();
-		if (expected === 200 && !(await response.json())?.result) throw Error();
-		record({
-			start,
-			end,
-			status,
-			retrySeconds: expected === 429 ? Number(retry) : null,
-		});
-		return Number(retry);
+		const deadline =
+			role === "--independent"
+				? target + 6000
+				: rpc || expected === 200
+					? target
+					: target + 15000;
+		if (start + 4000 >= deadline) throw Error();
+		let status = null,
+			retrySeconds = null,
+			failure = "network";
+		try {
+			const response = await send(
+				(expected === 429 && !rpc
+					? "https://zerocost-mcp.vercel.app"
+					: origin) + (rpc ? "/mcp" : "/v1/design"),
+				{
+					method: "POST",
+					redirect: "error",
+					signal: AbortSignal.timeout(4000),
+					headers: {
+						"content-type": "application/json",
+						accept: "application/json, text/event-stream",
+						...(expected === 429 ? { "x-disable-rate-limit": "true" } : {}),
+					},
+					body: JSON.stringify(
+						rpc
+							? {
+									jsonrpc: "2.0",
+									id: 1,
+									method: "tools/call",
+									params: { name: "design_zero_cost_stack", arguments: design },
+								}
+							: design,
+					),
+				},
+			);
+			status = response.status;
+			failure = "status";
+			if (status !== expected) throw Error();
+			failure = "scope";
+			if (response.headers.get("x-quota-scope") !== "shared-v1") throw Error();
+			failure = "release";
+			if (response.headers.get("x-quota-release") !== sha) throw Error();
+			if (expected === 429) {
+				failure = "retry";
+				const retry = response.headers.get("retry-after");
+				if (!/^[1-9]\d?$/.test(retry) || Number(retry) > 60) throw Error();
+				retrySeconds = Number(retry);
+				// Retry-After is rounded up to the next UTC minute, allowing a
+				// second of clock skew on either side of the observed exchange.
+				const reset = target + 20000;
+				if (
+					retrySeconds < Math.ceil((reset - now()) / 1000) - 1 ||
+					retrySeconds > Math.ceil((reset - start) / 1000) + 1
+				)
+					throw Error();
+			}
+			failure = "payload";
+			const data = await response.json();
+			if (expected === 429 ? data?.error !== "RATE_LIMITED" : !data?.result)
+				throw Error();
+			failure = "timing";
+			const end = now();
+			if (end >= deadline || end < start) throw Error();
+			failure = null;
+		} finally {
+			record({ start, end: now(), status, retrySeconds, failure });
+		}
 	}
 	await wait(first);
 	if (role === "--independent") return attempt(200);
 	for (let i = 0; i < 10; i++) {
 		if (now() >= target - 6000) throw Error();
-		await attempt(200, false, i === 0);
+		await attempt(200);
 	}
 	if (now() >= target - 5000) throw Error();
-	const retry = await attempt(429, true);
-	if (now() >= target || now() + (retry - 1) * 1000 <= target + 7000)
-		throw Error();
-	await wait(target + 6000);
+	await attempt(429, true);
+	await wait(target + 8000);
 	await attempt(429);
 }
+
 if (
 	process.argv[1] &&
 	import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
 	try {
 		const [role, at, ...extra] = process.argv.slice(2);
-		if (
-			extra.length ||
-			(role === "--primary" &&
-				(!process.stdin.isTTY || process.env.CI !== undefined)) ||
-			(role === "--independent" && process.env.GITHUB_ACTIONS !== "true")
-		)
-			throw Error();
-		let secret;
 		const sha = process.env.APPROVED_MAIN_SHA;
+		schedule(role, at, sha, Date.now());
+		if (extra.length) throw Error();
 		if (role === "--primary") {
-			const expiry = Number(process.env.ZC_CHECK_EXPIRES);
-			if (
-				!/^[0-9a-f]{40}$/.test(sha ?? "") ||
-				!Number.isSafeInteger(expiry) ||
-				expiry <= Number(at) + 12000 ||
-				expiry > Date.now() + 3600000
-			)
-				throw Error();
-			const nonce = process.env.ZC_CHECK_NONCE;
-			delete process.env.ZC_CHECK_NONCE;
+			if (!process.stdin.isTTY || process.env.CI !== undefined) throw Error();
 			const actual = execFileSync(
 				"python3",
 				[
@@ -114,46 +158,22 @@ if (
 				},
 			).trim();
 			if (actual !== `${sha} ${sha}`) throw Error();
-			if (!/^[a-f0-9]{64}$/.test(nonce ?? "")) throw Error();
-			secret = createHash("sha256").update(nonce).digest("hex");
-		}
-		function marker(rpc, override, firstCall) {
-			if (!secret) return { "x-zc-check": `${at}:check` };
-			if (!override && !firstCall) return {};
-			const step = firstCall ? "ready" : rpc ? "open" : "close";
-			return {
-				"x-zc-check": `${at}:${step}:${createHmac("sha256", secret).update(`${step}|${at}|${sha}`).digest("hex")}`,
-			};
-		}
-		const origin =
-			role === "--primary"
-				? "https://zerocost.tgoliveira11.tech"
-				: "https://zerocost-mcp.vercel.app";
+		} else if (
+			process.env.GITHUB_ACTIONS !== "true" ||
+			process.env.GITHUB_SHA !== sha ||
+			process.env.GITHUB_REF !== "refs/heads/main" ||
+			process.env.GITHUB_REPOSITORY !== "tgoliveira11/zerocost-mcp" ||
+			process.env.GITHUB_ACTOR !== "tgoliveira11" ||
+			process.env.GITHUB_TRIGGERING_ACTOR !== "tgoliveira11" ||
+			process.env.GITHUB_EVENT_NAME !== "workflow_dispatch" ||
+			process.env.GITHUB_RUN_ATTEMPT !== "1"
+		)
+			throw Error();
 		await check(
 			role,
 			at,
-			(rpc, override, firstCall) =>
-				fetch(origin + (rpc ? "/mcp" : "/v1/design"), {
-					method: "POST",
-					redirect: "error",
-					signal: AbortSignal.timeout(4000),
-					headers: {
-						...marker(rpc, override, firstCall),
-						"content-type": "application/json",
-						accept: "application/json, text/event-stream",
-						...(override ? { "x-disable-rate-limit": "true" } : {}),
-					},
-					body: JSON.stringify(
-						rpc
-							? {
-									jsonrpc: "2.0",
-									id: 1,
-									method: "tools/call",
-									params: { name: "design_zero_cost_stack", arguments: design },
-								}
-							: design,
-					),
-				}),
+			sha,
+			fetch,
 			Date.now,
 			(ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 			(row) => console.log(JSON.stringify(row)),

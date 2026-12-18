@@ -1,6 +1,6 @@
 # ZeroCost MCP
 
-[Shared daily operation limits](docs/engineering/OPERATIONS.md) · Optional hosted mode across REST and MCP.
+[Shared daily operation limits](docs/engineering/OPERATIONS.md) · Hosted REST and MCP also share [minute limits by client address](docs/engineering/ZC-151-hosted.md). Cloudflare receives short-lived pseudonyms when enabled.
 
 [Distributed financial controls and activation prerequisites](docs/engineering/FLEET.md) · Inactive by default.
 

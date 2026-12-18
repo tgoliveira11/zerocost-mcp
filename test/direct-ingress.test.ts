@@ -134,6 +134,8 @@ test("ZC-151 ZC-155 aliases share per-peer limits while independent operation an
 		VERCEL_GIT_COMMIT_REF: "vercel-production",
 		VERCEL_GIT_COMMIT_SHA: sha,
 		ZEROCOST_FLEET: "operations-v1",
+		ZEROCOST_PEER_KEY: "d".repeat(64),
+		ZEROCOST_PEER_POLICY: "direct-vercel-v1",
 		ZEROCOST_FLEET_SHA: sha,
 		ZEROCOST_FLEET_TOKEN: "b".repeat(64),
 		ZEROCOST_FLEET_ORIGIN: "https://zerocost-fleet.tgoliveira11.workers.dev",
@@ -159,6 +161,9 @@ test("ZC-151 ZC-155 aliases share per-peer limits while independent operation an
 				headers: {
 					"x-reservation-id": headers.get("x-reservation-id") ?? "",
 					"x-export-granted": "1",
+					...(headers.has("x-peer-window")
+						? { "x-peer-policy": "shared-v1" }
+						: {}),
 				},
 			});
 		},
