@@ -1,6 +1,6 @@
 # Using ZeroCost MCP
 
-[Who pays for inference and hosting?](distribution/costs.md)
+[First estimate with the TypeScript SDK](distribution/first-use.md) · [Who pays for inference and hosting?](distribution/costs.md)
 
 [Domain rollout and legacy client continuity](engineering/DUAL-HOST.md)
 
