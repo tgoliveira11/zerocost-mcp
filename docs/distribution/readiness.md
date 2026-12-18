@@ -16,3 +16,5 @@ ZC-207 · DISC-067 · 2026-12-18 UTC · **HOLD** · ZC-62 owns REL-08.
 | REL-08 and REL-09 | [Traceability](../../planning/TRACEABILITY.csv) retains REL-08/09 blocks. Missing explicit listing authorization, stable acceptance, catalog sign-off and verified listing record. |
 
 Each gap independently blocks promotion. Reopen on drift or changed costs. Stop before publisher login, public URL check or submission. Preserve the previous approved record and escalate conflicts to the owner. Do not assume deletion or version reuse is possible.
+
+A listing can trigger [downstream imports and recurring checks](directories.md) without a second submission. Include these in the [financial decision](capacity.md) before official listing.
