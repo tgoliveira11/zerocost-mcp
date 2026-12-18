@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { operatorViews, privateViews } from "../scripts/operator-views.ts";
 
@@ -108,4 +111,36 @@ test("ZC-247 ZC-248 ZC-252 verified private window, isolated populations and inv
 		{ ...data, terminal: { ...data.terminal, rows: [] } },
 	])
 		assert.throws(() => privateViews(start, end, bad));
+});
+
+test("ZC-252 private CLI refuses hosted, CI and public directories", (t) => {
+	const dir = mkdtempSync(join(tmpdir(), "zc-view-"));
+	t.after(() => rmSync(dir, { recursive: true, force: true }));
+	const path = join(dir, "input.json");
+	const packet = { start, end, platform: { requests: 12, errors5xx: 2 } };
+	writeFileSync(path, JSON.stringify(packet), { mode: 0o600 });
+	const run = (env: NodeJS.ProcessEnv, file = path) =>
+		spawnSync(
+			process.execPath,
+			["scripts/operator-views.ts", start, end, "--private", file],
+			{ encoding: "utf8", env },
+		);
+	const ok = run({});
+	assert.equal(ok.status, 0);
+	assert.equal(JSON.parse(ok.stdout).platform.requests, 12);
+	const denied = [
+		run({ CI: "" }),
+		run({ VERCEL_URL: "x" }),
+		run({}, "input.json"),
+	];
+	chmodSync(dir, 0o755);
+	denied.push(run({}));
+	for (const result of denied) {
+		assert.equal(result.status, 1);
+		assert.equal(result.stdout, "");
+		assert.ok(!result.stderr.includes(path));
+	}
+	assert.throws(() => privateViews(start, end, { ...packet, canary: true }), {
+		message: "INVALID_BATCH",
+	});
 });

@@ -45,26 +45,29 @@ const source = z.strictObject({
 		.optional(),
 	monitor: z.record(z.string(), z.unknown()).optional(),
 });
+export function operatorPacket(path: string) {
+	if (
+		!isAbsolute(path) ||
+		Object.keys(process.env).some(
+			(key) => key === "VERCEL" || key.startsWith("VERCEL_"),
+		) ||
+		process.env.CI !== undefined
+	)
+		throw Error();
+	const parent = lstatSync(dirname(path));
+	if (
+		!parent.isDirectory() ||
+		!process.getuid ||
+		parent.uid !== process.getuid() ||
+		(parent.mode & 0o077) !== 0
+	)
+		throw Error();
+	return privateBatch(path);
+}
 // Source trust is an operator decision outside the input. Never open a destination file.
 export function importDay(path: string, expectedDay: string, asOf: string) {
 	try {
-		if (
-			!isAbsolute(path) ||
-			Object.keys(process.env).some(
-				(key) => key === "VERCEL" || key.startsWith("VERCEL_"),
-			) ||
-			process.env.CI !== undefined
-		)
-			throw Error();
-		const parent = lstatSync(dirname(path));
-		if (
-			!parent.isDirectory() ||
-			!process.getuid ||
-			parent.uid !== process.getuid() ||
-			(parent.mode & 0o077) !== 0
-		)
-			throw Error();
-		const d = source.parse(privateBatch(path));
+		const d = source.parse(operatorPacket(path));
 		const snapshot = parseReferenceCatalog(
 			readFileSync(new URL("../data/references.json", import.meta.url)),
 		).digest;

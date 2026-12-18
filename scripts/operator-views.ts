@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { telemetryAttributes } from "../src/telemetry-policy.ts";
 import { admissionReport } from "./admission-report.ts";
-import { privateBatch } from "./dashboard.ts";
+import { operatorPacket } from "./import-aggregates.ts";
 import { quotaReport } from "./quota-report.ts";
 import { toolReport } from "./tool-report.ts";
 
@@ -102,7 +102,9 @@ const packet = z.strictObject({
 	trustedPages: z.array(z.unknown()).max(256).optional(),
 });
 export function privateViews(start: string, end: string, input: unknown) {
-	const data = packet.parse(input);
+	const parsed = packet.safeParse(input);
+	if (!parsed.success) throw Error("INVALID_BATCH");
+	const data = parsed.data;
 	if (data.start !== start || data.end !== end || Object.keys(data).length < 3)
 		throw Error("WRONG_WINDOW");
 	const views = operatorViews(start, end, data);
@@ -119,7 +121,7 @@ if (import.meta.main) {
 	try {
 		const [start, end, ...extra] = process.argv.slice(2);
 		if (extra.length === 2 && extra[0] === "--private") {
-			const result = privateViews(start, end, privateBatch(extra[1]));
+			const result = privateViews(start, end, operatorPacket(extra[1]));
 			console.log(JSON.stringify(result));
 		} else {
 			if (extra.length) throw Error();
