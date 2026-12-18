@@ -11,9 +11,10 @@ import { observe } from "./telemetry.ts";
 import { extensions } from "./tools.ts";
 import { verdict } from "./validation.ts";
 
+const version = "1.9.0-rc.1";
 const envelope = {
 	schema_version: z.literal("0.1"),
-	engine_version: z.literal("1.9.0-rc.1"),
+	engine_version: z.literal(version),
 	catalog_version: z.string(),
 	catalog_sha256: z.string().regex(/^[a-f0-9]{64}$/),
 	synthetic: z.boolean(),
@@ -65,7 +66,7 @@ export function serverFor(
 	load: typeof loadActiveCatalog,
 	protocol: "mcp" | "stdio" = "stdio",
 ) {
-	const server = new McpServer({ name: "zerocost-mcp", version: "1.9.0-rc.1" });
+	const server = new McpServer({ name: "zerocost-mcp", version });
 	for (const [key, inputSchema] of Object.entries(inputs)) {
 		const ext = Object.hasOwn(extensions, key)
 			? extensions[key as keyof typeof extensions]

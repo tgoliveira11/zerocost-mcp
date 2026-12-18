@@ -574,3 +574,28 @@ test("AT-CAT-07 long evidence pages fail safely and smaller pages retrieve every
 	} while (cursor);
 	assert.equal(ids.size, 20);
 });
+
+test("ZC-259 release version replacement preserves MCP formatting across digit boundaries", () => {
+	const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+	const source = readFileSync("src/mcp.ts", "utf8");
+	assert.ok(source.includes(version));
+	for (const next of [
+		"1.9.0-rc.1",
+		"1.10.0-rc.1",
+		"1.10.0",
+		"10.100.100-rc.123",
+	]) {
+		const input = source.replaceAll(version, next);
+		const formatted = spawnSync(
+			process.execPath,
+			[
+				"node_modules/@biomejs/biome/bin/biome",
+				"format",
+				"--stdin-file-path=src/mcp.ts",
+			],
+			{ input, encoding: "utf8" },
+		);
+		assert.equal(formatted.status, 0, formatted.stderr);
+		assert.equal(formatted.stdout, input, next);
+	}
+});
