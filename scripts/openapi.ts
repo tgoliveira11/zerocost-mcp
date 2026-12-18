@@ -146,7 +146,7 @@ export function generate() {
 		};
 	return {
 		openapi: "3.1.0",
-		info: { title: "ZeroCost local API", version: "1.8.0-rc.1" },
+		info: { title: "ZeroCost local API", version: "1.9.0-rc.1" },
 		servers: [{ url: "http://127.0.0.1:8787" }],
 		paths,
 		components: { schemas },
