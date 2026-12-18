@@ -134,7 +134,7 @@ export function dashboard(asOf: string, input?: unknown) {
 		row("Peak allocation used (basis points)", peak),
 		row("Illustrative budget band", mode),
 		"",
-		"Missing or estimated evidence cannot authorize service operation or recovery. Unobserved means no monitor observations.",
+		"Illustrative bands are display only. No report can authorize service operation or recovery. Unobserved means no monitor observations.",
 	].join("\n");
 }
 
@@ -151,13 +151,28 @@ export function privateBatch(path: string): unknown {
 		if (
 			!st.isFile() ||
 			st.uid !== process.getuid() ||
+			st.nlink !== 1 ||
 			(st.mode & 0o077) !== 0 ||
 			st.size > 65536
 		)
 			throw Error("PRIVATE_INPUT_REQUIRED");
 		const buf = Buffer.alloc(st.size + 1);
 		if (readSync(fd, buf) !== st.size) throw Error("INVALID_REPORT");
-		return JSON.parse(buf.toString("utf8", 0, st.size));
+		const after = fstatSync(fd);
+		if (
+			after.size !== st.size ||
+			after.ctimeMs !== st.ctimeMs ||
+			after.mtimeMs !== st.mtimeMs
+		)
+			throw Error("INVALID_REPORT");
+		const text = new TextDecoder("utf-8", { fatal: true }).decode(
+			buf.subarray(0, st.size),
+		);
+		return JSON.parse(text, (key, value) => {
+			if (key === "__proto__" || key === "prototype" || key === "constructor")
+				throw Error("INVALID_REPORT");
+			return value;
+		});
 	} finally {
 		closeSync(fd);
 	}
