@@ -1,0 +1,65 @@
+[
+  {
+    "event": "schedule",
+    "runId": "1",
+    "completedAt": "2026-12-15T03:23:00.000Z",
+    "summary": {
+      "date": "2026-12-15",
+      "health": "degraded",
+      "inspected": 56,
+      "updated": 1,
+      "unchanged": 54,
+      "unsupported": 0,
+      "failed": 1,
+      "quarantined": 0,
+      "discovered": 0,
+      "proposal": "candidate",
+      "durationMs": 12000,
+      "expiredRules": 0,
+      "lastSuccessfulObservation": "2026-12-15",
+      "lastSuccessfulExecution": null
+    }
+  },
+  {
+    "event": "schedule",
+    "runId": "1",
+    "completedAt": "2026-12-15T03:23:00.000Z",
+    "summary": {
+      "date": "2026-12-15",
+      "health": "degraded",
+      "inspected": 56,
+      "updated": 1,
+      "unchanged": 54,
+      "unsupported": 0,
+      "failed": 1,
+      "quarantined": 0,
+      "discovered": 0,
+      "proposal": "candidate",
+      "durationMs": 12000,
+      "expiredRules": 0,
+      "lastSuccessfulObservation": "2026-12-15",
+      "lastSuccessfulExecution": null
+    }
+  },
+  {
+    "event": "schedule",
+    "runId": "2",
+    "completedAt": "2026-12-16T03:23:00.000Z",
+    "summary": {
+      "date": "2026-12-16",
+      "health": "degraded",
+      "inspected": 56,
+      "updated": 1,
+      "unchanged": 55,
+      "unsupported": 0,
+      "failed": 0,
+      "quarantined": 0,
+      "discovered": 0,
+      "proposal": "failed",
+      "durationMs": 12000,
+      "expiredRules": 0,
+      "lastSuccessfulObservation": "2026-12-16",
+      "lastSuccessfulExecution": null
+    }
+  }
+]
