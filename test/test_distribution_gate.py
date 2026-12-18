@@ -88,3 +88,18 @@ class Gate(TestCase):
         self.assertRaises(TimeoutError, g.launch, SHA)
         self.assertRaises(FileExistsError, g.launch, SHA)
         self.run.assert_called_once()
+
+
+class Policy(TestCase):
+    @patch.object(g, "github")
+    def test_repository_policy(self, read):
+        selected = b'{"enabled":true,"allowed_actions":"selected"}'
+        owned = b'{"github_owned_allowed":true}'
+        read.side_effect = [selected,owned]
+        g.policy_preflight()
+        for values in [[b'{}'], [b'{"enabled":true,"allowed_actions":"all"}'], [selected,b'{}']]:
+            read.side_effect = values
+            self.assertRaises(ValueError,g.policy_preflight)
+        with patch.object(Path, "read_text", return_value="- uses: thirdparty/install@main"):
+            read.side_effect = [selected,owned]
+            self.assertRaises(ValueError,g.policy_preflight)

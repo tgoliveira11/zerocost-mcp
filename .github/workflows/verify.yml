@@ -19,6 +19,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Verify signed Linux publisher without credentials
+        if: github.event_name == 'pull_request' && github.event.repository.private == false && github.event.pull_request.head.repo.full_name == github.repository && (github.head_ref == 'codex/zc-259-trusted-verifier' || startsWith(github.head_ref, 'release/'))
+        timeout-minutes: 4
+        run: env -i PATH=/usr/bin:/bin /usr/bin/python3 -B -m scripts.verify_publisher
       - name: Validate feature branch
         if: github.event_name == 'pull_request'
         run: python3 scripts/release.py branch

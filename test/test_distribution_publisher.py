@@ -37,7 +37,7 @@ class Publisher(TestCase):
         self.run = self.enterContext(patch.object(p.subprocess, "run"))
         self.enterContext(patch.object(p.platform, "system", return_value="Linux"))
         self.enterContext(patch.object(p.platform, "machine", return_value="x86_64"))
-        self.enterContext(patch.object(p.shutil, "which", return_value="/trusted/cosign"))
+        self.enterContext(patch.object(p, "_verifier", return_value="/trusted/cosign"))
 
     def load(self, data):
         connections = [Mock(), Mock()]
@@ -129,3 +129,30 @@ class Publisher(TestCase):
         with self.assertRaises(ValueError):
             p._fetch(p.ASSET, 3)
         self.run.assert_not_called()
+
+
+class Bootstrap(TestCase):
+    def setUp(self):
+        self.work = Path(self.enterContext(TemporaryDirectory()))
+        self.fetch = self.enterContext(patch.object(p, "_fetch", return_value=b"fixture"))
+        self.run = self.enterContext(patch.object(p, "_run"))
+
+    def test_bootstrap(self):
+        self.assertRaises(ValueError, p._verifier, self.work)
+        self.run.assert_not_called()
+        with patch.object(p, "COSIGN_DIGEST", sha256(b"fixture").hexdigest()):
+            self.run.side_effect = RuntimeError()
+            self.assertRaises(RuntimeError, p._verifier, self.work)
+            self.assertFalse((self.work/"cosign").stat().st_mode & 0o111)
+            self.run.side_effect = None
+            binary = Path(p._verifier(self.work))
+            self.assertEqual(binary.stat().st_mode & 0o777, 0o700)
+            self.assertEqual(self.run.call_args.args[0], ["/usr/bin/openssl", "dgst", "-sha256",
+                             "-verify", "release.pub", "-signature", "release.sig", "cosign"])
+            self.fetch.assert_called_with("cosign-linux-amd64", 140*p.MIB,
+                                          "https://github.com/sigstore/cosign", "v3.0.5")
+
+    def test_tamper_after_signature(self):
+        with patch.object(p, "COSIGN_DIGEST", sha256(b"fixture").hexdigest()):
+            self.run.side_effect = lambda args, work: (work/"cosign").write_bytes(b"changed")
+            self.assertRaises(ValueError, p._verifier, self.work)

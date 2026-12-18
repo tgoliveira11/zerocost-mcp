@@ -293,12 +293,6 @@ test("AT-ENG-01 scope verification, catalog and manual release permissions", () 
 			/pull_request_target|workflow_run|write-all|secrets\.|self-hosted|id-token: write|packages: write|persist-credentials: true/,
 		);
 		for (const step of yaml.matchAll(/uses:\s+(\S+)/g)) {
-			if (
-				distribution &&
-				step[1] ===
-					"sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6"
-			)
-				continue;
 			assert.match(step[1], /^actions\/(checkout|setup-node)@[a-f0-9]{40}$/);
 		}
 		assert.match(yaml, /persist-credentials: false/);
