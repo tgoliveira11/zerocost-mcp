@@ -9,7 +9,7 @@ import {
 	admission,
 	instanceSecret,
 	peerKey,
-	peerWitness,
+	platformAddress,
 	platformPeerKey,
 	rpcOperation,
 } from "./admission.ts";
@@ -22,6 +22,7 @@ import {
 	reserve,
 	reserveOperation,
 	serviceKind,
+	sharedPeer,
 } from "./fleet.ts";
 import { canCountCall, settleBundle } from "./hosted-metrics.ts";
 import { serverFor } from "./mcp.ts";
@@ -123,9 +124,24 @@ async function receive(req: IncomingMessage) {
 		throw new SyntaxError();
 	}
 }
-async function operationGate(res: ServerResponse, name: string) {
+async function operationGate(
+	res: ServerResponse,
+	name: string,
+	direct = false,
+) {
+	const address = direct ? platformAddress(res.req) : null;
+	const peer = address ? sharedPeer(address) : undefined;
+	if (direct && !peer) {
+		settleBundle(false);
+		fail(res, 503, "RESOURCE_LIMIT_USE_OFFLINE_CLI");
+		return false;
+	}
 	const bundle = !!toolBudget(name) && canCountCall();
-	const result = await reserveOperation(name, bundle);
+	const result = await reserveOperation(name, bundle, peer);
+	if (peer && (result.status === 204 || result.peerRetry !== undefined)) {
+		res.setHeader("X-Quota-Scope", "shared-v1");
+		res.setHeader("X-Quota-Release", process.env.VERCEL_GIT_COMMIT_SHA ?? "");
+	}
 	// A denied service grant has no export debit. Never retry an ambiguous debit.
 	if ((bundle && result.status === 204) || result.status === 503)
 		settleBundle(result.exportGranted);
@@ -133,7 +149,8 @@ async function operationGate(res: ServerResponse, name: string) {
 	if (result.status === 429) {
 		res.setHeader(
 			"Retry-After",
-			Math.ceil((86400000 - (Date.now() % 86400000)) / 1000),
+			result.peerRetry ??
+				Math.ceil((86400000 - (Date.now() % 86400000)) / 1000),
 		);
 		fail(res, 429, "RATE_LIMITED");
 	} else fail(res, 503, "RESOURCE_LIMIT_USE_OFFLINE_CLI");
@@ -145,6 +162,7 @@ async function handle(
 	mcp: ReturnType<typeof createMcpHandler>,
 	remote: boolean,
 	charge: (tool: string) => number,
+	direct: boolean,
 	guard?: Guard,
 ) {
 	const authority = remote
@@ -268,7 +286,7 @@ async function handle(
 			)
 				return fail(res, 400, "INVALID_INPUT");
 		}
-		if (!(await operationGate(res, key))) return;
+		if (!(await operationGate(res, key, direct))) return;
 	}
 	if (rpc) {
 		const webHeaders = new Headers();
@@ -330,9 +348,6 @@ function makeHandler(
 		},
 	);
 	const reserve = concurrency();
-	const witness = peerWitness(
-		direct ? process.env.ZEROCOST_PEER_WITNESS : undefined,
-	);
 	const policy = admission(limits),
 		secret = instanceSecret();
 	const serve = async (req: IncomingMessage, res: ServerResponse) => {
@@ -358,17 +373,14 @@ function makeHandler(
 				res,
 				mcp,
 				remote,
-				(tool) => {
-					const retry = policy.tool(key, tool);
-					const marker = req.headersDistinct["x-zc-check"];
-					if (
-						direct &&
-						marker?.length === 1 &&
-						witness(key, tool, retry, marker[0])
-					)
-						res.setHeader("X-ZC-Observed", "yes");
-					return retry;
-				},
+				// The shared UTC window replaces the default instance-relative peer
+				// window. Retain the independent request cap, concurrency and any stricter
+				// explicitly injected local limits.
+				(tool) =>
+					direct && operationsMode() && Object.keys(limits).length === 0
+						? 0
+						: policy.tool(key, tool),
+				direct,
 				guard,
 			);
 		} catch (error) {

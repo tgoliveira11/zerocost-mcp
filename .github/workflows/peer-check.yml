@@ -7,7 +7,7 @@ on:
         required: true
         type: string
       at:
-        description: UTC millisecond timestamp agreed with the first operator
+        description: UTC epoch milliseconds at second 40.000 of the agreed minute
         required: true
         type: string
 permissions:
@@ -26,5 +26,6 @@ jobs:
           persist-credentials: false
       - name: Check one independent operation
         env:
+          APPROVED_MAIN_SHA: ${{ github.sha }}
           CHECK_AT: ${{ inputs.at }}
         run: node scripts/peer-check.mjs --independent "$CHECK_AT"

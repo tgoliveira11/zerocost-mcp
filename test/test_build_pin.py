@@ -15,7 +15,8 @@ VERSION = "1.2.3-rc.1"
 ENV = dict(VERCEL="1", VERCEL_ENV="production", VERCEL_GIT_COMMIT_REF="vercel-production",
            VERCEL_GIT_COMMIT_SHA=SHA, ZEROCOST_FLEET="operations-v1",
            ZEROCOST_FLEET_TOKEN="b" * 64, ZEROCOST_FLEET_ORIGIN="https://" + pin.HOST,
-           ZEROCOST_FLEET_SHA="c" * 40)
+           ZEROCOST_FLEET_SHA="c" * 40, ZEROCOST_PEER_POLICY="direct-vercel-v1",
+           ZEROCOST_PEER_KEY="e"*64)
 
 
 class BuildPin(TestCase):
@@ -31,7 +32,7 @@ class BuildPin(TestCase):
         self.client = self.https.return_value
         self.response = self.client.getresponse.return_value
         self.response.status = 204
-        self.response.getheader.return_value = "0"
+        self.response.getheader.side_effect = {"x-valid-until":"0","x-peer-policy":"shared-v1"}.get
         for path in (self.root, self.stage):
             (path / "dist").mkdir(parents=True)
             (path / "api").mkdir()
@@ -60,6 +61,15 @@ class BuildPin(TestCase):
         self.github.assert_not_called()
         self.https.assert_not_called()
 
+    def test_policy_gate_and_worker_capability(self):
+        for key in ("ZEROCOST_PEER_KEY", "ZEROCOST_PEER_POLICY"):
+            self.denied({k:v for k,v in ENV.items() if k != key})
+        self.denied({**ENV, "ZEROCOST_PEER_KEY": ENV["ZEROCOST_FLEET_TOKEN"]})
+        self.denied({**ENV, "ZEROCOST_PEER_WITNESS":"retired"})
+        self.https.assert_not_called()
+        self.response.getheader.side_effect = {"x-valid-until":"0"}.get
+        self.denied()
+
     def test_stale_branch_or_wrong_ref_type(self):
         for key, value in (("sha", "c" * 40), ("type", "tag")):
             with patch.dict(self.github.return_value["object"], {key: value}):
@@ -69,7 +79,7 @@ class BuildPin(TestCase):
     def test_redirect_expiring_grant_missing_header_and_timeout_fail_closed(self):
         for status, header in ((302, "0"), (503, "0"), (204, None), (204, "123"), (204, "0, 0")):
             self.response.status = status
-            self.response.getheader.return_value = header
+            self.response.getheader.side_effect = {"x-valid-until":header,"x-peer-policy":"shared-v1"}.get
             self.denied()
         self.client.getresponse.side_effect = TimeoutError()
         self.denied()
@@ -85,7 +95,8 @@ class BuildPin(TestCase):
         self.client.request.assert_called_once_with("POST", "/operations/check", body=b"", headers={
             "Authorization": "Bearer " + ENV["ZEROCOST_FLEET_TOKEN"],
             "x-release-sha": SHA, "Cache-Control": "no-store", "User-Agent": "ZeroCost-MCP-Release/1.0"})
-        self.response.getheader.assert_called_once_with("x-valid-until")
+        self.response.getheader.assert_any_call("x-valid-until")
+        self.response.getheader.assert_any_call("x-peer-policy")
         self.assertEqual(json.loads(self.marker.read_text()), {"sha": SHA, "version": VERSION})
         active = (self.root / "dist/fleet.js").read_text()
         self.assertEqual(active, (self.stage / "dist/fleet.js").read_text())

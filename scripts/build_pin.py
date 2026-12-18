@@ -30,7 +30,8 @@ def _verify(sha, token):
             "Cache-Control": "no-store", "User-Agent": "ZeroCost-MCP-Release/1.0",
         })
         response = connection.getresponse()
-        _require(response.status == 204 and response.getheader("x-valid-until") == "0")
+        _require(response.status == 204 and response.getheader("x-valid-until") == "0"
+                 and response.getheader("x-peer-policy") == "shared-v1")
     finally:
         connection.close()
 
@@ -44,6 +45,10 @@ def pin_production(env, version, root, stage):
              and re.fullmatch(r"[a-f0-9]{40}", sha)
              and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[0-9]+)?", version)
              and env["ZEROCOST_FLEET"] == "operations-v1"
+             and env.get("ZEROCOST_PEER_POLICY") == "direct-vercel-v1"
+             and re.fullmatch(r"[a-f0-9]{64}", env.get("ZEROCOST_PEER_KEY", ""))
+             and env["ZEROCOST_PEER_KEY"] != token
+             and "ZEROCOST_PEER_WITNESS" not in env
              and env["ZEROCOST_FLEET_ORIGIN"] == f"https://{HOST}"
              and re.fullmatch(r"[a-f0-9]{64}", token))
     files = [directory / "dist/fleet.js" for directory in (root, stage)]

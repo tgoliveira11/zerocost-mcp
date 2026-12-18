@@ -1,8 +1,6 @@
 """Build the production demo and check routing and CSP against the isolated bundle."""
 import json
 import os
-import re
-import time
 from pathlib import Path
 import shutil
 import subprocess
@@ -11,14 +9,6 @@ from release_evidence import authorize_build
 
 version = json.loads(Path("package.json").read_text())["version"]
 authorize_build(os.environ, version, sys.argv[1:])
-if "--production" in sys.argv:
-    mode = os.environ.get("ZEROCOST_PEER_POLICY")
-    witness = os.environ.get("ZEROCOST_PEER_WITNESS")
-    if mode not in (None, "direct-vercel-v1"):
-        raise SystemExit("Invalid peer configuration")
-    if witness is not None and (not mode or not re.fullmatch(r"[0-9]{13}:[a-f0-9]{64}", witness)
-                                or int(witness[:13]) > time.time()*1000 + 3600000):
-        raise SystemExit("Invalid observation window")
 stage = Path(subprocess.check_output(
     [sys.executable, "scripts/stage-demo.py"], text=True).splitlines()[-1])
 config = json.loads((stage / "vercel.json").read_text())

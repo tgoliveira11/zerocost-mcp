@@ -8,7 +8,7 @@ const base = "https://zerocost-fleet.tgoliveira11.workers.dev";
 const env = {
 	OPS_TOKEN: "a".repeat(64),
 	OPS_OWNER: "b".repeat(64),
-	OPS_SHA: "c".repeat(40),
+	OPS_SHA: "716510c9120f632c0c9af03dc2afffaf4c8f960d",
 };
 const id = "x-reservation-id";
 const nonce = "d".repeat(32);

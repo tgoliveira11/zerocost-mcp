@@ -1,11 +1,16 @@
 import { DurableObject } from "cloudflare:workers";
 import { apply, initial } from "../scripts/fleet-policy.ts";
 import { operate, operations } from "./operations.mjs";
+import { cleanPeers, schedulePeerCleanup } from "./peers.mjs";
 import { publication } from "./publication.mjs";
 import { dispatch, transact } from "./transport.mjs";
 
 export class Fleet extends DurableObject {
-	operate(command) {
+	async alarm() {
+		await cleanPeers(this.ctx.storage);
+	}
+	async operate(command) {
+		if (command.peer) await schedulePeerCleanup(this.ctx.storage, command);
 		return operate(this.ctx.storage, command, this.env.OPS_SHA);
 	}
 	execute(command) {

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: ZC-151 Share per-client minute quotas across production hosts, instances and protocols.
+
 ## 1.8.0-rc.1 · 2026-12-17
 
 - feat: ZC-151 Add production-only direct peer attribution and an expiring two-origin verification path.

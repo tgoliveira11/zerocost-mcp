@@ -4,8 +4,8 @@ import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { operate, operations } from "./operations.mjs";
 
-const old = "a".repeat(40),
-	next = "b".repeat(40),
+const old = "6f1c72bb9f5bd3d4d644e781f37a8992ec3cbf5b",
+	next = "716510c9120f632c0c9af03dc2afffaf4c8f960d",
 	other = "c".repeat(40);
 const env = { OPS_TOKEN: "d".repeat(64), OPS_OWNER: "e".repeat(64) };
 const prefix = "https://zerocost-fleet.tgoliveira11.workers.dev/operations/";

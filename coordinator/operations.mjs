@@ -8,6 +8,9 @@ import {
 	validUntil,
 } from "./handover.mjs";
 
+import { debitPeer, parsePeer, validatePeer } from "./peers.mjs";
+
+const peerHeader = { "x-peer-policy": "shared-v1" };
 const independent = { control: 2000, health: 1000, export: 12000 };
 const limits = { read: 1500, quota: 750, validate: 400, design: 150 };
 const pool = 8000;
@@ -45,13 +48,15 @@ function authorized(env, auth, reserve, compare) {
 	);
 }
 
-const response = (status, id, grant = false) =>
+const response = (status, id, grant = false, peer = false, retry = 0) =>
 	new Response(null, {
 		status,
 		headers: id
 			? {
 					...headers,
 					[idHeader]: id,
+					...(peer ? peerHeader : {}),
+					...(retry ? { "x-peer-retry": String(retry) } : {}),
 					...(grant ? { "x-export-granted": "1" } : {}),
 				}
 			: headers,
@@ -106,18 +111,33 @@ export async function operations(
 		}
 		// Every successful attempt is charged, including retries. Never persist the correlation ID.
 		const command = parseRelease(action, h);
-		const result = await execute(
+		const requestCommand = parsePeer(
+			h,
 			name ? { ...command, name, bundle: bundle === "1" } : command,
 		);
+		const peer = !!requestCommand.peer;
+		const result = await execute(requestCommand);
 		if (action === "check") {
 			if (!Number.isSafeInteger(result?.until) || result.until < 0)
 				return response(503);
 			return new Response(null, {
 				status: 204,
-				headers: { ...headers, "x-valid-until": String(result.until) },
+				headers: {
+					...headers,
+					...peerHeader,
+					"x-valid-until": String(result.until),
+				},
 			});
 		}
-		if (name && result === 429) return response(429);
+		if (name && result === 429)
+			return response(429, peer ? id : undefined, false, peer);
+		if (
+			peer &&
+			Number.isInteger(result?.peerRetry) &&
+			result.peerRetry >= 1 &&
+			result.peerRetry <= 60
+		)
+			return response(429, id, false, true, result.peerRetry);
 		if (
 			(action === "status" || action === "inspect") &&
 			Number.isSafeInteger(result?.readAt)
@@ -125,9 +145,10 @@ export async function operations(
 			return Response.json(result.state, {
 				headers: { ...headers, "x-ledger-read-at": String(result.readAt) },
 			});
-		if (result === "bundled" && bundle === "1") return response(204, id, true);
+		if (result === "bundled" && bundle === "1")
+			return response(204, id, true, peer);
 		if (result === 204 && action !== "status" && action !== "inspect")
-			return response(204, id);
+			return response(204, id, false, peer);
 	} catch {
 		/* No logs or retries. */
 	}
@@ -173,6 +194,7 @@ export function operate(storage, command, pin) {
 		const now = Date.now();
 		const db = storage.sql;
 		const { action, name } = command;
+		validatePeer(command, now);
 		if (action === "init") {
 			if (!shaOk(pin) || pin !== command.sha) return 503;
 			db.exec(
@@ -282,6 +304,10 @@ export function operate(storage, command, pin) {
 			const shared = !Object.hasOwn(independent, name);
 			const used = state.counts[name] ?? 0;
 			if (used >= max || (shared && state.tools >= pool)) return 429;
+			if (command.peer) {
+				const peerRetry = debitPeer(db, command, now);
+				if (peerRetry) return { peerRetry };
+			}
 			state.counts[name] = used + 1;
 			if (shared) state.tools++;
 			if (
