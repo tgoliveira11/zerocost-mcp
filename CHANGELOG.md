@@ -2,12 +2,16 @@
 
 ## Unreleased
 
+## 1.8.0-rc.1 · 2026-12-17
+
 - feat: ZC-151 Add production-only direct peer attribution and an expiring two-origin verification path.
 - feat: ZC-151 ZC-155 Add operator-injected direct ingress and fleet guards without enabling them.
 - docs: ZC-239 ZC-240 Record domain continuity and registry identity decisions.
 - feat: ZC-242 ZC-243 ZC-244 ZC-245 Gate optional local instrumentation and preserve the hosted all-calls counter.
 - feat: ZC-246 ZC-247 ZC-248 ZC-249 ZC-250 Reconcile tool, quota, admission, catalog and monitor evidence offline.
 - feat: ZC-251 ZC-252 ZC-253 ZC-254 Validate private reports, update disclosures and assess promotion risk.
+
+[Compare source changes](https://github.com/tgoliveira11/zerocost-mcp/compare/6f1c72bb9f5bd3d4d644e781f37a8992ec3cbf5b...db74167f72bd5ef79a1ab6f860c4dbe499f21372)
 
 ## 1.7.0-rc.1 · 2026-12-17
 
