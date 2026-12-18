@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: ZC-259 Verify the signed Linux publisher without third-party Actions and check repository policy before signed distribution.
 ## 1.10.0-rc.1 · 2026-12-18
 
 - fix: ZC-259 Keep MCP server metadata and the output schema on one version constant so longer release numbers preserve formatting.

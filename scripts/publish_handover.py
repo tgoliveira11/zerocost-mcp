@@ -173,8 +173,10 @@ if __name__ == "__main__":
         distribute = bool(sys.argv[2:])
         if distribute:
             sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-            from scripts.distribution_gate import cleared, launch
+            from scripts.distribution_gate import cleared, launch, policy_preflight
             git.require(cleared(os.environ), "Distribution disabled")
+            validate_identity(sys.argv[1])
+            policy_preflight()
         if sys.argv[2:] == ["--resume-distribution"]:
             validate_identity(sys.argv[1])
         else:

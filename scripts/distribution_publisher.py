@@ -4,7 +4,7 @@ from http.client import HTTPSConnection
 import os
 from pathlib import Path, PurePosixPath
 import platform
-import shutil
+from base64 import b64decode
 import stat
 import subprocess
 import tarfile
@@ -26,9 +26,9 @@ def _require(ok):
         raise ValueError()
 
 
-def _fetch(name, limit):
+def _fetch(name, limit, origin=REPO, tag=TAG):
     # Do not forward credentials or accept arbitrary redirects from asset URLs.
-    url = f"{REPO}/releases/download/{TAG}/{name}"
+    url = f"{origin}/releases/download/{tag}/{name}"
     for hop in range(2):
         parts = urlsplit(url)
         allowed = ("release-assets.githubusercontent.com", "objects.githubusercontent.com")
@@ -75,6 +75,31 @@ def _run(args, work):
                    env={"HOME": str(work), "PATH": "/usr/bin:/bin", "TMPDIR": str(work)})
 
 
+# Pinned from release/release-cosign.pub and cosign-linux-amd64-kms.sigstore.json
+# at sigstore/cosign v3.0.5. No key or expected digest is taken from a live download.
+COSIGN_DIGEST = "db15cc99e6e4837daabab023742aaddc3841ce57f193d11b7c3e06c8003642b2"
+COSIGN_KEY = b"""-----BEGIN PUBLIC KEY-----
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEhyQCx0E9wQWSFI9ULGwy3BuRklnt
+IqozONbbdbqz11hlRJy9c7SG+hdcFl9jE9uE/dwtuwU2MqU9T/cN0YkWww==
+-----END PUBLIC KEY-----
+"""
+COSIGN_SIGNATURE = "MEYCIQCNVidPdEhEkNO6jNBgd9gO1LSUBOxA+zn18wT5NkHNbAIhAM8wymC7loT0JmhZ1V3LVSN0W+pe2t9MQO5zkfkmXXO8"
+
+
+def _verifier(work):
+    data = _fetch("cosign-linux-amd64", 140 * MIB, "https://github.com/sigstore/cosign", "v3.0.5")
+    _require(sha256(data).hexdigest() == COSIGN_DIGEST)
+    binary = work / "cosign"
+    binary.write_bytes(data)
+    (work / "release.pub").write_bytes(COSIGN_KEY)
+    (work / "release.sig").write_bytes(b64decode(COSIGN_SIGNATURE, validate=True))
+    _run(["/usr/bin/openssl", "dgst", "-sha256", "-verify", "release.pub",
+          "-signature", "release.sig", "cosign"], work)
+    _require(sha256(binary.read_bytes()).hexdigest() == COSIGN_DIGEST)
+    binary.chmod(0o700)
+    return str(binary)
+
+
 def publisher(folder: Path, manifest: Path) -> Path:
     """Validate an already pinned candidate. Never log in, publish or overwrite."""
     try:
@@ -86,8 +111,7 @@ def publisher(folder: Path, manifest: Path) -> Path:
         _require(stat.S_ISREG(source.st_mode) and 0 < source.st_size <= MIB)
         original = manifest.read_bytes()
         final = folder.resolve() / "mcp-publisher"
-        verifier = shutil.which("cosign")
-        _require(verifier and Path(verifier).is_absolute() and not final.exists())
+        _require(not final.exists())
         with TemporaryDirectory(dir=final.parent) as tmp:
             work = Path(tmp)
             archive = work / ASSET
@@ -96,6 +120,7 @@ def publisher(folder: Path, manifest: Path) -> Path:
             _require(sha256(payload).hexdigest() == DIGEST)
             archive.write_bytes(payload)
             bundle.write_bytes(_fetch(bundle.name, MIB))
+            verifier = _verifier(work)
             _run([verifier, "verify-blob", "--bundle", str(bundle),
                   "--certificate-identity", IDENTITY, "--certificate-oidc-issuer", ISSUER,
                   str(archive)], work)

@@ -22,6 +22,16 @@ def cleared(env):
     return env.get("ZC_DISTRIBUTION") == "enabled-v1" and env.get("ZC_DISTRIBUTION_POLICY") == POLICY
 
 
+def policy_preflight():
+    policy = json.loads(github("actions/permissions"))
+    check(policy.get("enabled") is True and policy.get("allowed_actions") == "selected")
+    selected = json.loads(github("actions/permissions/selected-actions"))
+    check(selected.get("github_owned_allowed") is True)
+    workflow = Path(__file__).resolve().parents[1] / ".github/workflows/distribution.yml"
+    steps = [line.strip() for line in workflow.read_text().splitlines() if "uses:" in line]
+    check(steps == ["- uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"] * 2)
+
+
 def payload(record, expiry):
     return json.dumps(dict(action=NAMESPACE, repo=REPO, name=NAME, url=ENDPOINT, policy=POLICY,
                            production="aliases-ready-coordinator-confirmed", expires=expiry,
