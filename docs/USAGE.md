@@ -1,5 +1,7 @@
 # Using ZeroCost MCP
 
+[Who pays for inference and hosting?](distribution/costs.md)
+
 [Domain rollout and legacy client continuity](engineering/DUAL-HOST.md)
 
 [Try the calculator](https://zerocost.tgoliveira11.tech/) · [OpenAPI](https://zerocost.tgoliveira11.tech/openapi.json) · [Local review](engineering/CANDIDATE.md)
