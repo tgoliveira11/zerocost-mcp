@@ -1,4 +1,5 @@
 name: Manual GitHub release
+run-name: Release ${{ inputs.operation }} at ${{ github.sha }}
 on:
   workflow_dispatch:
     inputs:
@@ -50,7 +51,12 @@ jobs:
       - run: python3 -B -m unittest discover -s test -p 'test_*.py'
       - run: python3 scripts/package-check.py --export
       - name: Apply the selected operation
+        id: operation
         env:
+          ZC_PROMOTION_OUTPUT: "1"
           GH_TOKEN: ${{ github.token }}
           OPERATION: ${{ inputs.operation }}
         run: python3 scripts/release.py "$OPERATION"
+      - name: Production ref advanced
+        if: inputs.operation == 'publish' && steps.operation.outputs.promoted == github.sha
+        run: echo 'Verified release promotion'

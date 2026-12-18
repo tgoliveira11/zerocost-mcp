@@ -167,9 +167,22 @@ def publish(head):
 
 if __name__ == "__main__":
     try:
-        if (len(sys.argv) != 2 or not sys.stdin.isatty() or "CI" in os.environ
+        if (sys.argv[2:] not in ([], ["--distribute"], ["--resume-distribution"]) or len(sys.argv) < 2 or not sys.stdin.isatty() or "CI" in os.environ
                 or any(k.startswith(("GITHUB_", "VERCEL")) for k in os.environ)):
             raise ValueError()
-        print(publish(sys.argv[1]))
+        distribute = bool(sys.argv[2:])
+        if distribute:
+            sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+            from scripts.distribution_gate import cleared, launch
+            git.require(cleared(os.environ), "Distribution disabled")
+        if sys.argv[2:] == ["--resume-distribution"]:
+            validate_identity(sys.argv[1])
+        else:
+            result = publish(sys.argv[1])
+            print(result)
+            if result == "Already confirmed":
+                sys.exit(0)
+        if distribute:
+            print(launch(sys.argv[1]))
     except Exception:
         sys.exit("HOLD. Verify existing workflow, release and aliases before resuming the same revision.")
