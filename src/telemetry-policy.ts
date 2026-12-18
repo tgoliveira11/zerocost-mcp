@@ -39,6 +39,7 @@ const event = z.strictObject({
 	durationMs: z.int().min(0).max(3600000).optional(),
 	responseBytes: z.int().min(0).max(1048576).optional(),
 });
+export const telemetryTools = Object.freeze([...event.shape.tool.options]);
 export type TelemetryAttributes = z.infer<typeof event>;
 
 // Never forward the caller's object, validation errors or unexpected fields.
