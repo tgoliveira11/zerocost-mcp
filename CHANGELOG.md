@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat: ZC-255 ZC-256 ZC-257 ZC-258 ZC-259 Add opt-in signed release distribution with Registry reconciliation, Glama observations and read-only evidence replay.
 - docs: ZC-241 ZC-207 ZC-213 ZC-226 ZC-210 ZC-212 Document discovery, cost ownership, channel risks and the distribution hold.
 - test: ZC-208 ZC-209 ZC-211 ZC-214 ZC-215 ZC-219 Verify offline client, manifest, rehearsal, walkthrough, caption and listing fixtures.
 

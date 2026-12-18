@@ -29,3 +29,7 @@ The launcher checks READY production metadata for both aliases on the expected p
 - If both aliases already serve the candidate, use the launcher again or run `python3 -B scripts/reconcile_release.py confirm "$APPROVED_MAIN_SHA"`. Confirmation starts 30 minutes of previous-revision admission. Repeating confirmation cannot extend it.
 - For an explicitly authorized rollback, verify the prior deployment is available. Run `python3 -B scripts/reconcile_release.py rollback "$APPROVED_MAIN_SHA"` with the candidate SHA. This reopens the previous revision. Restore both aliases through the authorized Vercel rollback separately before the printed deadline and verify both targets. The candidate loses admission after 30 minutes. Stop and escalate if the aliases disagree or the deadline is at risk. Never force the Git ref. After grace, publish a reviewed corrective release from the advanced Git baseline while the prior deployment serves traffic.
 - Offline coverage includes coordinator publication, replay, migration, build pinning, launcher retries and recovery. Run `npm run check` and `python3 -B -m unittest discover -s test -p 'test_*.py'` before review.
+
+### Optional downstream distribution
+
+Default release commands leave external listings alone. Only when separately authorized, follow the [distribution runbook](../distribution/automation.md) to add `--distribute`. Listing failures do not undo GitHub publication, coordinator handover or production. Reconcile listings independently.

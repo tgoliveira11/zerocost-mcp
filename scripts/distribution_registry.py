@@ -154,19 +154,24 @@ def main():
         from scripts.distribution_manifest import current
         check(len(sys.argv) == 3 and sys.argv[1] == "--reconcile")
         result = reconcile(current(sys.argv[2]))
-    else:
-        record = verify_request(os.environ)
+        print("Registry", result.status, "latest", result.latest)
+        check(result.status == "ACTIVE")
+        return
+    from scripts.distribution_glama import Observation, observe
+    from scripts.distribution_report import report
+    record = verify_request(os.environ)
+    result = Result("HOLD")
+    observation = Observation("NOT_CHECKED")
+    try:
         result = deliver(record)
-    print("Registry", result.status, "latest", result.latest)
-    check(result.status == "ACTIVE")
-    if not sys.argv[1:]:
-        from scripts.distribution_glama import observe
+        check(result.status == "ACTIVE")
         observation = observe(record.version)
-        print("Glama", observation.status, observation.version)
         check(observation.status != "DUPLICATE")
         if observation.version == "VERIFIED":
             with open(os.environ["GITHUB_OUTPUT"], "a") as output:
                 print("visible=yes", file=output)
+    finally:
+        report(record, result, observation)
 
 
 if __name__ == "__main__":

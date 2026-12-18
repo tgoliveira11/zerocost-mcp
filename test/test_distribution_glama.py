@@ -1,5 +1,6 @@
 import os
 from types import SimpleNamespace
+from test_distribution_registry import E
 from unittest import TestCase
 from unittest.mock import patch
 from scripts import distribution_glama as g
@@ -38,8 +39,8 @@ class Glama(TestCase):
     @patch.object(g.sys.stdin,"isatty",return_value=True)
     @patch.object(g.time,"monotonic",return_value=0)
     @patch.object(g.time,"sleep")
-    @patch.object(g,"current",return_value=SimpleNamespace(version=VERSION))
-    @patch.object(g,"inspect",return_value=SimpleNamespace(status="ACTIVE"))
+    @patch.object(g,"current",return_value=E)
+    @patch.object(g,"inspect",return_value=SimpleNamespace(status="ACTIVE",latest="YES"))
     @patch.object(g,"observe")
     def test_bounded_wait(self, observe, inspect, current, sleep, *_):
         observe.side_effect = [g.Observation(x) for x in ("MISSING","STALE","UNAVAILABLE")]

@@ -140,6 +140,10 @@ def authorize(env):
 
 if __name__ == "__main__":
     try:
-        authorize(os.environ)
+        record = authorize(os.environ)
+        from scripts.distribution_report import summary, Observation
+        from scripts.distribution_registry import Result
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as output:
+            print(summary(record, Result("NOT_CHECKED"), Observation("NOT_CHECKED"), "AUTHORIZED"), file=output)
     except Exception:
         raise SystemExit("Distribution authorization denied") from None

@@ -2,7 +2,7 @@
 
 Baseline [v1.9.0-rc.1](https://github.com/tgoliveira11/zerocost-mcp/releases/tag/v1.9.0-rc.1) · 2ad3e41 · 2026-12-18 UTC
 
-**Distribution remains on hold.** This is an offline review package. Neither stable acceptance nor verification, listing, reputation, indexing, marketing, account linking or a spending allowance follows from it. The [original requirements](TRACEABILITY.csv) remain unchanged. ZC-62 retains the REL-08 decision. ZC-155 was cancelled without resolving financial exposure. No workflow, production metadata, routing, credentials or service policy changes.
+**Future distribution remains on hold.** The initial review package below predates the scoped 1.9.0-rc.1 listing exception. Neither stable acceptance nor verification, listing, reputation, indexing, marketing, account linking or a spending allowance follows from it. The [original requirements](TRACEABILITY.csv) remain unchanged. ZC-62 retains the REL-08 decision. ZC-155 was cancelled without resolving financial exposure. See the follow-up below for the disabled workflow and recovery path.
 
 | Wave | Ticket and requirement | Reviewed output | Verification |
 | --- | --- | --- | --- |
@@ -36,3 +36,17 @@ node scripts/listing-review.mjs
 ```
 
 Keep the schema review separate as documented. Reconcile future release changes with the historical fixtures before claiming new compatibility. Withdraw outdated proposals as a unit and retain evidence. Any live distribution requires independent clearance and explicit owner approval.
+
+## Release distribution follow-up · ZC-172
+
+The [operator runbook](../docs/distribution/automation.md) extends ZC-62 without changing release-only behavior. All checks below are offline unless identified as historical evidence.
+
+| Jira | Requirement | Verification |
+| --- | --- | --- |
+| ZC-255 | DISC-114 · Remote metadata from release assets | test_distribution_manifest.py and test_distribution_publisher.py |
+| ZC-256 | DISC-115 · Confirmed promotion and signed dispatch | test_distribution_gate.py and release promotion marker |
+| ZC-257 | DISC-116 · Serialized official publication | test_distribution_registry.py and historical exact/latest comparison |
+| ZC-258 | DISC-117 · Bounded Glama observation | test_distribution_glama.py and saved connector HTML |
+| ZC-259 | DISC-118 · Recovery, reporting and disable switch | test_distribution_report.py and historical replay |
+
+Activation, actual protected-job identity, live write, routing after promotion and independent channel read-back remain acceptance items on the next separately approved release. Never run a dummy publication for acceptance.

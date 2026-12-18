@@ -1,5 +1,5 @@
 name: Confirmed release distribution
-run-name: Distribution for release ${{ inputs.release_id }}
+run-name: Distribution at ${{ github.sha }}
 on:
   workflow_dispatch:
     inputs:
@@ -25,7 +25,7 @@ env:
   ZC_PROOF: ${{ inputs.proof }}
 jobs:
   verify:
-    if: github.repository == 'tgoliveira11/zerocost-mcp' && github.ref == 'refs/heads/main' && github.actor == 'tgoliveira11' && github.triggering_actor == 'tgoliveira11' && github.run_attempt == 1 && vars.ZC_DISTRIBUTION == 'enabled-v1' && vars.ZC_DISTRIBUTION_POLICY == 'approved-zero-increment-v1'
+    if: github.event.repository.private == false && github.repository == 'tgoliveira11/zerocost-mcp' && github.ref == 'refs/heads/main' && github.actor == 'tgoliveira11' && github.triggering_actor == 'tgoliveira11' && github.run_attempt == 1 && vars.ZC_DISTRIBUTION == 'enabled-v1' && vars.ZC_DISTRIBUTION_POLICY == 'approved-zero-increment-v1'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -38,6 +38,12 @@ jobs:
       - run: python3 -B -m scripts.distribution_gate
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Alert owner on incomplete run
+        if: failure() || cancelled()
+        run: |
+          echo "::error::Owner review required. Distribution incomplete. Reconcile read-only."
+          echo "### HOLD · $(date -u +%FT%TZ)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Commit $GITHUB_SHA · Registry and Glama completion unconfirmed. Treat missing metadata as unverified." >> "$GITHUB_STEP_SUMMARY"
   registry:
     needs: verify
     environment: mcp-registry
@@ -60,3 +66,9 @@ jobs:
       - name: Glama version verified
         if: steps.deliver.outputs.visible == 'yes'
         run: echo "Exact listing version observed"
+      - name: Alert owner on incomplete run
+        if: failure() || cancelled()
+        run: |
+          echo "::error::Owner review required. Distribution incomplete. Reconcile read-only."
+          echo "### HOLD · $(date -u +%FT%TZ)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Commit $GITHUB_SHA · Registry and Glama completion unconfirmed. Treat missing metadata as unverified." >> "$GITHUB_STEP_SUMMARY"

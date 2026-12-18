@@ -111,7 +111,9 @@ def follow(sha, *, after_job=False):
     for minute in ((65, 195) if after_job else (0, 65, 195)):
         time.sleep(max(0, start + minute * 60 - time.monotonic()))
         check(time.monotonic() - start < (minute + 5) * 60)
-        check(cleared(os.environ) and current(sha) == record and inspect(record).status == "ACTIVE")
+        check(cleared(os.environ) and current(sha) == record)
+        registry = inspect(record)
+        check(registry.status == "ACTIVE")
         production_ready(record)
         result = observe(record.version)
         print("Glama", result.status, result.version, flush=True)
@@ -119,6 +121,9 @@ def follow(sha, *, after_job=False):
             break
         if minute != 195:
             print("PENDING next local check", flush=True)
+    from scripts.distribution_report import summary
+    phase = "VERIFIED" if result.version == "VERIFIED" else "OWNER ALERT · INCOMPLETE"
+    print(summary(record, registry, result, phase), flush=True)
     return result
 
 
