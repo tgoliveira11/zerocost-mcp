@@ -55,13 +55,16 @@ test("ZC-161 reconcile trusted aggregates, percentages and independent budget ba
 		"3/5 (60.00%)",
 		"1/5 (20.00%)",
 		"8500",
-		"read-only",
+		"budget band | restricted",
 		"Monitor | failed",
 	])
 		assert.ok(output.includes(value), value);
 	for (const [shared, expected] of [
 		[6999, "normal"],
-		[7000, "restricted"],
+		[7000, "alert"],
+		[8499, "alert"],
+		[8500, "restricted"],
+		[9499, "restricted"],
 		[9500, "suspended"],
 	] as const) {
 		assert.ok(
@@ -120,4 +123,27 @@ test("ZC-161 private owner-only file, generic diagnostics and no hosted CLI", (t
 	const rejected = run("");
 	assert.equal(rejected.stdout, "");
 	assert.equal(rejected.stderr.trim(), "Private operator report unavailable.");
+});
+
+test("ZC-251 private input rejects duplicate members and escaped aliases at every depth", (t) => {
+	const dir = mkdtempSync(join(tmpdir(), "operator-"));
+	t.after(() => rmSync(dir, { recursive: true, force: true }));
+	const path = join(dir, "batch");
+	const write = (text: string) => writeFileSync(path, text, { mode: 0o600 });
+	for (const text of [
+		'{"estimated":true,"estimated":false}',
+		String.raw`{"estimated":true,"\u0065stimated":false}`,
+		String.raw`{"http":{"partial":true,"pa\u0072tial":false}}`,
+		'{"groups":[{"key":{"hidden":"CANARY"},"key":0}]}',
+		'{"CANARY":invalid}',
+	]) {
+		write(text);
+		assert.throws(() => privateBatch(path), { message: "INVALID_REPORT" });
+	}
+	const batch = {
+		"key:with:colons": [{ same: 'escape " : \\ : {}' }, { same: "12:30:00" }],
+		nested: { "": null, same: "a:b" },
+	};
+	write(JSON.stringify(batch));
+	assert.deepEqual(privateBatch(path), batch);
 });

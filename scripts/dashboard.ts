@@ -97,9 +97,9 @@ export function dashboard(asOf: string, input?: unknown) {
 			: peak >= 9500
 				? "suspended"
 				: peak >= 8500
-					? "read-only"
+					? "restricted"
 					: peak >= 7000
-						? "restricted"
+						? "alert"
 						: "normal";
 	const row = (label: string, value: number | string | undefined | null) =>
 		`| ${label} | ${value ?? unavailable} |`;
@@ -168,11 +168,24 @@ export function privateBatch(path: string): unknown {
 		const text = new TextDecoder("utf-8", { fatal: true }).decode(
 			buf.subarray(0, st.size),
 		);
-		return JSON.parse(text, (key, value) => {
+		// JSON.parse collapses duplicate keys, including equivalent Unicode escapes.
+		// Every object member contributes one colon outside strings. Count the
+		// surviving members across all objects and compare after syntax validation.
+		let members = 0;
+		const parsed = JSON.parse(text, (key, value) => {
 			if (key === "__proto__" || key === "prototype" || key === "constructor")
 				throw Error("INVALID_REPORT");
+			if (value !== null && typeof value === "object" && !Array.isArray(value))
+				members += Object.keys(value).length;
 			return value;
 		});
+		for (const token of text.matchAll(/"(?:[^"\\]|\\.)*"|:/g))
+			if (token[0] === ":") members--;
+		if (members !== 0) throw Error("INVALID_REPORT");
+		return parsed;
+	} catch {
+		// Native JSON errors can quote the private source text.
+		throw Error("INVALID_REPORT");
 	} finally {
 		closeSync(fd);
 	}
