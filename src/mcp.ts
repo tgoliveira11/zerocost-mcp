@@ -11,7 +11,7 @@ import { observe } from "./telemetry.ts";
 import { extensions } from "./tools.ts";
 import { verdict } from "./validation.ts";
 
-const version = "1.10.0-rc.1";
+const version = "1.10.0-rc.2";
 const envelope = {
 	schema_version: z.literal("0.1"),
 	engine_version: z.literal(version),
