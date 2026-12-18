@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+## 1.9.0-rc.1 · 2026-12-17
+
 - feat: ZC-151 Share per-client minute quotas across production hosts, instances and protocols.
+
+[Compare source changes](https://github.com/tgoliveira11/zerocost-mcp/compare/716510c9120f632c0c9af03dc2afffaf4c8f960d...b42608bb3158743705bb5b5a27404c332b18dde6)
 
 ## 1.8.0-rc.1 · 2026-12-17
 
