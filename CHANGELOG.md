@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: ZC-151 Add production-only direct peer attribution and an expiring two-origin verification path.
+
 - feat: ZC-151 ZC-155 Add operator-injected direct ingress and fleet guards without enabling them.
 - docs: ZC-239 ZC-240 Record domain continuity and registry identity decisions.
 - feat: ZC-242 ZC-243 ZC-244 ZC-245 Gate optional local instrumentation and preserve the hosted all-calls counter.

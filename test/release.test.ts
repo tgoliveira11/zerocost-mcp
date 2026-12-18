@@ -277,6 +277,7 @@ test("AT-ENG-01 scope verification, catalog and manual release permissions", () 
 	const files = paths.stdout.trim().split("\n");
 	assert.deepEqual(files, [
 		".github/workflows/catalog-monitor.yml",
+		".github/workflows/peer-check.yml",
 		".github/workflows/release.yml",
 		".github/workflows/verify.yml",
 	]);
@@ -290,7 +291,16 @@ test("AT-ENG-01 scope verification, catalog and manual release permissions", () 
 			assert.match(step[1], /^actions\/(checkout|setup-node)@[a-f0-9]{40}$/);
 		assert.match(yaml, /persist-credentials: false/);
 		if (file.endsWith("verify.yml")) assert.doesNotMatch(yaml, /: write/);
-		else if (file.endsWith("release.yml")) {
+		else if (file.endsWith("peer-check.yml")) {
+			assert.match(yaml, /workflow_dispatch:/);
+			assert.match(yaml, /github.actor == 'tgoliveira11'/);
+			assert.match(yaml, /github.triggering_actor == 'tgoliveira11'/);
+			assert.match(yaml, /github.ref == 'refs\/heads\/main'/);
+			assert.doesNotMatch(
+				yaml,
+				/: write|schedule:|pull_request|push:|secrets|--primary/,
+			);
+		} else if (file.endsWith("release.yml")) {
 			assert.match(yaml, /workflow_dispatch:/);
 			assert.match(yaml, /github.actor == 'tgoliveira11'/);
 			assert.match(yaml, /github.ref == 'refs\/heads\/main'/);

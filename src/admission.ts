@@ -1,4 +1,4 @@
-import { createHmac, randomBytes } from "node:crypto";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import { isIP } from "node:net";
 import { operationClass } from "./budgets.ts";
@@ -15,6 +15,7 @@ export function platformPeerKey(
 	secret: Buffer,
 ) {
 	const fields = req.headersDistinct;
+	if (!fields) return null;
 	const primary = fields["x-forwarded-for"];
 	const mirror = fields["x-vercel-forwarded-for"];
 	const value = primary?.[0];
@@ -87,4 +88,86 @@ export function rpcOperation(body: string): string {
 	return rpc?.method === "tools/call" && typeof rpc?.params?.name === "string"
 		? rpc.params.name
 		: "get_catalog_status";
+}
+
+// One bounded, in-memory observation. This code never authorizes a request.
+export function peerWitness(setting: string | undefined, clock = Date.now) {
+	const config = /^(\d{13}):([a-f0-9]{64})$/.exec(setting ?? "");
+	let seen:
+		| { peer: string; at: number; until: number; crossed: boolean }
+		| undefined;
+	let used = false;
+	return (
+		key: string,
+		name: string,
+		retry: number,
+		field: string | undefined,
+	) => {
+		if (!config || !field || name !== "design_zero_cost_stack") return false;
+		const now = clock();
+		const deadline = Number(config[1]);
+		if (
+			seen &&
+			(now >= seen.until || now >= deadline || now >= seen.at + 12000)
+		)
+			seen = undefined;
+		if (now >= deadline || deadline - now > 3600000) return false;
+		const parts =
+			/^(\d{13}):(ready|open|close|check)(?::([a-f0-9]{64}))?$/.exec(field);
+		if (!parts) return false;
+		const at = Number(parts[1]);
+		const action = parts[2];
+		if (at + 12000 > deadline) return false;
+		if (action === "check") {
+			if (
+				!seen ||
+				seen.at !== at ||
+				seen.crossed ||
+				now < at - 1000 ||
+				now > at + 5000 ||
+				key === seen.peer ||
+				retry !== 0 ||
+				parts[3]
+			)
+				return false;
+			seen.crossed = true;
+			return true;
+		}
+		if (!parts[3]) return false;
+		const expected = createHmac("sha256", config[2])
+			.update(`${action}|${at}|${process.env.VERCEL_GIT_COMMIT_SHA}`)
+			.digest();
+		if (!timingSafeEqual(expected, Buffer.from(parts[3], "hex"))) return false;
+		if (action === "ready")
+			return !used && !retry && at - now > 0 && at - now <= 35000;
+		if (!retry) return false;
+		if (action === "open") {
+			if (
+				used ||
+				now >= at ||
+				at - now > 35000 ||
+				now + (retry - 1) * 1000 <= at + 7000
+			)
+				return false;
+			used = true;
+			setTimeout(
+				() => {
+					seen = undefined;
+				},
+				at + 12000 - now,
+			).unref();
+			seen = { peer: key, at, until: now + (retry - 1) * 1000, crossed: false };
+			return true;
+		}
+		const verified =
+			!!seen &&
+			seen.at === at &&
+			seen.peer === key &&
+			seen.crossed &&
+			now >= at &&
+			now < seen.until &&
+			now <= at + 12000;
+		seen = undefined;
+		return verified;
+	};
 }
