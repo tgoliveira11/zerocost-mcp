@@ -1,0 +1,17 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:06.000
+Run the local synthetic MCP example.
+The client discovers 18 tools.
+
+00:00:06.000 --> 00:00:13.000
+Choose estimate_quota.
+Assume 100 requests per account per day.
+
+00:00:13.000 --> 00:00:19.000
+With 37 used, 63 remain in this example.
+The result is REFERENCE_ONLY.
+
+00:00:19.000 --> 00:00:27.000
+Overall status is UNKNOWN.
+Validate the limit and usage with the provider.

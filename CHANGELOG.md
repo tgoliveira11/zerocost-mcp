@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- docs: ZC-241 ZC-207 ZC-213 ZC-226 ZC-210 ZC-212 Document discovery, cost ownership, channel risks and the distribution hold.
+- test: ZC-208 ZC-209 ZC-211 ZC-214 ZC-215 ZC-219 Verify offline client, manifest, rehearsal, walkthrough, caption and listing fixtures.
+
 ## 1.9.0-rc.1 · 2026-12-17
 
 - feat: ZC-151 Share per-client minute quotas across production hosts, instances and protocols.
