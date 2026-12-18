@@ -183,6 +183,12 @@ if __name__ == "__main__":
             if result == "Already confirmed":
                 sys.exit(0)
         if distribute:
-            print(launch(sys.argv[1]))
+            from scripts.distribution_glama import watch
+            url = launch(sys.argv[1])
+            print(url, flush=True)
+            if not url.startswith("https://"):
+                sys.exit("Prior dispatch. Reconcile read-only.")
+            if watch(sys.argv[1], url).version != "VERIFIED":
+                sys.exit("Glama incomplete. Inspect channel evidence without republishing.")
     except Exception:
         sys.exit("HOLD. Verify existing workflow, release and aliases before resuming the same revision.")

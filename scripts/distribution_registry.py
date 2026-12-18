@@ -159,6 +159,14 @@ def main():
         result = deliver(record)
     print("Registry", result.status, "latest", result.latest)
     check(result.status == "ACTIVE")
+    if not sys.argv[1:]:
+        from scripts.distribution_glama import observe
+        observation = observe(record.version)
+        print("Glama", observation.status, observation.version)
+        check(observation.status != "DUPLICATE")
+        if observation.version == "VERIFIED":
+            with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                print("visible=yes", file=output)
 
 
 if __name__ == "__main__":
