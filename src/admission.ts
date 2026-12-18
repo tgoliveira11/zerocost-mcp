@@ -1,11 +1,36 @@
 import { createHmac, randomBytes } from "node:crypto";
 import type { IncomingMessage } from "node:http";
+import { isIP } from "node:net";
 import { operationClass } from "./budgets.ts";
 
 export function peerKey(req: Pick<IncomingMessage, "socket">, secret: Buffer) {
 	return createHmac("sha256", secret)
 		.update(req.socket.remoteAddress || "unknown")
 		.digest("hex");
+}
+// Only after operator verification of direct Vercel ingress. Matching headers
+// check consistency, not authenticity. A generic listener must use peerKey.
+export function platformPeerKey(
+	req: Pick<IncomingMessage, "headersDistinct">,
+	secret: Buffer,
+) {
+	const fields = req.headersDistinct;
+	const primary = fields["x-forwarded-for"];
+	const mirror = fields["x-vercel-forwarded-for"];
+	const value = primary?.[0];
+	if (
+		!value ||
+		primary?.length !== 1 ||
+		mirror?.length !== 1 ||
+		mirror[0] !== value ||
+		value.includes("%") ||
+		!isIP(value)
+	)
+		return null;
+	// Normalize IPv6 compression and IPv4-mapped IPv6 to the same bucket.
+	const v6 = isIP(value) === 4 ? `::ffff:${value}` : value;
+	const canonical = new URL(`http://[${v6}]/`).hostname;
+	return createHmac("sha256", secret).update(canonical).digest("hex");
 }
 export const instanceSecret = () => randomBytes(32);
 const defaults = { read: 60, quota: 30, validate: 20, design: 10 };
