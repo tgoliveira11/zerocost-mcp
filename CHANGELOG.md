@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- feat: ZC-151 ZC-155 Add operator-injected direct ingress and fleet guards without enabling them.
+- docs: ZC-239 ZC-240 Record domain continuity and registry identity decisions.
+- feat: ZC-242 ZC-243 ZC-244 ZC-245 Gate optional local instrumentation and preserve the hosted all-calls counter.
+- feat: ZC-246 ZC-247 ZC-248 ZC-249 ZC-250 Reconcile tool, quota, admission, catalog and monitor evidence offline.
+- feat: ZC-251 ZC-252 ZC-253 ZC-254 Validate private reports, update disclosures and assess promotion risk.
+
 ## 1.7.0-rc.1 · 2026-12-17
 
 - feat: ZC-155 ZC-244 Synchronize authorized releases with the shared operation ledger and verify both production aliases before confirmation.

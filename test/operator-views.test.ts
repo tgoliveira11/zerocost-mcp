@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
-import { operatorViews } from "../scripts/operator-views.ts";
+import { operatorViews, privateViews } from "../scripts/operator-views.ts";
 
 const start = "2026-12-17T00:00:00.000Z",
 	end = "2026-12-18T00:00:00.000Z";
@@ -84,4 +84,28 @@ test("ZC-252 no hosted queries or leak of unapproved fields", () => {
 	assert.equal(v.application, null);
 	assert.equal(v.quota?.quality, null);
 	assert.doesNotMatch(JSON.stringify(v), /secret|https?:/);
+});
+
+test("ZC-247 ZC-248 ZC-252 verified private window, isolated populations and invalid batch rejection", () => {
+	const data = {
+		start,
+		end,
+		terminal: {
+			rows: [200, 429, 503, 400].map((status) => ({ status })),
+			coverage: full,
+		},
+	};
+	const view = privateViews(start, end, data);
+	assert.equal(view.mode, "private-offline");
+	assert.equal(view.admission?.limited429, 1);
+	assert.equal(view.admission?.unavailable503, 1);
+	assert.equal(view.application, null);
+	assert.equal(view.quota, null);
+	for (const bad of [
+		{ ...data, start: end },
+		{ ...data, ip: "private" },
+		{ ...data, trustedPages: [{}] },
+		{ ...data, terminal: { ...data.terminal, rows: [] } },
+	])
+		assert.throws(() => privateViews(start, end, bad));
 });
