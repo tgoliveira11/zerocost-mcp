@@ -2,8 +2,12 @@
 
 ## Unreleased
 
+## 1.11.0-rc.1 · 2026-12-22
+
 - feat: ZC-260 ZC-261 ZC-262 Automate release distribution after verified production confirmation with one-time evidence, isolated OIDC and read-only reconciliation.
 - fix: Link the Official MCP Registry and Glama from the calculator and README alongside client setup (related to ZC-235).
+
+[Compare source changes](https://github.com/tgoliveira11/zerocost-mcp/compare/c7c5e88c3b2b6c7eb2ec29015099817d5c3296f3...cb0ddf90c9387ed26718f965789dc81595c78ed2)
 
 ## 1.10.0-rc.2 · 2026-12-18
 
