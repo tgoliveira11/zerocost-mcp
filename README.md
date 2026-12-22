@@ -16,6 +16,8 @@ The owner selected local CLI and stdio MCP for 1.0.0 under ZC-19. The remote ben
 
 **Production MCP** · Connect a Streamable HTTP client to `https://zerocost.tgoliveira11.tech/mcp`. The browser, REST and MCP read the reference snapshot packaged with the deployed release. Check [live coverage](https://zerocost.tgoliveira11.tech/v1/catalog/status) and the snapshot digest before comparing results. The initial rollout covers 56 providers and 58 counters. Provider limits are estimates. Confirm terms and pricing before relying on them. Private evidence stays local. [Deployment procedure](docs/engineering/DEMO.md).
 
+Directory listings · [Official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.tgoliveira11%2Fzerocost-mcp) · [Glama](https://glama.ai/mcp/servers/tgoliveira11/zerocost-mcp)
+
 **Manual fallback** · Existing clients can use `https://zerocost-mcp.vercel.app/mcp`. To switch, open a new session at this URL. Never replay a failed call automatically.
 
 Stable release requires at least **20 distinct organizations** with independently approved recurring plans. Follow [source decisions and research](docs/data/G1-SOURCES.md). [Daily automated discovery](docs/data/CARD-MONITOR.md) and source checks propose reference updates by PR. Only the owner decides on integration. See [scaling thresholds](docs/architecture/CATALOG-SCALE.md). See [contribution rules](CONTRIBUTING.md) and the [Apache-2.0 code license](LICENSE).
