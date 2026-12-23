@@ -96,6 +96,8 @@ The example leaves 20 hours under the assumed limit. Supplied values always carr
 
 No server-side LLM, paid data source, customer credentials, automatic provisioning or billing changes. Core functionality runs offline against a versioned catalog. A public instance may refuse traffic or degrade gracefully rather than incur costs.
 
+[Cloud cost consulting with Thiago Goulart de Oliveira](https://www.tgoliveira11.tech/consulting/cloud-cost-optimization)
+
 ## Review and development
 
 [Apache-2.0](LICENSE) covers code. Provider material needs separate permission. See [contribution guidance](CONTRIBUTING.md), [security](SECURITY.md) and [review history](docs/discovery/REVIEW-LOG.md).

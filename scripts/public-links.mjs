@@ -23,6 +23,7 @@ const paths = {
 	"demo/public/index.html": ["/mcp"],
 };
 const other = new Set([
+	"https://www.tgoliveira11.tech/consulting/cloud-cost-optimization",
 	"https://registry.modelcontextprotocol.io/?q=io.github.tgoliveira11%2Fzerocost-mcp",
 	"https://glama.ai/mcp/servers/tgoliveira11/zerocost-mcp",
 	"http://127.0.0.1:8787",
