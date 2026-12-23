@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+## 1.11.0-rc.2 · 2026-12-23
+
 - docs: Add a contextual link to independent consulting in the public showcase and README.
+
+[Compare source changes](https://github.com/tgoliveira11/zerocost-mcp/compare/7e4b50efc4a166c6abdfdedc3bca58a0766d0d74...e2e53a4cca3dc9eefce372cb22dc12364c327fd0)
 
 ## 1.11.0-rc.1 · 2026-12-22
 
