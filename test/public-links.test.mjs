@@ -56,3 +56,19 @@ test("ZC-235 rollback removes every custom reference and rejects setup drift", (
 		);
 	}
 });
+
+test("Only the reviewed consulting page is linked by the calculator and README", () => {
+	const url =
+		"https://www.tgoliveira11.tech/consulting/cloud-cost-optimization";
+	for (const file of ["README.md", "demo/public/index.html"]) {
+		const body = readFileSync(file, "utf8");
+		assert.equal(body.split(url).length, 2);
+		assert.throws(() => render(file, body.replace(url, url + "/other")));
+		if (file.endsWith(".html"))
+			assert.ok(
+				body.includes(
+					`href="${url}" target="_blank" rel="noopener noreferrer"`,
+				),
+			);
+	}
+});

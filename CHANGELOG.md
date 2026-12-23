@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- docs: Add a contextual link to independent consulting in the public showcase and README.
+
 ## 1.11.0-rc.1 · 2026-12-22
 
 - feat: ZC-260 ZC-261 ZC-262 Automate release distribution after verified production confirmation with one-time evidence, isolated OIDC and read-only reconciliation.
