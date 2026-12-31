@@ -8,7 +8,7 @@ import {
 } from "../examples/public-base.mjs";
 
 const paths = {
-	"README.md": ["/", "/openapi.json", "/mcp", "/v1/catalog/status"],
+	"README.md": ["/about", "/", "/openapi.json", "/mcp", "/v1/catalog/status"],
 	"docs/USAGE.md": [
 		"/",
 		"/openapi.json",
