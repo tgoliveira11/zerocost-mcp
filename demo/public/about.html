@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>ZeroCost MCP · Compare cloud free tiers</title>
+<meta name="description" content="Check a workload against cloud free tiers in your browser or AI assistant. Compare limits, inspect sources and identify quotas that need verification.">
+<link rel="canonical" href="https://zerocost.tgoliveira11.tech/about">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c1917;color:#f0f6ef;font:17px/1.6 system-ui,sans-serif}
+main{width:min(100% - 40px,880px);margin:auto;padding:32px 0 48px}
+header,.actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+header{justify-content:space-between;font-weight:700}
+header span{color:#bdfa8b;letter-spacing:.03em}
+h1{font-size:clamp(2.4rem,7vw,4.6rem);line-height:1.04;letter-spacing:-.05em;margin:1.2em 0 .35em;max-width:18ch}
+p{max-width:65ch;color:#c0d2cb}
+a{color:#bdfa8b;text-underline-offset:4px}
+.actions{margin:24px 0 42px}
+.primary,button{padding:12px 18px;border-radius:8px;background:#bdfa8b;color:#102619;text-decoration:none;font-weight:700}
+section{border-top:1px solid #365047;padding:22px 0}
+h2{font-size:1.3rem;margin:0}
+code{display:block;overflow-wrap:anywhere;padding:16px;background:#142c26;border-left:3px solid #bdfa8b}
+aside{border-top:1px solid #365047;padding-top:24px;font-size:.9rem}
+button{cursor:pointer;font:inherit;color:inherit;background:none;border:1px solid #88ad99;margin:4px 8px 4px 0}
+:focus-visible{outline:3px solid #fdd574;outline-offset:4px}
+</style>
+</head>
+<body>
+<main>
+<header><span>Ø &nbsp; ZeroCost MCP</span><a href="https://github.com/tgoliveira11/zerocost-mcp" rel="noreferrer">GitHub ↗</a></header>
+<h1>Will your workload fit the free tier?</h1>
+<p>Check cloud quotas before choosing a provider. ZeroCost MCP compares your expected usage with published limits and shows which estimates need confirmation.</p>
+<div class="actions"><a class="primary" href="/">Open the calculator →</a><a href="/providers">Explore providers</a></div>
+<section>
+<h2>Start with a monthly estimate</h2>
+<p>For example, compare 500,000 requests a month against a serverless plan. Check the reset period and other limits, such as compute time or storage. A remaining request allowance alone cannot predict your bill.</p>
+</section>
+<section>
+<h2>Connect your AI assistant</h2>
+<p>Add this Streamable HTTP endpoint to a client that supports the Model Context Protocol.</p>
+<code>https://zerocost.tgoliveira11.tech/mcp</code>
+<p>Try asking “Which free database plans fit 500 MB of storage? Show the sources and any eligibility conditions.”</p>
+<a href="https://github.com/tgoliveira11/zerocost-mcp/blob/main/docs/USAGE.md" rel="noreferrer">Read the setup guide ↗</a>
+</section>
+<aside aria-label="Privacy">
+<strong>Optional audience measurement</strong>
+<p>This overview works without analytics. If you allow measurement, Google Analytics receives a page view for this overview and technical information such as your browser and network address. Advertising and analytics cookies are disabled. This choice lasts only for this page load. The calculator and MCP do not load Google Analytics. <a href="https://policies.google.com/privacy" rel="noreferrer">Google privacy policy</a></p>
+<div id="choice" hidden><button id="decline" type="button">Decline</button><button id="allow" type="button">Allow this view</button></div>
+<p id="notice" role="status">Analytics is off.</p>
+</aside>
+</main>
+<script>
+(() => {
+  "use strict";
+  const page = "https://zerocost.tgoliveira11.tech/about";
+  const id = "G-ZMY45SF319";
+  const eligible = () => location.href === page && window.top === window.self && !window.opener &&
+    !document.referrer && !document.cookie && !navigator.globalPrivacyControl &&
+    navigator.doNotTrack !== "1" && /^G-[A-Z0-9]{10}$/.test(id);
+  if (!eligible()) return;
+  const choice = document.getElementById("choice");
+  const notice = document.getElementById("notice");
+  choice.hidden = false;
+  function decide(allow) {
+    if (choice.hidden) return;
+    choice.hidden = true;
+    if (!allow || !eligible()) return;
+    notice.textContent = "Measurement allowed for this view only.";
+    window.dataLayer = [];
+    function gtag() { window.dataLayer.push(arguments); }
+    gtag("consent", "default", {
+      analytics_storage: "denied", ad_storage: "denied",
+      ad_user_data: "denied", ad_personalization: "denied"
+    });
+    gtag("js", new Date());
+    const fields = { page_location: page, page_referrer: "", page_title: "ZeroCost MCP" };
+    gtag("config", id, { ...fields, send_page_view: false, allow_google_signals: false,
+      allow_ad_personalization_signals: false, ads_data_redaction: true });
+    gtag("event", "page_view", { ...fields, send_to: id });
+    const script = document.createElement("script");
+    script.async = true;
+    script.referrerPolicy = "no-referrer";
+    script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+    document.head.appendChild(script);
+  }
+  document.getElementById("allow").addEventListener("click", () => decide(true));
+  document.getElementById("decline").addEventListener("click", () => decide(false));
+})();
+</script>
+</body>
+</html>

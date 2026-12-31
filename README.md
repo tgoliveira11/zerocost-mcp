@@ -12,7 +12,7 @@ The owner selected local CLI and stdio MCP for 1.0.0 under ZC-19. The remote ben
 
 **Architecture intelligence for zero-dollar infrastructure.**
 
-[Open the provider calculator](https://zerocost.tgoliveira11.tech/) · [Usage and examples](docs/USAGE.md) · [REST contract](https://zerocost.tgoliveira11.tech/openapi.json)
+[Project overview](https://zerocost.tgoliveira11.tech/about) · [Open the provider calculator](https://zerocost.tgoliveira11.tech/) · [Usage and examples](docs/USAGE.md) · [REST contract](https://zerocost.tgoliveira11.tech/openapi.json)
 
 **Production MCP** · Connect a Streamable HTTP client to `https://zerocost.tgoliveira11.tech/mcp`. The browser, REST and MCP read the reference snapshot packaged with the deployed release. Check [live coverage](https://zerocost.tgoliveira11.tech/v1/catalog/status) and the snapshot digest before comparing results. The initial rollout covers 56 providers and 58 counters. Provider limits are estimates. Confirm terms and pricing before relying on them. Private evidence stays local. [Deployment procedure](docs/engineering/DEMO.md).
 

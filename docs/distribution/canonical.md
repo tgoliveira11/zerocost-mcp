@@ -1,21 +1,17 @@
-# One public page for people
+# Public discovery and privacy
 
-ZC-241 · DISC-100 · Proposal for equivalent pages only. ZC-235 selected the [calculator](https://zerocost.tgoliveira11.tech/) in the [published overview](https://github.com/tgoliveira11/zerocost-mcp/blob/v1.9.0-rc.1/README.md). Propose this single HTML head element for both equivalent calculator pages after review.
+ZC-241 · DISC-100. The [overview](https://zerocost.tgoliveira11.tech/about) supersedes the earlier calculator indexing proposal. Only the exact custom host and /about route receive the discovery policy. The calculator remains at / with its original protections. Existing client URLs and both MCP aliases are unchanged.
 
-```html
-<link rel="canonical" href="https://zerocost.tgoliveira11.tech/">
-```
+## Crawl and indexing
 
-Keep the legacy calculator reachable. Never use an HTTP redirect to deduplicate MCP, change Origin checks or apply this hint to /mcp, REST, documentation or unrelated pages. [Host tests](../../test/domain.test.ts) and the [release](https://github.com/tgoliveira11/zerocost-mcp/releases/tag/v1.9.0-rc.1) support this selection. The [dated two-host check](https://github.com/tgoliveira11/zerocost-mcp/actions/runs/50200835771) tested the release on December 18, 2026 UTC. That does not prove current page equivalence, reputation, indexing or search ranking.
+The generated robots.txt advertises the sitemap. Crawlers may read exclusion headers. The sitemap contains only the overview, whose canonical link points to the same URL. The fallback host, direct HTML path, calculator, provider and status pages, documents, REST and MCP retain noindex, nofollow. Robots directives cannot enforce authorization or guarantee search placement.
 
-**HOLD external listings.** Before enabling metadata, the release operator must verify alias ownership, TLS and routing, compare both rendered calculator pages and review the [domain runbook](../engineering/DOMAIN-HEALTH.md). Security reviews reputation reports, certificate anomalies and unexpected destinations. Documentation reviews link consistency. The project owner decides whether to resume after independent review and the [distribution gate](../../planning/ZC-132.md). A missing check or reputation concern keeps listings paused. Withdraw proposed links, preserve evidence and have the release operator restore the last reviewed HTML through the approved release path if a change was deployed. Never redirect clients to an unverified fallback.
+## Optional measurement
 
-This proposal makes no network requests. No crawler, paid SEO tooling, domain purchase or listing submission is authorized. Require separate cost evidence and approval for promotion. The existing hosting pause cannot guarantee free traffic.
+The overview has no inputs, account or session handling. Keep it public and separate from sensitive content. Its dedicated CSP restricts the external script to Google's tag loader and permits analytics connections only. The other application pages retain their existing hash policy. No Google script loads before a visitor chooses Allow this view. Decline, framing, noncanonical URLs, query strings, fragments, incoming referrers, readable cookies, Do Not Track and Global Privacy Control suppress the tag. The page never stores the choice. Browser JavaScript cannot inspect HttpOnly cookies. If authentication is introduced, disable this integration until the server enforces isolation.
 
-## Editorial checks for ZC-213 and ZC-216
+One explicit page view uses a fixed URL and title and an empty referrer. Automatic page views, Google signals, personalization and ad and analytics storage are disabled. Keep enhanced measurement, signals, cross-domain linking and user-provided data collection off in the dedicated property. The external SDK can still transmit technical metadata and consent pings after opt-in. Google sees the network address. Never promise anonymity or complete traffic counts.
 
-- Keep [noindex, nofollow](../../vercel.json) on both hosts pending separate authorization. Check rendered tags and HTTP headers together for duplicate indexing and conflicts before any change.
-- Publish no sitemap now. A future reviewed sitemap may include only the canonical, indexable calculator URL. Exclude the fallback host, REST and MCP.
-- Check proposed structured data against visible product name, release status and canonical URL. Omit ratings, savings, prices and endorsements without evidence.
-- Report suspected abuse privately to the owner via the [security policy](../../SECURITY.md) with minimal redacted evidence. Never probe the public service.
-- The personal portfolio can link to the project as a separate editorial entry. It does not host the service or share its canonical URL. No portfolio edits or search submissions here.
+## Operator checks
+
+Regenerate headers with `python3 -B scripts/vercel-build.py --config`. Test with intercepted requests and no live Analytics events. Verify the deployed canonical, sitemap, robots and header scope on both hosts before submitting a sitemap. Search submission and Analytics administration are separate owner actions. Do not change DNS, budgets or Registry settings here. Roll back the feature through the reviewed release process, restoring the previous header policy and removing the overview links and sitemap together.

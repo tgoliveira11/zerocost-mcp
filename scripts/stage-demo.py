@@ -35,6 +35,13 @@ copy("demo/api/index.js","api/index.js")
 pages=("index","providers","status")
 for page in pages:
     copy(f"demo/public/{page}.html",f"public/{page}.html")
+copy("demo/public/about.html", "public/about.html")
+host="zerocost.tgoliveira11.tech"
+base="https://"+host
+(target/"public/robots.txt").write_text("User-agent: *\nAllow: /about$\nSitemap: "+base+"/sitemap.xml\n")
+(target/"public/sitemap.xml").write_text(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+    '<url><loc>'+base+'/about</loc></url></urlset>\n')
 copy("LICENSE","public/LICENSE.txt")
 copy("NOTICE","public/NOTICE.txt")
 api=json.loads((root/"contracts/openapi-v1.json").read_text())
@@ -50,15 +57,30 @@ lock["packages"][""]={k:v for k,v in manifest.items() if k not in ["type","priva
 lock["packages"]={k:v for k,v in lock["packages"].items() if not v.get("dev")}
 write("package-lock.json",lock)
 html="\n".join((target/f"public/{page}.html").read_text() for page in pages)
-def hashes(tag):
-    contents=re.findall("<"+tag+r"(?:\s[^>]*)?>(.*?)</"+tag+">",html,re.S)
+def hashes(tag, source=html):
+    contents=re.findall("<"+tag+r"(?:\s[^>]*)?>(.*?)</"+tag+">",source,re.S)
     return " ".join("'sha256-"+base64.b64encode(hashlib.sha256(t.encode()).digest()).decode()+"'" for t in contents)
 csp="default-src 'none'; base-uri 'none'; frame-ancestors 'none'; connect-src 'self'; img-src 'self' data:; script-src "+hashes("script")+"; style-src "+hashes("style")
+about=(target/"public/about.html").read_text()
+about_csp=("default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; "
+           "connect-src https://www.google-analytics.com https://region1.google-analytics.com; "
+           "script-src "+hashes("script",about)+" https://www.googletagmanager.com/gtag/js; "
+           "style-src "+hashes("style",about))
+static_csp=("default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; "
+            "style-src "+hashes("style",about))
+canonical_host=[{"type":"host","value":host}]
+def header(key,value):
+    return {"key":key,"value":value}
+deny=header("X-Robots-Tag","noindex, nofollow")
 write("vercel.json",{
     "installCommand":"npm ci --ignore-scripts --no-fund --no-audit",
     "functions":{"api/index.js":{"includeFiles":"data/*.json","maxDuration":10}},
-    "rewrites":[{"source":route,"destination":"/api/index"} for route in ["/mcp",*[path.replace("{id}",":id") for path in api["paths"]]]]+[{"source":"/"+page,"destination":"/"+page+".html"} for page in pages[1:]],
-    "headers":[{"source":"/(.*)","headers":[{"key":k,"value":v} for k,v in {
-        "Content-Security-Policy":csp,"X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Robots-Tag":"noindex, nofollow"
-    }.items()]}]})
+    "rewrites":[{"source":route,"destination":"/api/index"} for route in ["/mcp",*[path.replace("{id}",":id") for path in api["paths"]]]]+[{"source":"/"+page,"destination":"/"+page+".html"} for page in (*pages[1:],"about")],
+    "headers":[
+        {"source":"/(.*)","headers":[header("X-Content-Type-Options","nosniff"),header("Referrer-Policy","no-referrer")]},
+        {"source":r"/((?!about$|about\.html$).*)","headers":[header("Content-Security-Policy",csp),deny]},
+        {"source":"/about.html","headers":[header("Content-Security-Policy",static_csp),deny]},
+        {"source":"/about","missing":canonical_host,"headers":[header("Content-Security-Policy",static_csp),deny]},
+        {"source":"/about","has":canonical_host,"headers":[header("Content-Security-Policy",about_csp)]}
+    ]})
 print(target)

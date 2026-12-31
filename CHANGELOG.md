@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: Add an indexable project overview with opt-in measurement isolated from the calculator and MCP (related to ZC-241).
+
 ## 1.11.0-rc.2 · 2026-12-23
 
 - docs: Add a contextual link to independent consulting in the public showcase and README.
