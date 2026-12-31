@@ -2,7 +2,11 @@
 
 ## Unreleased
 
+## 1.12.0-rc.1 · 2026-12-31
+
 - feat: Add an indexable project overview with opt-in measurement isolated from the calculator and MCP (related to ZC-241).
+
+[Compare source changes](https://github.com/tgoliveira11/zerocost-mcp/compare/e3b2048e5a25de4255ea89f21ae445f5cf2afbba...aa3f874bea29e1341841e9097c90d45a6bf7e338)
 
 ## 1.11.0-rc.2 · 2026-12-23
 
